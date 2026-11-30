@@ -15,90 +15,88 @@ import com.example.ecommerce.util.Resource;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 import retrofit2.Call;
 
-/**
- * Giữ trạng thái danh sách sản phẩm: bộ lọc (từ khóa, danh mục, sắp xếp...) và phân trang.
- * Dùng chung cho Trang chủ và màn Tìm kiếm. Fragment chỉ quan sát LiveData và gọi các hàm ở đây.
- */
+// Luồng: màn hình yêu cầu → refresh → loadPage → onPageLoaded / onPageFailed → dữ liệu đổi → màn hình vẽ lại.
 public class ProductListViewModel extends ViewModel {
 
     private final ProductRepository repository = new ProductRepository();
 
-    // Dữ liệu cho giao diện quan sát
     private final MutableLiveData<Resource<List<Product>>> products = new MutableLiveData<>();
-    private final MutableLiveData<List<Category>> categories = new MutableLiveData<>(new ArrayList<Category>());
+    private final MutableLiveData<List<Category>> categories = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<Boolean> loadingMore = new MutableLiveData<>(false);
 
-    // Trạng thái bên trong
-    private final List<Product> items = new ArrayList<>(); // các sản phẩm đã tải (gộp mọi trang)
-    private ProductFilter filter = new ProductFilter();
-    private int page = 0;
-    private boolean hasNext = false;
-    private boolean loading = false;
-    private boolean started = false;
-    private Call<ProductPage> currentCall;
+    private final ProductFilter filter = new ProductFilter();
+    private final List<Product> loadedProducts = new ArrayList<>();
+    private int currentPage = 0;
+    private boolean hasNextPage = false;
+    private boolean isLoading = false;
+    private boolean isStarted = false;
+    private Call<ProductPage> currentRequest;
 
-    public LiveData<Resource<List<Product>>> getProducts() { return products; }
+    public LiveData<Resource<List<Product>>> getProducts() {
+        return products;
+    }
 
-    public LiveData<List<Category>> getCategories() { return categories; }
+    public LiveData<List<Category>> getCategories() {
+        return categories;
+    }
 
-    public LiveData<Boolean> getLoadingMore() { return loadingMore; }
+    public LiveData<Boolean> getLoadingMore() {
+        return loadingMore;
+    }
 
-    public ProductFilter getFilter() { return filter; }
+    public ProductFilter getFilter() {
+        return filter;
+    }
 
-    /**
-     * Bắt đầu tải lần đầu với từ khóa và danh mục cho trước (có thể null).
-     * Chỉ chạy một lần; gọi lại khi xoay màn hình sẽ bị bỏ qua.
-     */
     public void start(String keyword, String categoryId) {
-        if (started) {
+        if (isStarted) {
             return;
         }
-        started = true;
+        isStarted = true;
         filter.keyword = keyword;
         filter.categoryId = categoryId;
-        loadCategories();
         refresh();
     }
 
-    /** Tải lại từ trang đầu (kéo để làm mới, đổi bộ lọc, bấm Thử lại). */
     public void refresh() {
-        if (currentCall != null) {
-            currentCall.cancel();
-        }
-        List<Category> loadedCategories = categories.getValue();
-        if (loadedCategories == null || loadedCategories.isEmpty()) {
-            loadCategories(); // lần tải trước có thể đã lỗi (mất mạng, backend chưa chạy)
-        }
-        items.clear();
-        hasNext = false;
-        loading = false;
-        products.setValue(Resource.<List<Product>>loading());
-        fetch(0);
+        cancelCurrentRequest();
+        loadCategoriesIfEmpty();
+
+        loadedProducts.clear();
+        hasNextPage = false;
+
+        Resource<List<Product>> loadingState = Resource.loading();
+        products.setValue(loadingState);
+        loadPage(0);
     }
 
-    /** Gọi khi cuộn tới cuối danh sách để tải trang kế tiếp. */
     public void loadMore() {
-        if (loading || !hasNext) {
+        if (isLoading || !hasNextPage) {
             return;
         }
         loadingMore.setValue(true);
-        fetch(page + 1);
+        loadPage(currentPage + 1);
     }
 
     public void setKeyword(String newKeyword) {
-        String value = (newKeyword == null || newKeyword.trim().isEmpty()) ? null : newKeyword.trim();
-        if (isSame(value, filter.keyword)) {
+        String keyword = null;
+        if (newKeyword != null && !newKeyword.trim().isEmpty()) {
+            keyword = newKeyword.trim();
+        }
+
+        if (Objects.equals(keyword, filter.keyword)) {
             return;
         }
-        filter.keyword = value;
+        filter.keyword = keyword;
         refresh();
     }
 
     public void setCategory(String newCategoryId) {
-        if (isSame(newCategoryId, filter.categoryId)) {
+        if (Objects.equals(newCategoryId, filter.categoryId)) {
             return;
         }
         filter.categoryId = newCategoryId;
@@ -111,7 +109,6 @@ public class ProductListViewModel extends ViewModel {
         refresh();
     }
 
-    /** Áp dụng các bộ lọc nâng cao (giá, thương hiệu, đánh giá, hàng mới) từ bảng Lọc. */
     public void applyAdvancedFilter(ProductFilter advanced) {
         filter.brand = advanced.brand;
         filter.minPrice = advanced.minPrice;
@@ -121,59 +118,73 @@ public class ProductListViewModel extends ViewModel {
         refresh();
     }
 
-    /** So sánh hai chuỗi có thể null. */
-    private boolean isSame(String a, String b) {
-        if (a == null) {
-            return b == null;
-        }
-        return a.equals(b);
-    }
+    private void loadPage(int page) {
+        isLoading = true;
 
-    private void loadCategories() {
-        repository.getCategories(new RepositoryCallback<List<Category>>() {
+        RepositoryCallback<ProductPage> callback = new RepositoryCallback<ProductPage>() {
             @Override
-            public void onSuccess(List<Category> data) {
-                categories.setValue(data);
+            public void onSuccess(ProductPage result) {
+                onPageLoaded(page, result);
             }
 
             @Override
             public void onError(String message) {
-                // Không có danh mục vẫn xem được sản phẩm; chip "Tất cả" luôn có.
+                onPageFailed(message);
+            }
+        };
+
+        currentRequest = repository.search(filter, page, Constants.PAGE_SIZE, callback);
+    }
+
+    private void onPageLoaded(int page, ProductPage result) {
+        currentPage = page;
+        hasNextPage = result.hasNext();
+        loadedProducts.addAll(result.getProducts());
+        finishLoading();
+
+        products.setValue(Resource.success(new ArrayList<>(loadedProducts)));
+    }
+
+    private void onPageFailed(String message) {
+        finishLoading();
+
+        if (loadedProducts.isEmpty()) {
+            Resource<List<Product>> errorState = Resource.error(message);
+            products.setValue(errorState);
+        }
+    }
+
+    private void finishLoading() {
+        isLoading = false;
+        loadingMore.setValue(false);
+    }
+
+    private void loadCategoriesIfEmpty() {
+        List<Category> loaded = categories.getValue();
+        if (loaded != null && !loaded.isEmpty()) {
+            return;
+        }
+
+        repository.getCategories(new RepositoryCallback<List<Category>>() {
+            @Override
+            public void onSuccess(List<Category> result) {
+                categories.setValue(result);
+            }
+
+            @Override
+            public void onError(String message) {
             }
         });
     }
 
-    /** Tải một trang sản phẩm rồi nối vào danh sách đã có. */
-    private void fetch(final int pageToLoad) {
-        loading = true;
-        currentCall = repository.search(filter, pageToLoad, Constants.PAGE_SIZE,
-                new RepositoryCallback<ProductPage>() {
-                    @Override
-                    public void onSuccess(ProductPage data) {
-                        page = pageToLoad;
-                        hasNext = data.hasNext();
-                        items.addAll(data.getProducts());
-                        loading = false;
-                        loadingMore.setValue(false);
-                        products.setValue(Resource.success(new ArrayList<>(items)));
-                    }
-
-                    @Override
-                    public void onError(String message) {
-                        loading = false;
-                        loadingMore.setValue(false);
-                        if (items.isEmpty()) {
-                            products.setValue(Resource.<List<Product>>error(message));
-                        }
-                        // Nếu đã có sản phẩm hiển thị thì giữ nguyên, lần cuộn sau sẽ thử tải lại
-                    }
-                });
+    private void cancelCurrentRequest() {
+        if (currentRequest != null) {
+            currentRequest.cancel();
+        }
     }
 
     @Override
     protected void onCleared() {
-        if (currentCall != null) {
-            currentCall.cancel();
-        }
+        cancelCurrentRequest();
     }
 }

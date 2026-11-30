@@ -21,16 +21,9 @@ import com.example.ecommerce.util.FavoriteStore;
 import com.example.ecommerce.util.Formatters;
 import com.example.ecommerce.util.ImageUrls;
 
-/**
- * C7 - Thẻ sản phẩm (ô lưới): ảnh, nhãn giá, tim yêu thích, tồn kho, điểm đánh giá, tên.
- * Dùng cho Trang chủ và Tìm kiếm.
- *
- * ListAdapter tự so sánh danh sách cũ và mới (nhờ DIFF ở cuối file) rồi chỉ vẽ lại ô thay đổi.
- * Màn hình chỉ cần gọi submitList(danh sách).
- */
+// Thứ tự trong file: tạo thẻ → đổ chữ, tồn kho, ảnh, nút tim vào thẻ → so sánh để vẽ lại.
 public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHolder> {
 
-    /** Báo cho màn hình biết người dùng bấm vào sản phẩm nào. */
     public interface OnProductClickListener {
         void onProductClick(Product product);
     }
@@ -42,7 +35,6 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
         this.listener = listener;
     }
 
-    /** Tạo một thẻ trống từ layout item_product.xml. */
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -51,7 +43,6 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
         return new ViewHolder(binding);
     }
 
-    /** Đổ dữ liệu sản phẩm thứ "position" vào thẻ. */
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Product product = getItem(position);
@@ -78,15 +69,12 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
             binding.productRating.setText(Formatters.rating(product.getRating()));
         }
 
-        /** Dòng tồn kho: "Còn N sản phẩm", "Hết hàng", hoặc ẩn đi. */
         void showStock(Product product) {
-            // Danh sách từ API tìm kiếm không có tồn kho, nên ẩn dòng này
             if (!product.hasStockInfo()) {
                 binding.productStock.setVisibility(View.GONE);
                 return;
             }
 
-            // Phải đặt lại VISIBLE vì thẻ được dùng lại cho sản phẩm khác khi cuộn
             binding.productStock.setVisibility(View.VISIBLE);
 
             int stock = product.getTotalStock();
@@ -99,7 +87,6 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
             }
         }
 
-        /** Glide tải ảnh từ mạng; trong lúc chờ hoặc khi lỗi thì hiện ảnh giữ chỗ. */
         void showImage(Product product) {
             Glide.with(binding.productImage)
                     .load(ImageUrls.fix(product.getCoverUrl()))
@@ -108,7 +95,6 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
                     .into(binding.productImage);
         }
 
-        /** Nút tim: lưu yêu thích ngay trên máy. */
         void setupFavoriteButton(Product product) {
             showFavorite(FavoriteStore.isFavorite(context, product.getId()));
 
@@ -136,15 +122,12 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
         }
     }
 
-    /** Quy tắc so sánh hai sản phẩm để ListAdapter biết ô nào cần vẽ lại. */
     private static final DiffUtil.ItemCallback<Product> DIFF = new DiffUtil.ItemCallback<Product>() {
-        /** Có phải cùng một sản phẩm không? */
         @Override
         public boolean areItemsTheSame(@NonNull Product oldItem, @NonNull Product newItem) {
             return oldItem.getId().equals(newItem.getId());
         }
 
-        /** Cùng sản phẩm rồi, nội dung hiển thị có đổi không? */
         @Override
         public boolean areContentsTheSame(@NonNull Product oldItem, @NonNull Product newItem) {
             return oldItem.getName().equals(newItem.getName())

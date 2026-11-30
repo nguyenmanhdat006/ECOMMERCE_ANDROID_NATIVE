@@ -2,6 +2,7 @@ package com.example.ecommerce.ui.home;
 
 import android.os.Bundle;
 import android.view.LayoutInflater;
+import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
@@ -11,7 +12,6 @@ import androidx.annotation.Nullable;
 import androidx.core.widget.NestedScrollView;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -20,6 +20,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentHomeBinding;
 import com.example.ecommerce.model.CartItem;
+import com.example.ecommerce.model.Category;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.User;
 import com.example.ecommerce.ui.product.ProductAdapter;
@@ -28,17 +29,17 @@ import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.util.SessionManager;
 import com.example.ecommerce.viewmodel.CartViewModel;
 import com.example.ecommerce.viewmodel.ProductListViewModel;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.List;
 
-/**
- * Trang chủ: lời chào, ô tìm kiếm, chip danh mục, banner và lưới sản phẩm.
- * Fragment chỉ hiển thị; việc tải dữ liệu nằm ở ProductListViewModel.
- */
+// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
 public class HomeFragment extends Fragment {
 
+    private static final int LOAD_MORE_DISTANCE = 400;
+
     private FragmentHomeBinding binding;
-    private ProductListViewModel viewModel;
+    private ProductListViewModel productViewModel;
     private CartViewModel cartViewModel;
     private ProductAdapter productAdapter;
     private CategoryAdapter categoryAdapter;
@@ -53,48 +54,24 @@ public class HomeFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        viewModel = new ViewModelProvider(this).get(ProductListViewModel.class);
-        cartViewModel = new ViewModelProvider(this).get(CartViewModel.class);
-        viewModel.start(null, null); // tải danh sách lần đầu, không lọc
+        ViewModelProvider provider = new ViewModelProvider(this);
+        productViewModel = provider.get(ProductListViewModel.class);
+        cartViewModel = provider.get(CartViewModel.class);
 
-        setupLists();
-        setupHeader();
+        setupProductList();
+        setupCategoryList();
+        setupButtons();
+        setupRefreshAndLoadMore();
+        observeData();
 
-        binding.swipeRefresh.setOnRefreshListener(viewModel::refresh);
-
-        // Cuộn gần tới cuối thì tải thêm sản phẩm
-        binding.scroll.setOnScrollChangeListener(new NestedScrollView.OnScrollChangeListener() {
-            @Override
-            public void onScrollChange(NestedScrollView v, int scrollX, int scrollY, int oldScrollX, int oldScrollY) {
-                View content = v.getChildAt(0);
-                boolean nearBottom = content != null
-                        && content.getMeasuredHeight() - v.getMeasuredHeight() - scrollY < 400;
-                if (scrollY > oldScrollY && nearBottom) {
-                    viewModel.loadMore();
-                }
-            }
-        });
-
-        viewModel.getProducts().observe(getViewLifecycleOwner(), this::render);
-        viewModel.getCategories().observe(getViewLifecycleOwner(),
-                list -> categoryAdapter.submit(list, viewModel.getFilter().categoryId));
-        viewModel.getLoadingMore().observe(getViewLifecycleOwner(),
-                loading -> binding.loadMoreProgress.setVisibility(loading ? View.VISIBLE : View.GONE));
-
-        // Số sản phẩm trong giỏ hiện trên biểu tượng giỏ hàng
-        cartViewModel.getCart().observe(getViewLifecycleOwner(), result -> {
-            if (result != null && result.status == Resource.Status.SUCCESS) {
-                updateCartBadge(result.data);
-            }
-        });
+        productViewModel.start(null, null);
     }
 
-    /** Mỗi lần quay lại Trang chủ: cập nhật tên người dùng và số lượng giỏ hàng. */
     @Override
     public void onResume() {
         super.onResume();
-        User user = SessionManager.getUser();
-        binding.userName.setText(user == null ? getString(R.string.guest_name) : user.getFullName());
+        showUserName();
+
         if (SessionManager.isLoggedIn()) {
             cartViewModel.reloadQuietly();
         } else {
@@ -102,91 +79,181 @@ public class HomeFragment extends Fragment {
         }
     }
 
-    private void setupLists() {
-        productAdapter = new ProductAdapter(this::openDetail);
-        binding.productList.setLayoutManager(new GridLayoutManager(requireContext(), 2));
-        binding.productList.setAdapter(productAdapter);
-
-        categoryAdapter = new CategoryAdapter(viewModel::setCategory);
-        binding.categoryList.setLayoutManager(
-                new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false));
-        binding.categoryList.setAdapter(categoryAdapter);
-    }
-
-    private void setupHeader() {
-        NavController navController = NavHostFragment.findNavController(this);
-
-        // Bấm vào ô tìm kiếm hoặc nút lọc: mở màn Tìm kiếm
-        binding.searchHeader.setAsButton(v -> navController.navigate(R.id.searchFragment));
-        binding.searchHeader.setOnFilterClickListener(v -> showSortMenu());
-
-        binding.cartButton.setOnClickListener(v -> navController.navigate(R.id.cartFragment));
-        binding.seeAllCategories.setOnClickListener(v -> navController.navigate(R.id.categoryFragment));
-        binding.banner.bannerButton.setOnClickListener(v ->
-                binding.scroll.smoothScrollTo(0, binding.sectionTitle.getTop()));
-    }
-
-    private void updateCartBadge(List<CartItem> items) {
-        binding.cartButton.setCount(items == null ? 0 : items.size());
-    }
-
-    private void render(Resource<List<Product>> resource) {
-        switch (resource.status) {
-            case LOADING:
-                binding.productList.setVisibility(View.GONE);
-                if (!binding.swipeRefresh.isRefreshing()) {
-                    binding.stateView.showLoading();
-                }
-                break;
-            case SUCCESS:
-                binding.swipeRefresh.setRefreshing(false);
-                List<Product> data = resource.data;
-                if (data == null || data.isEmpty()) {
-                    binding.productList.setVisibility(View.GONE);
-                    binding.stateView.showEmpty(getString(R.string.empty_products));
-                } else {
-                    binding.stateView.hide();
-                    binding.productList.setVisibility(View.VISIBLE);
-                    productAdapter.submitList(data);
-                }
-                break;
-            case ERROR:
-                binding.swipeRefresh.setRefreshing(false);
-                binding.productList.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.refresh());
-                break;
-        }
-    }
-
-    /** Menu nhỏ để đổi cách sắp xếp danh sách. */
-    private void showSortMenu() {
-        PopupMenu popup = new PopupMenu(requireContext(), binding.searchHeader.getFilterButton());
-        popup.getMenuInflater().inflate(R.menu.menu_sort, popup.getMenu());
-        popup.setOnMenuItemClickListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.sort_name) {
-                viewModel.setSort("name", "asc");
-            } else if (id == R.id.sort_price_asc) {
-                viewModel.setSort("price", "asc");
-            } else if (id == R.id.sort_price_desc) {
-                viewModel.setSort("price", "desc");
-            } else if (id == R.id.sort_rating) {
-                viewModel.setSort("rating", "desc");
-            }
-            return true;
-        });
-        popup.show();
-    }
-
-    private void openDetail(Product product) {
-        Bundle args = new Bundle();
-        args.putString(Constants.ARG_PRODUCT_ID, product.getId());
-        NavHostFragment.findNavController(this).navigate(R.id.productDetailFragment, args);
-    }
-
     @Override
     public void onDestroyView() {
         super.onDestroyView();
         binding = null;
+    }
+
+    private void setupProductList() {
+        productAdapter = new ProductAdapter(product -> openProductDetail(product));
+
+        binding.productList.setLayoutManager(new GridLayoutManager(requireContext(), 2));
+        binding.productList.setAdapter(productAdapter);
+    }
+
+    private void setupCategoryList() {
+        categoryAdapter = new CategoryAdapter(categoryId -> productViewModel.setCategory(categoryId));
+
+        LinearLayoutManager horizontal =
+                new LinearLayoutManager(requireContext(), RecyclerView.HORIZONTAL, false);
+        binding.categoryList.setLayoutManager(horizontal);
+        binding.categoryList.setAdapter(categoryAdapter);
+    }
+
+    private void setupButtons() {
+        binding.searchHeader.setAsButton(v -> openScreen(R.id.searchFragment));
+        binding.searchHeader.setOnFilterClickListener(v -> showSortMenu());
+
+        binding.cartButton.setOnClickListener(v -> openCartTab());
+        binding.seeAllCategories.setOnClickListener(v -> openScreen(R.id.categoryFragment));
+        binding.banner.bannerButton.setOnClickListener(v -> scrollToProducts());
+    }
+
+    private void setupRefreshAndLoadMore() {
+        binding.swipeRefresh.setOnRefreshListener(() -> productViewModel.refresh());
+
+        binding.scroll.setOnScrollChangeListener(new NestedScrollView.OnScrollChangeListener() {
+            @Override
+            public void onScrollChange(@NonNull NestedScrollView scrollView, int scrollX, int scrollY,
+                                       int oldScrollX, int oldScrollY) {
+                boolean scrollingDown = scrollY > oldScrollY;
+                if (scrollingDown && isNearBottom(scrollView, scrollY)) {
+                    productViewModel.loadMore();
+                }
+            }
+        });
+    }
+
+    private boolean isNearBottom(NestedScrollView scrollView, int scrollY) {
+        View content = scrollView.getChildAt(0);
+        if (content == null) {
+            return false;
+        }
+        int distanceToBottom = content.getMeasuredHeight() - scrollView.getMeasuredHeight() - scrollY;
+        return distanceToBottom < LOAD_MORE_DISTANCE;
+    }
+
+    private void observeData() {
+        productViewModel.getProducts().observe(getViewLifecycleOwner(), resource -> showProducts(resource));
+        productViewModel.getCategories().observe(getViewLifecycleOwner(), list -> showCategories(list));
+        productViewModel.getLoadingMore().observe(getViewLifecycleOwner(), loading -> showLoadingMore(loading));
+        cartViewModel.getCart().observe(getViewLifecycleOwner(), resource -> showCartCount(resource));
+    }
+
+    private void showProducts(Resource<List<Product>> resource) {
+        switch (resource.status) {
+            case LOADING:
+                showProductsLoading();
+                break;
+            case SUCCESS:
+                showProductsSuccess(resource.data);
+                break;
+            case ERROR:
+                showProductsError(resource.message);
+                break;
+        }
+    }
+
+    private void showProductsLoading() {
+        binding.productList.setVisibility(View.GONE);
+        if (!binding.swipeRefresh.isRefreshing()) {
+            binding.stateView.showLoading();
+        }
+    }
+
+    private void showProductsSuccess(List<Product> products) {
+        binding.swipeRefresh.setRefreshing(false);
+
+        if (products == null || products.isEmpty()) {
+            binding.productList.setVisibility(View.GONE);
+            binding.stateView.showEmpty(getString(R.string.empty_products));
+            return;
+        }
+
+        binding.stateView.hide();
+        binding.productList.setVisibility(View.VISIBLE);
+        productAdapter.submitList(products);
+    }
+
+    private void showProductsError(String message) {
+        binding.swipeRefresh.setRefreshing(false);
+        binding.productList.setVisibility(View.GONE);
+        binding.stateView.showError(message, v -> productViewModel.refresh());
+    }
+
+    private void showCategories(List<Category> categories) {
+        String selectedId = productViewModel.getFilter().categoryId;
+        categoryAdapter.submit(categories, selectedId);
+    }
+
+    private void showLoadingMore(boolean loading) {
+        if (loading) {
+            binding.loadMoreProgress.setVisibility(View.VISIBLE);
+        } else {
+            binding.loadMoreProgress.setVisibility(View.GONE);
+        }
+    }
+
+    private void showCartCount(Resource<List<CartItem>> resource) {
+        if (resource == null || resource.status != Resource.Status.SUCCESS) {
+            return;
+        }
+        if (resource.data == null) {
+            binding.cartButton.setCount(0);
+        } else {
+            binding.cartButton.setCount(resource.data.size());
+        }
+    }
+
+    private void showUserName() {
+        User user = SessionManager.getUser();
+        if (user == null) {
+            binding.userName.setText(R.string.guest_name);
+        } else {
+            binding.userName.setText(user.getFullName());
+        }
+    }
+
+    private void scrollToProducts() {
+        binding.scroll.smoothScrollTo(0, binding.sectionTitle.getTop());
+    }
+
+    private void showSortMenu() {
+        PopupMenu popup = new PopupMenu(requireContext(), binding.searchHeader.getFilterButton());
+        popup.getMenuInflater().inflate(R.menu.menu_sort, popup.getMenu());
+        popup.setOnMenuItemClickListener(item -> onSortSelected(item));
+        popup.show();
+    }
+
+    private boolean onSortSelected(MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.sort_name) {
+            productViewModel.setSort("name", "asc");
+        } else if (id == R.id.sort_price_asc) {
+            productViewModel.setSort("price", "asc");
+        } else if (id == R.id.sort_price_desc) {
+            productViewModel.setSort("price", "desc");
+        } else if (id == R.id.sort_rating) {
+            productViewModel.setSort("rating", "desc");
+        }
+        return true;
+    }
+
+    private void openScreen(int screenId) {
+        NavHostFragment.findNavController(this).navigate(screenId);
+    }
+
+    private void openCartTab() {
+        BottomNavigationView bottomNav = requireActivity().findViewById(R.id.bottom_nav);
+        if (bottomNav != null) {
+            bottomNav.setSelectedItemId(R.id.cartFragment);
+        }
+    }
+
+    private void openProductDetail(Product product) {
+        Bundle args = new Bundle();
+        args.putString(Constants.ARG_PRODUCT_ID, product.getId());
+        NavHostFragment.findNavController(this).navigate(R.id.productDetailFragment, args);
     }
 }

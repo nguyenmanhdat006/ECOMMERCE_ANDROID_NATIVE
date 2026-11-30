@@ -16,20 +16,10 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-/**
- * Hàng chip danh mục cuộn ngang. Chip đầu tiên luôn là "Tất cả" (categoryId = null),
- * các chip sau là danh mục. Vì vậy chip ở vị trí N ứng với categories.get(N - 1).
- *
- * Adapter của RecyclerView luôn có 3 hàm bắt buộc:
- *   getItemCount      : có bao nhiêu ô
- *   onCreateViewHolder: tạo một ô trống
- *   onBindViewHolder  : đổ dữ liệu vào ô
- */
+// Thứ tự trong file: nhận danh sách → tạo chip → đổ dữ liệu vào chip → người dùng bấm.
 public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHolder> {
 
-    /** Báo cho màn hình biết người dùng chọn chip nào. */
     public interface OnCategoryClickListener {
-        /** categoryId = null nghĩa là chọn "Tất cả". */
         void onCategoryClick(@Nullable String categoryId);
     }
 
@@ -41,7 +31,6 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         this.listener = listener;
     }
 
-    /** Nhận danh sách mới rồi vẽ lại. */
     public void submit(List<Category> newCategories, @Nullable String selectedCategoryId) {
         categories.clear();
         categories.addAll(newCategories);
@@ -51,7 +40,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
 
     @Override
     public int getItemCount() {
-        return categories.size() + 1; // +1 cho chip "Tất cả"
+        return categories.size() + 1;
     }
 
     @NonNull
@@ -74,7 +63,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
 
     private void bindChip(TextView chip, @Nullable String categoryId, String name) {
         chip.setText(name);
-        chip.setSelected(Objects.equals(categoryId, selectedId)); // tô màu chip đang chọn
+        chip.setSelected(Objects.equals(categoryId, selectedId));
         chip.setOnClickListener(v -> onChipClicked(categoryId));
     }
 
@@ -84,7 +73,6 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         listener.onCategoryClick(categoryId);
     }
 
-    /** Giữ tham chiếu tới view của một ô để dùng lại. */
     static class ViewHolder extends RecyclerView.ViewHolder {
         final TextView chip;
 
