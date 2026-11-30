@@ -99,4 +99,99 @@
         android:id="@+id/settingsFragment"
         android:name="com.example.ecommerce.ui.account.SettingsFragment"
         android:label="Cài đặt" />
+
+    <!-- Quản trị (chỉ tài khoản ADMIN) -->
+    <fragment
+        android:id="@+id/adminHomeFragment"
+        android:name="com.example.ecommerce.ui.admin.AdminHomeFragment"
+        android:label="Quản trị" />
+
+    <!-- Màn chờ: chưa làm, chỉ hiện "Đang phát triển".
+         Người phụ trách làm xong thì đổi android:name sang Fragment của mình. -->
+    <fragment
+        android:id="@+id/adminOrdersFragment"
+        android:name="com.example.ecommerce.ui.admin.AdminPlaceholderFragment"
+        android:label="Quản lý đơn hàng">
+        <argument
+            android:name="title"
+            android:defaultValue="Quản lý đơn hàng"
+            app:argType="string" />
+        <argument
+            android:name="owner"
+            android:defaultValue="B3 · Người 3"
+            app:argType="string" />
+    </fragment>
+    <!-- B4 Quản lý sản phẩm (Người 2) -->
+    <fragment
+        android:id="@+id/adminProductsFragment"
+        android:name="com.example.ecommerce.ui.admin.product.AdminProductListFragment"
+        android:label="Quản lý sản phẩm" />
+    <fragment
+        android:id="@+id/adminProductFormFragment"
+        android:name="com.example.ecommerce.ui.admin.product.AdminProductFormFragment"
+        android:label="Sản phẩm" />
+    <fragment
+        android:id="@+id/adminProductImagesFragment"
+        android:name="com.example.ecommerce.ui.admin.product.AdminProductImagesFragment"
+        android:label="Ảnh sản phẩm" />
+    <fragment
+        android:id="@+id/adminVariantListFragment"
+        android:name="com.example.ecommerce.ui.admin.product.AdminVariantListFragment"
+        android:label="Biến thể" />
+    <fragment
+        android:id="@+id/adminVariantFormFragment"
+        android:name="com.example.ecommerce.ui.admin.product.AdminVariantFormFragment"
+        android:label="Biến thể" />
+    <fragment
+        android:id="@+id/adminCategoriesFragment"
+        android:name="com.example.ecommerce.ui.admin.AdminPlaceholderFragment"
+        android:label="Quản lý danh mục">
+        <argument
+            android:name="title"
+            android:defaultValue="Quản lý danh mục"
+            app:argType="string" />
+        <argument
+            android:name="owner"
+            android:defaultValue="B5 · Người 1"
+            app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/adminInventoryFragment"
+        android:name="com.example.ecommerce.ui.admin.AdminPlaceholderFragment"
+        android:label="Phiếu nhập kho">
+        <argument
+            android:name="title"
+            android:defaultValue="Phiếu nhập kho"
+            app:argType="string" />
+        <argument
+            android:name="owner"
+            android:defaultValue="B6 · Người 3"
+            app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/adminUsersFragment"
+        android:name="com.example.ecommerce.ui.admin.AdminPlaceholderFragment"
+        android:label="Quản lý người dùng">
+        <argument
+            android:name="title"
+            android:defaultValue="Quản lý người dùng"
+            app:argType="string" />
+        <argument
+            android:name="owner"
+            android:defaultValue="B7 · Người 1"
+            app:argType="string" />
+    </fragment>
+    <fragment
+        android:id="@+id/adminDashboardFragment"
+        android:name="com.example.ecommerce.ui.admin.AdminPlaceholderFragment"
+        android:label="Dashboard">
+        <argument
+            android:name="title"
+            android:defaultValue="Dashboard"
+            app:argType="string" />
+        <argument
+            android:name="owner"
+            android:defaultValue="B2 · Làm sau"
+            app:argType="string" />
+    </fragment>
 </navigation>

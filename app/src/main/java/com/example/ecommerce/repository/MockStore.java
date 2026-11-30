@@ -30,6 +30,7 @@ final class MockStore {
 
     static final String DEMO_EMAIL = "lan@example.com";
     static final String DEMO_PASSWORD = "Test@12345";
+    static final String ADMIN_EMAIL = "admin@example.com";
     static final String VERIFY_CODE = "123456";
 
     /** Một tài khoản giả: thông tin đăng nhập kèm đã kích hoạt chưa. */
@@ -426,6 +427,15 @@ final class MockStore {
         demo.user = newUser(DEMO_EMAIL, "Lan", "Nguyen", "0911222333");
         demo.user.id = "mock-user-demo"; // id cố định để đánh giá mẫu thuộc về tài khoản này
         USERS.add(demo);
+
+        // Tài khoản quản trị để thử khung quản trị khi dùng dữ liệu giả
+        MockUser admin = new MockUser();
+        admin.password = DEMO_PASSWORD;
+        admin.enabled = true;
+        admin.user = newUser(ADMIN_EMAIL, "ShopEase", "Admin", "0900000001");
+        admin.user.id = "mock-user-admin";
+        admin.user.role = "ADMIN";
+        USERS.add(admin);
 
         ADDRESSES.add(newAddress("Nhà riêng", "12 Nguyễn Trãi", "Quận 1", "Hồ Chí Minh", "700000", "0911222333"));
         ADDRESSES.add(newAddress("Công ty", "45 Lê Lợi", "Quận 3", "Hồ Chí Minh", "700000", "0988000111"));

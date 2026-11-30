@@ -87,6 +87,11 @@ public class SearchHeader extends LinearLayout {
         filterButton.setOnClickListener(listener);
     }
 
+    /** Ẩn hoặc hiện nút lọc bên cạnh ô tìm kiếm. */
+    public void setFilterVisible(boolean visible) {
+        filterButton.setVisibility(visible ? VISIBLE : GONE);
+    }
+
     /** Đặt sẵn chữ trong ô tìm kiếm (ví dụ từ khóa truyền từ màn hình trước). */
     public void setQuery(String text) {
         input.setText(text);
