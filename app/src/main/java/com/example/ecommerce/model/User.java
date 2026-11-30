@@ -19,4 +19,9 @@ public class User {
         String compositeName = (uLastName + " " + uFirstName).trim();
         return compositeName.isEmpty() ? email : compositeName;
     }
+
+    /** Tài khoản quản trị: backend trả role = "ADMIN". */
+    public boolean isAdmin() {
+        return "ADMIN".equalsIgnoreCase(role);
+    }
 }
