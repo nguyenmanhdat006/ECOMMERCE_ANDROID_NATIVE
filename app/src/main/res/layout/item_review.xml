@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content" />
 
-    <!-- Chỉ hiện trên đánh giá của chính người dùng -->
+    <!-- Hiện trên đánh giá của chính người dùng (Sửa, Xóa); Admin thấy nút Xóa ở mọi đánh giá -->
     <LinearLayout
         android:id="@+id/own_actions"
         android:layout_width="match_parent"
