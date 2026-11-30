@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.product;
 
+import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,10 +21,7 @@ import com.example.ecommerce.util.FavoriteStore;
 import com.example.ecommerce.util.Formatters;
 import com.example.ecommerce.util.ImageUrls;
 
-/**
- * C7 - Thẻ sản phẩm (ô lưới): ảnh, nhãn giá, tim yêu thích, tồn kho, điểm đánh giá, tên.
- * Dùng cho Trang chủ, Danh mục, Tìm kiếm.
- */
+// Thứ tự trong file: tạo thẻ → đổ chữ, tồn kho, ảnh, nút tim vào thẻ → so sánh để vẽ lại.
 public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHolder> {
 
     public interface OnProductClickListener {
@@ -40,60 +38,87 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        return new ViewHolder(ItemProductBinding.inflate(LayoutInflater.from(parent.getContext()), parent, false));
+        LayoutInflater inflater = LayoutInflater.from(parent.getContext());
+        ItemProductBinding binding = ItemProductBinding.inflate(inflater, parent, false);
+        return new ViewHolder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        holder.bind(getItem(position), listener);
+        Product product = getItem(position);
+        holder.showText(product);
+        holder.showStock(product);
+        holder.showImage(product);
+        holder.setupFavoriteButton(product);
+        holder.itemView.setOnClickListener(v -> listener.onProductClick(product));
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
         private final ItemProductBinding binding;
+        private final Context context;
 
         ViewHolder(ItemProductBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
+            this.context = binding.getRoot().getContext();
         }
 
-        void bind(Product product, OnProductClickListener listener) {
+        void showText(Product product) {
             binding.productName.setText(product.getName());
             binding.productPrice.setText(Formatters.vnd(product.getPrice()));
             binding.productRating.setText(Formatters.rating(product.getRating()));
+        }
 
-            int stock = product.getTotalStock();
+        void showStock(Product product) {
             if (!product.hasStockInfo()) {
-                // Danh sách từ API tìm kiếm không có tồn kho, nên ẩn dòng này
                 binding.productStock.setVisibility(View.GONE);
-            } else if (stock > 0) {
-                binding.productStock.setVisibility(View.VISIBLE);
-                binding.productStock.setText(
-                        binding.getRoot().getContext().getString(R.string.stock_left, stock));
-                binding.productStock.setTextColor(ContextCompat.getColor(binding.getRoot().getContext(), R.color.danger));
-            } else {
-                binding.productStock.setVisibility(View.VISIBLE);
-                binding.productStock.setText(R.string.out_of_stock);
-                binding.productStock.setTextColor(ContextCompat.getColor(binding.getRoot().getContext(), R.color.text_hint));
+                return;
             }
 
+            binding.productStock.setVisibility(View.VISIBLE);
+
+            int stock = product.getTotalStock();
+            if (stock > 0) {
+                binding.productStock.setText(context.getString(R.string.stock_left, stock));
+                binding.productStock.setTextColor(color(R.color.danger));
+            } else {
+                binding.productStock.setText(R.string.out_of_stock);
+                binding.productStock.setTextColor(color(R.color.text_hint));
+            }
+        }
+
+        void showImage(Product product) {
             Glide.with(binding.productImage)
                     .load(ImageUrls.fix(product.getCoverUrl()))
                     .placeholder(R.drawable.ic_image)
                     .error(R.drawable.ic_image)
                     .into(binding.productImage);
-
-            renderFavorite(FavoriteStore.isFavorite(binding.getRoot().getContext(), product.getId()));
-            binding.productFavorite.setOnClickListener(v ->
-                    renderFavorite(FavoriteStore.toggle(v.getContext(), product.getId())));
-
-            binding.getRoot().setOnClickListener(v -> listener.onProductClick(product));
         }
 
-        private void renderFavorite(boolean favorite) {
-            binding.productFavorite.setImageResource(favorite ? R.drawable.ic_heart_filled : R.drawable.ic_heart);
-            int color = ContextCompat.getColor(binding.getRoot().getContext(),
-                    favorite ? R.color.danger : R.color.text_secondary);
-            ImageViewCompat.setImageTintList(binding.productFavorite, ColorStateList.valueOf(color));
+        void setupFavoriteButton(Product product) {
+            showFavorite(FavoriteStore.isFavorite(context, product.getId()));
+
+            binding.productFavorite.setOnClickListener(v -> {
+                boolean isFavorite = FavoriteStore.toggle(context, product.getId());
+                showFavorite(isFavorite);
+            });
+        }
+
+        private void showFavorite(boolean isFavorite) {
+            if (isFavorite) {
+                setHeart(R.drawable.ic_heart_filled, R.color.danger);
+            } else {
+                setHeart(R.drawable.ic_heart, R.color.text_secondary);
+            }
+        }
+
+        private void setHeart(int iconId, int colorId) {
+            binding.productFavorite.setImageResource(iconId);
+            ImageViewCompat.setImageTintList(binding.productFavorite, ColorStateList.valueOf(color(colorId)));
+        }
+
+        private int color(int colorId) {
+            return ContextCompat.getColor(context, colorId);
         }
     }
 

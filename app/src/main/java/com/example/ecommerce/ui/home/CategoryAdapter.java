@@ -14,14 +14,12 @@ import com.example.ecommerce.model.Category;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-/**
- * Hàng chip danh mục cuộn ngang. Chip đầu tiên luôn là "Tất cả" (categoryId = null).
- */
+// Thứ tự trong file: nhận danh sách → tạo chip → đổ dữ liệu vào chip → người dùng bấm.
 public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHolder> {
 
     public interface OnCategoryClickListener {
-        /** categoryId = null nghĩa là chọn "Tất cả". */
         void onCategoryClick(@Nullable String categoryId);
     }
 
@@ -40,6 +38,11 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         notifyDataSetChanged();
     }
 
+    @Override
+    public int getItemCount() {
+        return categories.size() + 1;
+    }
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -49,30 +52,33 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        String id = position == 0 ? null : categories.get(position - 1).getId();
-        String name = position == 0
-                ? holder.view.getContext().getString(R.string.all_products)
-                : categories.get(position - 1).getName();
-        holder.view.setText(name);
-        holder.view.setSelected(id == null ? selectedId == null : id.equals(selectedId));
-        holder.view.setOnClickListener(v -> {
-            selectedId = id;
-            notifyDataSetChanged();
-            listener.onCategoryClick(id);
-        });
+        if (position == 0) {
+            String allText = holder.chip.getContext().getString(R.string.all_products);
+            bindChip(holder.chip, null, allText);
+        } else {
+            Category category = categories.get(position - 1);
+            bindChip(holder.chip, category.getId(), category.getName());
+        }
     }
 
-    @Override
-    public int getItemCount() {
-        return categories.size() + 1;
+    private void bindChip(TextView chip, @Nullable String categoryId, String name) {
+        chip.setText(name);
+        chip.setSelected(Objects.equals(categoryId, selectedId));
+        chip.setOnClickListener(v -> onChipClicked(categoryId));
+    }
+
+    private void onChipClicked(@Nullable String categoryId) {
+        selectedId = categoryId;
+        notifyDataSetChanged();
+        listener.onCategoryClick(categoryId);
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final TextView view;
+        final TextView chip;
 
-        ViewHolder(TextView view) {
-            super(view);
-            this.view = view;
+        ViewHolder(TextView chip) {
+            super(chip);
+            this.chip = chip;
         }
     }
 }
