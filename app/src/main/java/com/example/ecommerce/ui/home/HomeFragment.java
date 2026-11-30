@@ -102,8 +102,8 @@ public class HomeFragment extends Fragment {
     }
 
     private void setupButtons() {
-        binding.searchHeader.setAsButton(v -> openScreen(R.id.searchFragment));
-        binding.searchHeader.setOnFilterClickListener(v -> showSortMenu());
+        binding.searchBox.setOnClickListener(v -> openScreen(R.id.searchFragment));
+        binding.sortButton.setOnClickListener(v -> showSortMenu());
 
         binding.cartButton.setOnClickListener(v -> openCartTab());
         binding.seeAllCategories.setOnClickListener(v -> openScreen(R.id.categoryFragment));
@@ -220,7 +220,7 @@ public class HomeFragment extends Fragment {
     }
 
     private void showSortMenu() {
-        PopupMenu popup = new PopupMenu(requireContext(), binding.searchHeader.getFilterButton());
+        PopupMenu popup = new PopupMenu(requireContext(), binding.sortButton);
         popup.getMenuInflater().inflate(R.menu.menu_sort, popup.getMenu());
         popup.setOnMenuItemClickListener(item -> onSortSelected(item));
         popup.show();
