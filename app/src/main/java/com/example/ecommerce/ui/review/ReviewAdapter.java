@@ -50,10 +50,13 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder
         String name = (review.user == null) ? "" : review.user.getFullName();
         holder.binding.reviewView.bind(name, review.rating, review.comment, Formatters.date(review.createdAt));
 
-        // Có phải đánh giá của mình không?
+        // Đánh giá của mình: được Sửa và Xóa.
+        // B8.1 Kiểm duyệt: Admin được Xóa mọi đánh giá, nhưng không được Sửa của người khác.
         User me = SessionManager.getUser();
         boolean isMine = me != null && review.user != null && me.id.equals(review.user.id);
-        holder.binding.ownActions.setVisibility(isMine ? View.VISIBLE : View.GONE);
+        boolean isAdmin = me != null && me.isAdmin();
+        holder.binding.ownActions.setVisibility(isMine || isAdmin ? View.VISIBLE : View.GONE);
+        holder.binding.editButton.setVisibility(isMine ? View.VISIBLE : View.GONE);
         holder.binding.editButton.setOnClickListener(v -> listener.onEdit(review));
         holder.binding.deleteButton.setOnClickListener(v -> listener.onDelete(review));
     }
