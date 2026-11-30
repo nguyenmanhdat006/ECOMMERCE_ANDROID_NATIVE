@@ -106,6 +106,13 @@
                         android:text="Địa chỉ của tôi" />
 
                     <TextView
+                        android:id="@+id/menu_admin"
+                        style="@style/Widget.App.MenuRow"
+                        android:drawableStart="@drawable/ic_apps"
+                        android:text="Trang quản trị"
+                        android:visibility="gone" />
+
+                    <TextView
                         android:id="@+id/menu_settings"
                         style="@style/Widget.App.MenuRow"
                         android:drawableStart="@drawable/ic_settings"

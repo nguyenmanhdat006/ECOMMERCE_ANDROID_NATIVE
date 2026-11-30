@@ -39,6 +39,7 @@ public class AccountFragment extends Fragment {
         binding.menuUnreviewed.setOnClickListener(v -> navController.navigate(R.id.unreviewedFragment));
         binding.menuAddresses.setOnClickListener(v -> navController.navigate(R.id.addressListFragment));
         binding.menuSettings.setOnClickListener(v -> navController.navigate(R.id.settingsFragment));
+        binding.menuAdmin.setOnClickListener(v -> navController.navigate(R.id.adminHomeFragment));
 
         binding.loginPrompt.setMessage("Đăng nhập để xem đơn hàng và địa chỉ của bạn");
         binding.loginPrompt.setOnLoginClickListener(v -> navController.navigate(R.id.loginFragment));
@@ -56,6 +57,7 @@ public class AccountFragment extends Fragment {
         }
         binding.loginPrompt.setVisibility(View.GONE);
         binding.content.setVisibility(View.VISIBLE);
+        binding.menuAdmin.setVisibility(user.isAdmin() ? View.VISIBLE : View.GONE);
 
         String name = user.getFullName();
         binding.userName.setText(name);

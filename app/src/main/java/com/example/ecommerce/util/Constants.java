@@ -38,4 +38,6 @@ public final class Constants {
     public static final String ARG_RATING = "rating";
     public static final String ARG_COMMENT = "comment";
     public static final String ARG_MESSAGE = "message";
+    public static final String ARG_TITLE = "title";
+    public static final String ARG_OWNER = "owner";
 }
