@@ -16,6 +16,7 @@ import com.example.ecommerce.databinding.FragmentLoginBinding;
 import com.example.ecommerce.model.AuthModels;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.util.SessionManager;
 import com.example.ecommerce.viewmodel.AuthViewModel;
 
 /** Màn hình Đăng nhập. Đăng nhập xong thì quay lại màn hình trước đó. */
@@ -90,6 +91,10 @@ public class LoginFragment extends Fragment {
                 viewModel.clearLoginResult();
                 // Đăng nhập xong: quay lại màn hình đã mở ra màn Đăng nhập
                 NavHostFragment.findNavController(this).popBackStack();
+                // Tài khoản quản trị thì mở luôn Menu quản trị
+                if (SessionManager.isAdmin()) {
+                    NavHostFragment.findNavController(this).navigate(R.id.adminHomeFragment);
+                }
                 break;
         }
     }
