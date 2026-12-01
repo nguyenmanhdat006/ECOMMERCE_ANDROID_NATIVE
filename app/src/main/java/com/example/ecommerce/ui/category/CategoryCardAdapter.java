@@ -43,7 +43,7 @@ public class CategoryCardAdapter extends RecyclerView.Adapter<CategoryCardAdapte
         final Category category = categories.get(position);
         holder.binding.categoryName.setText(category.getName());
 
-        // Ghép tên các loại con thành một dòng: "Áo thun, Áo sơ mi, Quần jean"
+        // Ghép tên các loại con thành một dòng: "Áo thun, Áo polo, Áo sơ mi"
         StringBuilder types = new StringBuilder();
         for (Category.CategoryType type : category.getCategoryTypes()) {
             if (types.length() > 0) {
