@@ -44,7 +44,8 @@ public final class MockDataSource {
 
     private static final Gson GSON = new Gson();
     private static final Handler HANDLER = new Handler(Looper.getMainLooper());
-    private static final String IMAGE_URL = "https://placehold.co/600x800/png?text=";
+    private static final String IMAGE_URL = "https://placehold.co/600x800/png?text="; // ảnh admin tải lên (giả)
+    private static final String PHOTO_URL = "https://cdn.dummyjson.com/product-images/";
 
     private static final List<Category> CATEGORIES = new ArrayList<>();
     private static final List<Product> PRODUCTS = new ArrayList<>();
@@ -423,9 +424,9 @@ public final class MockDataSource {
 
     private static synchronized List<Category> categories() {
         if (CATEGORIES.isEmpty()) {
-            CATEGORIES.add(category("mock-c-men", "Thời trang nam", "MEN", "Áo thun", "Áo sơ mi", "Quần jean"));
-            CATEGORIES.add(category("mock-c-women", "Thời trang nữ", "WOMEN", "Váy", "Đầm", "Áo khoác"));
-            CATEGORIES.add(category("mock-c-acc", "Phụ kiện", "ACC", "Mũ", "Túi", "Giày"));
+            CATEGORIES.add(category("mock-c-men", "Thời trang nam", "MEN", "Áo thun", "Áo polo", "Áo sơ mi"));
+            CATEGORIES.add(category("mock-c-women", "Thời trang nữ", "WOMEN", "Váy", "Đầm"));
+            CATEGORIES.add(category("mock-c-acc", "Phụ kiện", "ACC", "Túi", "Giày", "Đồng hồ", "Kính"));
         }
         return CATEGORIES;
     }
@@ -438,31 +439,40 @@ public final class MockDataSource {
         Category women = categories().get(1);
         Category acc = categories().get(2);
         String[] sizesTop = {"S", "M", "L", "XL"};
-        String[] sizesJeans = {"29", "30", "31", "32"};
         String[] sizesShoes = {"38", "39", "40", "41", "42", "43"};
         String[] free = {"Free size"};
 
         // Thứ tự tham số: id, tên, mô tả, giá, thương hiệu, điểm, danh mục, loại, hàng mới,
         //                 số ảnh, các size, các màu, tồn kho cơ bản
-        PRODUCTS.add(product("mock-p-01", "Áo thun basic cổ tròn", "Cotton 100%, form regular, thoáng mát.", 259000, "Routine", 4.5, men, "Áo thun", false, 3, sizesTop, new String[]{"Trắng", "Đen"}, 12));
-        PRODUCTS.add(product("mock-p-02", "Áo polo pique", "Áo polo vải cá sấu, cổ dệt bo.", 349000, "Routine", 4.2, men, "Áo polo", false, 2, sizesTop, new String[]{"Xanh navy", "Trắng"}, 8));
-        PRODUCTS.add(product("mock-p-03", "Quần jean slim fit", "Denim co giãn nhẹ, ôm vừa phải.", 899000, "Levi's", 4.6, men, "Quần jean", false, 2, sizesJeans, new String[]{"Xanh đậm"}, 6));
-        PRODUCTS.add(product("mock-p-04", "Quần short kaki", "Chất kaki mềm, có túi hai bên.", 329000, "Coolmate", 4.0, men, "Quần short", false, 1, sizesTop, new String[]{"Be", "Rêu", "Đen"}, 5));
-        PRODUCTS.add(product("mock-p-05", "Áo sơ mi oxford tay dài", "Sơ mi oxford dày dặn, ít nhăn, mặc đi làm hay đi chơi đều đẹp.", 459000, "Owen", 4.8, men, "Áo sơ mi", false, 3, sizesTop, new String[]{"Trắng", "Xanh nhạt", "Hồng"}, 10));
-        PRODUCTS.add(product("mock-p-06", "Váy midi hoa nhí", "Váy xòe nhẹ, họa tiết hoa nhí vintage.", 520000, "Yody", 4.4, women, "Váy", false, 2, sizesTop, new String[]{"Hoa vàng", "Hoa hồng"}, 7));
-        PRODUCTS.add(product("mock-p-07", "Áo khoác gió siêu nhẹ", "Chống nước nhẹ, gấp gọn bỏ túi.", 690000, "Uniqlo", 4.7, women, "Áo khoác", true, 3, sizesTop, new String[]{"Đen", "Xám", "Be"}, 9));
-        PRODUCTS.add(product("mock-p-08", "Đầm suông tay lỡ", "Dáng suông thoải mái, chất đũi mát.", 380000, "Yody", 4.1, women, "Đầm", true, 1, sizesTop, new String[]{"Kem"}, 4));
-        PRODUCTS.add(product("mock-p-09", "Mũ lưỡi trai thêu logo", "Mũ cotton, khóa điều chỉnh phía sau.", 159000, "Coolmate", 4.3, acc, "Mũ", false, 2, free, new String[]{"Đen", "Trắng"}, 20));
+        // Ảnh thật lấy từ kho ảnh mẫu DummyJSON (cần mạng để hiện). photos(thư mục, số ảnh)
+        PRODUCTS.add(product("mock-p-01", "Áo thun basic cổ tròn", "Cotton 100%, form regular, thoáng mát.", 259000, "Routine", 4.5, men, "Áo thun", false, photos("mens-shirts/gigabyte-aorus-men-tshirt", 3), sizesTop, new String[]{"Trắng", "Đen"}, 12));
+        PRODUCTS.add(product("mock-p-02", "Áo polo pique", "Áo polo vải cá sấu, cổ dệt bo.", 349000, "Routine", 4.2, men, "Áo polo", false, photos("mens-shirts/man-short-sleeve-shirt", 2), sizesTop, new String[]{"Xanh navy", "Trắng"}, 8));
+        PRODUCTS.add(product("mock-p-03", "Áo sơ mi caro xanh đen", "Vải flannel mềm, họa tiết caro xanh đen.", 399000, "Levi's", 4.6, men, "Áo sơ mi", false, photos("mens-shirts/blue-&-black-check-shirt", 2), sizesTop, new String[]{"Xanh đen"}, 6));
+        PRODUCTS.add(product("mock-p-04", "Áo sơ mi kẻ ô", "Sơ mi kẻ ô cổ điển, mặc thoáng.", 329000, "Coolmate", 4.0, men, "Áo sơ mi", false, photos("mens-shirts/man-plaid-shirt", 1), sizesTop, new String[]{"Đỏ", "Xanh"}, 5));
+        PRODUCTS.add(product("mock-p-05", "Áo sơ mi oxford tay dài", "Sơ mi oxford dày dặn, ít nhăn, mặc đi làm hay đi chơi đều đẹp.", 459000, "Owen", 4.8, men, "Áo sơ mi", false, photos("mens-shirts/men-check-shirt", 3), sizesTop, new String[]{"Trắng", "Xanh nhạt", "Hồng"}, 10));
+        PRODUCTS.add(product("mock-p-06", "Váy midi hoa nhí", "Váy xòe nhẹ, họa tiết hoa nhí vintage.", 520000, "Yody", 4.4, women, "Váy", false, photos("tops/girl-summer-dress", 2), sizesTop, new String[]{"Hoa vàng", "Hoa hồng"}, 7));
+        PRODUCTS.add(product("mock-p-07", "Đầm xanh dáng xòe", "Đầm xòe nhẹ, cổ tròn, màu xanh dịu.", 690000, "Uniqlo", 4.7, women, "Đầm", true, photos("tops/blue-frock", 3), sizesTop, new String[]{"Xanh", "Xám", "Be"}, 9));
+        PRODUCTS.add(product("mock-p-08", "Đầm suông tay lỡ", "Dáng suông thoải mái, chất đũi mát.", 380000, "Yody", 4.1, women, "Đầm", true, photos("tops/gray-dress", 1), sizesTop, new String[]{"Xám"}, 4));
+        PRODUCTS.add(product("mock-p-09", "Túi xách tay nữ màu xanh", "Túi da tổng hợp, quai xách và dây đeo chéo.", 459000, "Coolmate", 4.3, acc, "Túi", false, photos("womens-bags/blue-women's-handbag", 2), free, new String[]{"Xanh"}, 20));
         // Hết hàng toàn bộ, chưa có đánh giá
-        PRODUCTS.add(product("mock-p-10", "Mũ bucket vải dù", "Mũ bucket chống nước nhẹ. Hiện đang hết hàng để test.", 159000, "Coolmate", null, acc, "Mũ", false, 1, free, new String[]{"Rêu"}, 0));
+        PRODUCTS.add(product("mock-p-10", "Túi da Heshe", "Túi da thật. Hiện đang hết hàng để test.", 1590000, "Heshe", null, acc, "Túi", false, photos("womens-bags/heshe-women's-leather-bag", 1), free, new String[]{"Nâu"}, 0));
         // Không có mô tả
-        PRODUCTS.add(product("mock-p-11", "Túi tote canvas", null, 199000, "Routine", 4.5, acc, "Túi", false, 2, free, new String[]{"Be", "Đen"}, 15));
+        PRODUCTS.add(product("mock-p-11", "Túi xách đen", null, 399000, "Routine", 4.5, acc, "Túi", false, photos("womens-bags/women-handbag-black", 2), free, new String[]{"Đen"}, 15));
         // Tên rất dài, nhiều size
-        PRODUCTS.add(product("mock-p-12", "Giày sneaker da trắng cổ thấp phối đế êm siêu nhẹ phiên bản giới hạn mùa hè", "Da thật, đế cao su non, êm chân khi đi bộ cả ngày.", 1290000, "Adidas", 4.9, acc, "Giày", true, 3, sizesShoes, new String[]{"Trắng", "Trắng kem"}, 3));
-        PRODUCTS.add(product("mock-p-13", "Thắt lưng da bò khóa kim", "Da bò thật, bản 3,5 cm.", 249000, "Owen", 3.9, acc, "Thắt lưng", false, 0, free, new String[]{"Nâu", "Đen"}, 11));
-        // Không có ảnh, không có biến thể
-        PRODUCTS.add(product("mock-p-14", "Kính mát gọng tròn", "Chống tia UV400.", 320000, "Rayban", null, acc, "Kính", false, 0, new String[0], new String[0], 0));
+        PRODUCTS.add(product("mock-p-12", "Giày sneaker da trắng cổ thấp phối đế êm siêu nhẹ phiên bản giới hạn mùa hè", "Da thật, đế cao su non, êm chân khi đi bộ cả ngày.", 1290000, "Adidas", 4.9, acc, "Giày", true, photos("mens-shoes/sports-sneakers-off-white-red", 3), sizesShoes, new String[]{"Trắng", "Trắng kem"}, 3));
+        PRODUCTS.add(product("mock-p-13", "Đồng hồ dây da nâu", "Mặt kính cường lực, dây da bò thật.", 1249000, "Owen", 3.9, acc, "Đồng hồ", false, photos("mens-watches/brown-leather-belt-watch", 2), free, new String[]{"Nâu", "Đen"}, 11));
+        // Không có biến thể (không mua được), chưa có đánh giá
+        PRODUCTS.add(product("mock-p-14", "Kính mát gọng tròn", "Chống tia UV400.", 320000, "Rayban", null, acc, "Kính", false, photos("sunglasses/classic-sun-glasses", 2), new String[0], new String[0], 0));
         return PRODUCTS;
+    }
+
+    // Đường dẫn ảnh sản phẩm thật: photos("mens-shirts/man-plaid-shirt", 2) → ảnh 1.webp, 2.webp
+    private static String[] photos(String folder, int count) {
+        String[] urls = new String[count];
+        for (int i = 0; i < count; i++) {
+            urls[i] = PHOTO_URL + folder + "/" + (i + 1) + ".webp";
+        }
+        return urls;
     }
 
     private static Category category(String id, String name, String code, String... typeNames) {
@@ -488,7 +498,7 @@ public final class MockDataSource {
      */
     private static Product product(String id, String name, String description, double price, String brand,
                                    Double rating, Category category, String typeName, boolean isNew,
-                                   int imageCount, String[] sizes, String[] colors, int baseStock) {
+                                   String[] imageUrls, String[] sizes, String[] colors, int baseStock) {
         JsonObject json = new JsonObject();
         json.addProperty("id", id);
         json.addProperty("name", name);
@@ -503,21 +513,20 @@ public final class MockDataSource {
         json.addProperty("slug", id);
         json.addProperty("newArrival", isNew);
 
-        // Ảnh giả lấy từ placehold.co, ảnh đầu tiên là ảnh chính
+        // Ảnh đầu tiên là ảnh chính
         JsonArray resources = new JsonArray();
-        String text = normalize(name).replace(' ', '+');
-        for (int i = 0; i < imageCount; i++) {
+        for (int i = 0; i < imageUrls.length; i++) {
             JsonObject r = new JsonObject();
             r.addProperty("id", id + "-img-" + i);
-            r.addProperty("name", id + "-" + i + ".png");
-            r.addProperty("url", IMAGE_URL + text + "+" + (i + 1));
-            r.addProperty("type", "image/png");
+            r.addProperty("name", id + "-" + i + ".webp");
+            r.addProperty("url", imageUrls[i]);
+            r.addProperty("type", "image/webp");
             r.addProperty("isPrimary", i == 0);
             resources.add(r);
         }
         json.add("productResources", resources);
-        if (imageCount > 0) {
-            json.addProperty("thumbnail", IMAGE_URL + text + "+1");
+        if (imageUrls.length > 0) {
+            json.addProperty("thumbnail", imageUrls[0]);
         }
 
         // Mỗi cặp (size, màu) là một biến thể
