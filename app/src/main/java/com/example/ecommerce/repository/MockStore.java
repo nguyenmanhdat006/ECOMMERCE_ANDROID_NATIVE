@@ -442,9 +442,9 @@ final class MockStore {
 
         List<Product> products = MockDataSource.allProducts();
         Product shirt = products.get(0);   // áo thun
-        Product jeans = products.get(2);   // quần jean
+        Product jeans = products.get(2);   // sơ mi caro
         Product oxford = products.get(4);  // sơ mi oxford
-        Product jacket = products.get(6);  // áo khoác
+        Product jacket = products.get(6);  // đầm xanh
 
         // Đơn mới nhất ở đầu danh sách
         ORDERS.add(newSeedOrder("001", "PENDING", "2026-10-13", shirt, 2, false));
