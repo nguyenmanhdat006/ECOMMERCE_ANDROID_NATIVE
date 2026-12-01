@@ -75,19 +75,17 @@
         <item name="hintTextColor">@color/primary</item>
     </style>
 
-    <!-- Ô trong menu quản trị: biểu tượng ở trên, tên ở dưới -->
-    <style name="Widget.App.AdminMenuCard" parent="TextAppearance.App.Heading">
+    <!-- Ô trong menu quản trị: biểu tượng trong vòng tròn ở trên, tên ở dưới, cùng canh trái -->
+    <style name="Widget.App.AdminMenuCard" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
         <item name="android:background">@drawable/bg_card</item>
         <item name="android:foreground">?attr/selectableItemBackground</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
         <item name="android:padding">16dp</item>
-        <item name="android:drawablePadding">12dp</item>
-        <item name="android:drawableTint">@color/primary</item>
-        <item name="android:gravity">start</item>
     </style>
 
     <!-- Dòng menu có biểu tượng bên trái và mũi tên bên phải (màn Tài khoản) -->
