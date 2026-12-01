@@ -19,15 +19,19 @@ import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminProductImagesBinding;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductResource;
+import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.ui.common.ConfirmDialog;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.util.UploadFiles;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
 
+import java.io.IOException;
 import java.util.List;
 
+import okhttp3.MultipartBody;
+
 // B4.4 Ảnh sản phẩm (Admin): xem ảnh, đặt ảnh chính, xóa ảnh, chọn ảnh để tải lên.
-// Mới có giao diện: đặt chính, xóa, tải lên chưa nối API.
 // Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
 public class AdminProductImagesFragment extends Fragment {
 
@@ -56,6 +60,7 @@ public class AdminProductImagesFragment extends Fragment {
         setupList();
         binding.uploadButton.setOnClickListener(v -> imagePicker.launch("image/*"));
         viewModel.getProduct().observe(getViewLifecycleOwner(), resource -> showProduct(resource));
+        viewModel.getActionResult().observe(getViewLifecycleOwner(), result -> showActionResult(result));
 
         viewModel.loadProduct(productId);
     }
@@ -70,12 +75,12 @@ public class AdminProductImagesFragment extends Fragment {
         adapter = new AdminImageAdapter(new AdminImageAdapter.Listener() {
             @Override
             public void onSetPrimary(ProductResource image) {
-                showNotConnected("Đặt ảnh chính");
+                viewModel.setPrimaryImage(productId, image.getId());
             }
 
             @Override
             public void onDelete(ProductResource image) {
-                confirmDelete();
+                confirmDelete(image);
             }
         });
         binding.imageList.setLayoutManager(new GridLayoutManager(requireContext(), 2));
@@ -109,19 +114,42 @@ public class AdminProductImagesFragment extends Fragment {
         adapter.submit(images);
     }
 
-    private void confirmDelete() {
+    private void showActionResult(@Nullable Resource<String> result) {
+        if (result == null) {
+            return;
+        }
+        switch (result.status) {
+            case LOADING:
+                binding.uploadButton.setEnabled(false);
+                break;
+            case SUCCESS:
+                viewModel.clearActionResult();
+                binding.uploadButton.setEnabled(true);
+                Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
+                AdminNav.markChanged(this); // màn Sửa sản phẩm sẽ cập nhật số ảnh
+                break;
+            case ERROR:
+                viewModel.clearActionResult();
+                binding.uploadButton.setEnabled(true);
+                Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
+                break;
+        }
+    }
+
+    private void confirmDelete(ProductResource image) {
         ConfirmDialog.show(requireContext(), "Xóa ảnh?", "Ảnh này sẽ bị xóa khỏi sản phẩm.",
-                "Xóa", true, () -> showNotConnected("Xóa ảnh"));
+                "Xóa", true, () -> viewModel.deleteImage(productId, image.getId()));
     }
 
     private void onImagesPicked(List<Uri> uris) {
         if (uris == null || uris.isEmpty()) {
             return; // người dùng không chọn ảnh nào
         }
-        showNotConnected("Đã chọn " + uris.size() + " ảnh. Tải lên");
-    }
-
-    private void showNotConnected(String action) {
-        Toast.makeText(requireContext(), action + ": chưa nối API", Toast.LENGTH_SHORT).show();
+        try {
+            List<MultipartBody.Part> files = UploadFiles.fromUris(requireContext(), uris);
+            viewModel.uploadImages(productId, files);
+        } catch (IOException e) {
+            Toast.makeText(requireContext(), "Không đọc được ảnh đã chọn", Toast.LENGTH_SHORT).show();
+        }
     }
 }
