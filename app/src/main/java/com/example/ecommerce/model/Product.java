@@ -34,6 +34,7 @@ public class Product {
     public String getCategoryId() { return categoryId; }
     public String getCategoryName() { return categoryName; }
     public String getCategoryTypeName() { return categoryTypeName; }
+    public String getCategoryTypeId() { return categoryTypeId; }
     public String getThumbnail() { return thumbnail; }
     public String getSlug() { return slug; }
     public boolean isNewArrival() { return newArrival; }
