@@ -65,6 +65,16 @@
         <item name="boxStrokeErrorColor">@color/danger</item>
     </style>
 
+    <!-- Ô chọn từ danh sách (dropdown), cùng kiểu với ô nhập -->
+    <style name="Widget.App.TextInput.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="boxStrokeColor">@color/primary</item>
+        <item name="hintTextColor">@color/primary</item>
+    </style>
+
     <!-- Ô trong menu quản trị: biểu tượng ở trên, tên ở dưới -->
     <style name="Widget.App.AdminMenuCard" parent="TextAppearance.App.Heading">
         <item name="android:layout_width">0dp</item>

@@ -40,4 +40,5 @@ public final class Constants {
     public static final String ARG_MESSAGE = "message";
     public static final String ARG_TITLE = "title";
     public static final String ARG_OWNER = "owner";
+    public static final String ARG_VARIANT_ID = "variantId";
 }
