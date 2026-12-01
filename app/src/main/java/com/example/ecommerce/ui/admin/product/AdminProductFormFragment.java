@@ -16,19 +16,21 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminProductFormBinding;
+import com.example.ecommerce.model.AdminModels;
 import com.example.ecommerce.model.Category;
 import com.example.ecommerce.model.Product;
+import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.ui.common.ConfirmDialog;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
 
 // B4.2 Thêm, sửa sản phẩm và B4.3 Xóa sản phẩm (Admin).
 // Mở không kèm id: thêm mới. Mở kèm id: sửa, có thêm nút Ảnh, Biến thể, Xóa.
-// Mới có giao diện: Lưu và Xóa chưa nối API.
 // Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
 public class AdminProductFormFragment extends Fragment {
 
@@ -97,6 +99,34 @@ public class AdminProductFormFragment extends Fragment {
     private void observeData() {
         viewModel.getCategories().observe(getViewLifecycleOwner(), list -> showCategories(list));
         viewModel.getProduct().observe(getViewLifecycleOwner(), resource -> showProduct(resource));
+        viewModel.getActionResult().observe(getViewLifecycleOwner(), result -> showActionResult(result));
+        if (isEditing) {
+            // Vừa sửa ảnh hoặc biến thể ở màn sau: tải lại để cập nhật số lượng trên nút
+            AdminNav.onDataChanged(this, R.id.adminProductFormFragment, () -> viewModel.reloadProduct(productId));
+        }
+    }
+
+    private void showActionResult(@Nullable Resource<String> result) {
+        if (result == null) {
+            return;
+        }
+        switch (result.status) {
+            case LOADING:
+                binding.saveButton.setLoading(true);
+                binding.deleteButton.setEnabled(false);
+                break;
+            case SUCCESS:
+                viewModel.clearActionResult();
+                Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
+                AdminNav.backWithChange(this);
+                break;
+            case ERROR:
+                viewModel.clearActionResult();
+                binding.saveButton.setLoading(false);
+                binding.deleteButton.setEnabled(true);
+                Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
+                break;
+        }
     }
 
     private void showCategories(List<Category> list) {
@@ -168,37 +198,54 @@ public class AdminProductFormFragment extends Fragment {
         return null;
     }
 
-    // Kiểm tra ô bắt buộc. Lưu thật sẽ làm khi nối API.
+    // Kiểm tra các ô bắt buộc rồi gửi lên
     private void save() {
-        boolean valid = true;
+        Category category = findCategory(text(binding.categoryInput));
+        Category.CategoryType type = findType(category, text(binding.typeInput));
 
-        if (text(binding.nameInput).isEmpty()) {
-            binding.nameLayout.setError("Nhập tên sản phẩm");
-            valid = false;
-        } else {
-            binding.nameLayout.setError(null);
+        boolean nameOk = showError(binding.nameLayout, text(binding.nameInput).isEmpty(), "Nhập tên sản phẩm");
+        boolean priceOk = showError(binding.priceLayout, text(binding.priceInput).isEmpty(), "Nhập giá");
+        boolean brandOk = showError(binding.brandLayout, text(binding.brandInput).isEmpty(), "Nhập thương hiệu");
+        boolean categoryOk = showError(binding.categoryLayout, category == null, "Chọn danh mục");
+        boolean typeOk = showError(binding.typeLayout, type == null, "Chọn loại");
+        if (!nameOk || !priceOk || !brandOk || !categoryOk || !typeOk) {
+            return;
         }
 
-        if (text(binding.priceInput).isEmpty()) {
-            binding.priceLayout.setError("Nhập giá");
-            valid = false;
-        } else {
-            binding.priceLayout.setError(null);
-        }
+        AdminModels.ProductRequest request = new AdminModels.ProductRequest();
+        request.name = text(binding.nameInput);
+        request.price = Double.parseDouble(text(binding.priceInput));
+        request.brand = text(binding.brandInput);
+        request.description = text(binding.descriptionInput);
+        request.newArrival = binding.newArrivalSwitch.isChecked();
+        request.categoryId = category.getId();
+        request.categoryTypeId = type.id;
+        viewModel.saveProduct(productId, request);
+    }
 
-        if (valid) {
-            showNotConnected("Lưu sản phẩm");
+    // hasError = true thì hiện lỗi dưới ô và trả về false
+    private boolean showError(TextInputLayout layout, boolean hasError, String message) {
+        layout.setError(hasError ? message : null);
+        return !hasError;
+    }
+
+    @Nullable
+    private Category.CategoryType findType(@Nullable Category category, String name) {
+        if (category == null) {
+            return null;
         }
+        for (Category.CategoryType type : category.getCategoryTypes()) {
+            if (type.name.equals(name)) {
+                return type;
+            }
+        }
+        return null;
     }
 
     private void confirmDelete() {
         ConfirmDialog.show(requireContext(), "Xóa sản phẩm?",
                 "Sản phẩm sẽ bị xóa khỏi cửa hàng.", "Xóa", true,
-                () -> showNotConnected("Xóa sản phẩm"));
-    }
-
-    private void showNotConnected(String action) {
-        Toast.makeText(requireContext(), action + ": chưa nối API", Toast.LENGTH_SHORT).show();
+                () -> viewModel.deleteProduct(productId));
     }
 
     private void openScreen(int screenId) {

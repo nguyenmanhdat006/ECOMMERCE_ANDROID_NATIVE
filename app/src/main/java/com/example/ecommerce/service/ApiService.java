@@ -1,5 +1,6 @@
 package com.example.ecommerce.service;
 
+import com.example.ecommerce.model.AdminModels;
 import com.example.ecommerce.model.Address;
 import com.example.ecommerce.model.AuthModels;
 import com.example.ecommerce.model.CartItem;
@@ -11,12 +12,15 @@ import com.example.ecommerce.model.Review;
 
 import java.util.List;
 
+import okhttp3.MultipartBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
+import retrofit2.http.Multipart;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
+import retrofit2.http.Part;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
@@ -118,4 +122,35 @@ public interface ApiService {
 
     @DELETE("api/reviews/{id}")
     Call<Void> deleteReview(@Path("id") String id);
+
+    // ---------------------------------------------------------------- Quản trị sản phẩm (ADMIN)
+
+    @POST("api/products")
+    Call<Product> createProduct(@Body AdminModels.ProductRequest body);
+
+    @PUT("api/products/{id}")
+    Call<Product> updateProduct(@Path("id") String id, @Body AdminModels.ProductRequest body);
+
+    @DELETE("api/products/{id}")
+    Call<Void> deleteProduct(@Path("id") String id);
+
+    @Multipart
+    @POST("api/products/{id}/resources")
+    Call<Void> uploadProductImages(@Path("id") String productId, @Part List<MultipartBody.Part> files,
+                                   @Query("markFirstAsPrimary") boolean markFirstAsPrimary);
+
+    @PUT("api/products/{id}/resources/{resourceId}/primary")
+    Call<Void> setPrimaryProductImage(@Path("id") String productId, @Path("resourceId") String resourceId);
+
+    @DELETE("api/products/{id}/resources/{resourceId}")
+    Call<Void> deleteProductImage(@Path("id") String productId, @Path("resourceId") String resourceId);
+
+    @POST("api/product-variants")
+    Call<Void> createVariant(@Body AdminModels.VariantRequest body);
+
+    @PUT("api/product-variants/{id}")
+    Call<Void> updateVariant(@Path("id") String id, @Body AdminModels.VariantRequest body);
+
+    @DELETE("api/product-variants/{id}")
+    Call<Void> deleteVariant(@Path("id") String id);
 }

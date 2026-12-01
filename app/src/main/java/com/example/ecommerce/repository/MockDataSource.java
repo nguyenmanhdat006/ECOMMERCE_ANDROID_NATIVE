@@ -3,6 +3,7 @@ package com.example.ecommerce.repository;
 import android.os.Handler;
 import android.os.Looper;
 
+import com.example.ecommerce.model.AdminModels;
 import com.example.ecommerce.model.Category;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductFilter;
@@ -91,6 +92,194 @@ public final class MockDataSource {
             error(callback, "Không tìm thấy dữ liệu.");
         } else {
             success(callback, found);
+        }
+    }
+
+    // ---------------------------------------------------------------- API giả: quản trị sản phẩm (Admin)
+    // Sản phẩm giả chỉ đọc được, nên mỗi lần sửa: đổi sang JSON, sửa JSON, rồi tạo lại đối tượng mới.
+
+    private interface JsonEditor {
+        void edit(JsonObject json);
+    }
+
+    static void adminCreateProduct(AdminModels.ProductRequest request, RepositoryCallback<Product> callback) {
+        JsonObject json = new JsonObject();
+        json.addProperty("id", "mock-p-new-" + System.currentTimeMillis());
+        json.add("variants", new JsonArray());
+        json.add("productResources", new JsonArray());
+        applyProductRequest(json, request);
+        Product created = GSON.fromJson(json, Product.class);
+        products().add(0, created);
+        success(callback, created);
+    }
+
+    static void adminUpdateProduct(String productId, AdminModels.ProductRequest request,
+                                   RepositoryCallback<Product> callback) {
+        Product updated = editProduct(productId, json -> applyProductRequest(json, request));
+        if (updated == null) {
+            error(callback, "Không tìm thấy dữ liệu.");
+        } else {
+            success(callback, updated);
+        }
+    }
+
+    static void adminDeleteProduct(String productId, RepositoryCallback<Void> callback) {
+        int index = indexOfProduct(productId);
+        if (index < 0) {
+            error(callback, "Không tìm thấy dữ liệu.");
+            return;
+        }
+        products().remove(index);
+        success(callback, null);
+    }
+
+    static void adminAddImages(String productId, int count, boolean markFirstAsPrimary,
+                               RepositoryCallback<Void> callback) {
+        Product updated = editProduct(productId, json -> {
+            JsonArray images = json.getAsJsonArray("productResources");
+            String text = normalize(json.get("name").getAsString()).replace(' ', '+');
+            for (int i = 0; i < count; i++) {
+                JsonObject image = new JsonObject();
+                image.addProperty("id", productId + "-img-new-" + System.currentTimeMillis() + "-" + i);
+                image.addProperty("name", "image-" + (i + 1) + ".png");
+                image.addProperty("url", IMAGE_URL + text + "+moi+" + (images.size() + 1));
+                image.addProperty("type", "image/png");
+                image.addProperty("isPrimary", false);
+                images.add(image);
+                if (markFirstAsPrimary && i == 0) {
+                    markPrimary(json, image.get("id").getAsString());
+                }
+            }
+        });
+        finishEdit(updated, callback);
+    }
+
+    static void adminSetPrimaryImage(String productId, String imageId, RepositoryCallback<Void> callback) {
+        finishEdit(editProduct(productId, json -> markPrimary(json, imageId)), callback);
+    }
+
+    static void adminDeleteImage(String productId, String imageId, RepositoryCallback<Void> callback) {
+        Product updated = editProduct(productId, json -> {
+            JsonArray images = json.getAsJsonArray("productResources");
+            for (int i = 0; i < images.size(); i++) {
+                if (images.get(i).getAsJsonObject().get("id").getAsString().equals(imageId)) {
+                    images.remove(i);
+                    return;
+                }
+            }
+        });
+        finishEdit(updated, callback);
+    }
+
+    // variantId = null: thêm biến thể mới vào sản phẩm request.productId
+    static void adminSaveVariant(String variantId, AdminModels.VariantRequest request,
+                                 RepositoryCallback<Void> callback) {
+        String productId = request.productId;
+        if (variantId != null) {
+            Product owner = findProductByVariantId(variantId);
+            productId = owner == null ? null : owner.getId();
+        }
+        Product updated = editProduct(productId, json -> {
+            JsonArray variants = json.getAsJsonArray("variants");
+            JsonObject variant = null;
+            for (int i = 0; i < variants.size(); i++) {
+                JsonObject v = variants.get(i).getAsJsonObject();
+                if (v.get("id").getAsString().equals(variantId)) {
+                    variant = v;
+                }
+            }
+            if (variant == null) {
+                variant = new JsonObject();
+                variant.addProperty("id", json.get("id").getAsString() + "-v-new-" + System.currentTimeMillis());
+                variants.add(variant);
+            }
+            variant.addProperty("color", request.color);
+            variant.addProperty("size", request.size);
+            variant.addProperty("stockQuantity", request.stockQuantity);
+        });
+        finishEdit(updated, callback);
+    }
+
+    static void adminDeleteVariant(String variantId, RepositoryCallback<Void> callback) {
+        Product owner = findProductByVariantId(variantId);
+        Product updated = owner == null ? null : editProduct(owner.getId(), json -> {
+            JsonArray variants = json.getAsJsonArray("variants");
+            for (int i = 0; i < variants.size(); i++) {
+                if (variants.get(i).getAsJsonObject().get("id").getAsString().equals(variantId)) {
+                    variants.remove(i);
+                    return;
+                }
+            }
+        });
+        finishEdit(updated, callback);
+    }
+
+    // Sửa một sản phẩm qua JSON rồi thay vào danh sách. Trả về sản phẩm mới, hoặc null nếu không tìm thấy.
+    private static Product editProduct(String productId, JsonEditor editor) {
+        int index = indexOfProduct(productId);
+        if (index < 0) {
+            return null;
+        }
+        JsonObject json = GSON.toJsonTree(products().get(index)).getAsJsonObject();
+        editor.edit(json);
+        Product updated = GSON.fromJson(json, Product.class);
+        products().set(index, updated);
+        return updated;
+    }
+
+    private static void finishEdit(Product updated, RepositoryCallback<Void> callback) {
+        if (updated == null) {
+            error(callback, "Không tìm thấy dữ liệu.");
+        } else {
+            success(callback, null);
+        }
+    }
+
+    private static int indexOfProduct(String productId) {
+        List<Product> list = products();
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).getId().equals(productId)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    // Đặt một ảnh làm ảnh chính (các ảnh khác bỏ chính) và dùng nó làm ảnh đại diện
+    private static void markPrimary(JsonObject json, String imageId) {
+        JsonArray images = json.getAsJsonArray("productResources");
+        for (int i = 0; i < images.size(); i++) {
+            JsonObject image = images.get(i).getAsJsonObject();
+            boolean primary = image.get("id").getAsString().equals(imageId);
+            image.addProperty("isPrimary", primary);
+            if (primary) {
+                json.addProperty("thumbnail", image.get("url").getAsString());
+            }
+        }
+    }
+
+    // Chép các trường khác null từ yêu cầu vào JSON sản phẩm
+    private static void applyProductRequest(JsonObject json, AdminModels.ProductRequest request) {
+        if (request.name != null) json.addProperty("name", request.name);
+        if (request.description != null) json.addProperty("description", request.description);
+        if (request.price != null) json.addProperty("price", request.price);
+        if (request.brand != null) json.addProperty("brand", request.brand);
+        if (request.newArrival != null) json.addProperty("newArrival", request.newArrival);
+        if (request.slug != null) json.addProperty("slug", request.slug);
+        if (request.categoryId != null) {
+            for (Category category : categories()) {
+                if (!category.getId().equals(request.categoryId)) {
+                    continue;
+                }
+                json.addProperty("categoryId", category.getId());
+                json.addProperty("categoryName", category.getName());
+                for (Category.CategoryType type : category.getCategoryTypes()) {
+                    if (type.id.equals(request.categoryTypeId)) {
+                        json.addProperty("categoryTypeId", type.id);
+                        json.addProperty("categoryTypeName", type.name);
+                    }
+                }
+            }
         }
     }
 
