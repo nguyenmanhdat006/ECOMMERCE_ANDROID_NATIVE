@@ -16,6 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminProductListBinding;
 import com.example.ecommerce.model.Product;
+import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.ProductListViewModel;
@@ -47,6 +48,7 @@ public class AdminProductListFragment extends Fragment {
         setupSearch();
         setupList();
         observeData();
+        AdminNav.onDataChanged(this, R.id.adminProductsFragment, () -> viewModel.refresh()); // vừa thêm, sửa, xóa ở màn sau
 
         viewModel.start(null, null);
     }

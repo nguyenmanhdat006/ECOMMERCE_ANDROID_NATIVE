@@ -16,6 +16,7 @@ import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminVariantListBinding;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductVariant;
+import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
@@ -51,6 +52,10 @@ public class AdminVariantListFragment extends Fragment {
         binding.variantList.setAdapter(adapter);
 
         viewModel.getProduct().observe(getViewLifecycleOwner(), resource -> showProduct(resource));
+        AdminNav.onDataChanged(this, R.id.adminVariantListFragment, () -> {
+            viewModel.reloadProduct(productId); // vừa thêm, sửa, xóa biến thể
+            AdminNav.markChanged(this);         // màn Sửa sản phẩm cập nhật số biến thể
+        });
         viewModel.loadProduct(productId);
     }
 

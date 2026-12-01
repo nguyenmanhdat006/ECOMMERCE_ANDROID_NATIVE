@@ -15,13 +15,13 @@ import androidx.lifecycle.ViewModelProvider;
 import com.example.ecommerce.databinding.FragmentAdminVariantFormBinding;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductVariant;
+import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.ui.common.ConfirmDialog;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
 
 // B4.5 Thêm, sửa biến thể (Admin): màu, size, số lượng tồn kho.
-// Mới có giao diện: Lưu và Xóa chưa nối API.
 // Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
 public class AdminVariantFormFragment extends Fragment {
 
@@ -47,6 +47,7 @@ public class AdminVariantFormFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(AdminProductViewModel.class);
 
         setupScreen();
+        viewModel.getActionResult().observe(getViewLifecycleOwner(), result -> showActionResult(result));
 
         // Sửa: tải sản phẩm để lấy thông tin biến thể đang sửa
         if (isEditing) {
@@ -95,14 +96,50 @@ public class AdminVariantFormFragment extends Fragment {
         binding.stockInput.setText(String.valueOf(variant.getStockQuantity()));
     }
 
-    // Kiểm tra cả 3 ô đều đã nhập. Lưu thật sẽ làm khi nối API.
+    // Kiểm tra cả 3 ô đều đã nhập rồi gửi lên
     private void save() {
         boolean colorOk = checkRequired(binding.colorInput, binding.colorLayout, "Nhập màu");
         boolean sizeOk = checkRequired(binding.sizeInput, binding.sizeLayout, "Nhập size");
         boolean stockOk = checkRequired(binding.stockInput, binding.stockLayout, "Nhập số lượng");
-        if (colorOk && sizeOk && stockOk) {
-            showNotConnected("Lưu biến thể");
+        if (!colorOk || !sizeOk || !stockOk) {
+            return;
         }
+
+        int stock;
+        try {
+            stock = Integer.parseInt(text(binding.stockInput));
+        } catch (NumberFormatException e) {
+            binding.stockLayout.setError("Số lượng không hợp lệ");
+            return;
+        }
+        viewModel.saveVariant(productId, variantId, text(binding.colorInput), text(binding.sizeInput), stock);
+    }
+
+    private void showActionResult(@Nullable Resource<String> result) {
+        if (result == null) {
+            return;
+        }
+        switch (result.status) {
+            case LOADING:
+                binding.saveButton.setLoading(true);
+                binding.deleteButton.setEnabled(false);
+                break;
+            case SUCCESS:
+                viewModel.clearActionResult();
+                Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
+                AdminNav.backWithChange(this);
+                break;
+            case ERROR:
+                viewModel.clearActionResult();
+                binding.saveButton.setLoading(false);
+                binding.deleteButton.setEnabled(true);
+                Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
+                break;
+        }
+    }
+
+    private String text(EditText input) {
+        return input.getText() == null ? "" : input.getText().toString().trim();
     }
 
     private boolean checkRequired(EditText input, com.google.android.material.textfield.TextInputLayout layout,
@@ -118,10 +155,6 @@ public class AdminVariantFormFragment extends Fragment {
 
     private void confirmDelete() {
         ConfirmDialog.show(requireContext(), "Xóa biến thể?", "Biến thể này sẽ bị xóa khỏi sản phẩm.",
-                "Xóa", true, () -> showNotConnected("Xóa biến thể"));
-    }
-
-    private void showNotConnected(String action) {
-        Toast.makeText(requireContext(), action + ": chưa nối API", Toast.LENGTH_SHORT).show();
+                "Xóa", true, () -> viewModel.deleteVariant(variantId));
     }
 }
