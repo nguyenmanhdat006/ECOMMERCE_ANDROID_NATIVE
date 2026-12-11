@@ -29,7 +29,9 @@ public final class CheckoutSession {
 
     public static void setItems(List<Item> newItems) {
         ITEMS.clear();
-        ITEMS.addAll(newItems);
+        if (newItems != null) {
+            ITEMS.addAll(newItems);
+        }
     }
 
     public static List<Item> getItems() {

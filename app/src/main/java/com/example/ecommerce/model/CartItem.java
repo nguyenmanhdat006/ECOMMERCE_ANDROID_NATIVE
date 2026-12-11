@@ -10,14 +10,6 @@ public class CartItem {
     public int quantity;
     public String userId;
 
-    /** Trả về chuỗi tổng hợp thông tin kích cỡ và màu sắc. */
-    public String getVariantText() {
-        if (productVariant == null) {
-            return "";
-        }
-        return productVariant.getSize() + ", " + productVariant.getColor();
-    }
-
     /** Trả về nhãn phân loại hiển thị trên thẻ giỏ hàng (Màu trước, Size sau). */
     public String getVariantLabel() {
         if (productVariant == null) {
@@ -35,7 +27,7 @@ public class CartItem {
 
     /** Thành tiền cho sản phẩm trong giỏ = đơn giá * số lượng. */
     public double getLineTotal() {
-        return product.getPrice() * quantity;
+        return product == null ? 0 : product.getPrice() * quantity;
     }
 
     /** Đơn vị dữ liệu yêu cầu khi thay đổi mục giỏ hàng. */

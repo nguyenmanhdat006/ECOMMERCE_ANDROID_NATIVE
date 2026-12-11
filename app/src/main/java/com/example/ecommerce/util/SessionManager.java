@@ -22,33 +22,47 @@ public final class SessionManager {
     }
 
     public static void init(Context context) {
-        prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        if (context != null && prefs == null) {
+            prefs = context.getApplicationContext().getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        }
     }
 
     public static void saveLogin(String token, User user) {
-        prefs.edit()
-                .putString(KEY_TOKEN, token)
-                .putString(KEY_USER, GSON.toJson(user))
-                .apply();
+        if (prefs != null) {
+            prefs.edit()
+                    .putString(KEY_TOKEN, token)
+                    .putString(KEY_USER, GSON.toJson(user))
+                    .apply();
+        }
     }
 
     public static String getToken() {
-        return prefs.getString(KEY_TOKEN, null);
+        return prefs == null ? null : prefs.getString(KEY_TOKEN, null);
     }
 
     public static boolean isLoggedIn() {
-        return getToken() != null;
+        String token = getToken();
+        return token != null && !token.trim().isEmpty();
     }
 
     public static User getUser() {
-        String userJson = prefs.getString(KEY_USER, null);
-        if (userJson == null) {
+        if (prefs == null) {
             return null;
         }
-        return GSON.fromJson(userJson, User.class);
+        String userJson = prefs.getString(KEY_USER, null);
+        if (userJson == null || userJson.trim().isEmpty()) {
+            return null;
+        }
+        try {
+            return GSON.fromJson(userJson, User.class);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     public static void logout() {
-        prefs.edit().clear().apply();
+        if (prefs != null) {
+            prefs.edit().clear().apply();
+        }
     }
 }

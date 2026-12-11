@@ -26,7 +26,7 @@ public class Order {
     public static class OrderItem {
         public String id;
         public int quantity;
-        public double unitPrice;
+        public double unitPrice; /** giá lúc mua */
         public double totalPrice;
         public String productId;
         public String productVariantId;

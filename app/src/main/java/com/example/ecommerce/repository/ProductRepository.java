@@ -21,14 +21,15 @@ public class ProductRepository extends BaseRepository {
 
     public Call<ProductPage> search(ProductFilter filter, int page, int size,
                                     RepositoryCallback<ProductPage> callback) {
+        ProductFilter targetFilter = filter != null ? filter : new ProductFilter();
         if (Constants.USE_MOCK_DATA) {
-            MockDataSource.search(filter, page, size, callback);
+            MockDataSource.search(targetFilter, page, size, callback);
             return null;
         }
-        Boolean flagNewArrival = filter.onlyNew ? Boolean.TRUE : null;
-        Call<ProductPage> apiCall = api.searchProducts(filter.keyword, filter.categoryId, filter.brand,
-                filter.minPrice, filter.maxPrice, filter.minRating, flagNewArrival,
-                filter.sortBy, filter.sortDirection, page, size);
+        Boolean flagNewArrival = targetFilter.onlyNew ? Boolean.TRUE : null;
+        Call<ProductPage> apiCall = api.searchProducts(targetFilter.keyword, targetFilter.categoryId, targetFilter.brand,
+                targetFilter.minPrice, targetFilter.maxPrice, targetFilter.minRating, flagNewArrival,
+                targetFilter.sortBy, targetFilter.sortDirection, page, size);
         return enqueue(apiCall, callback);
     }
 

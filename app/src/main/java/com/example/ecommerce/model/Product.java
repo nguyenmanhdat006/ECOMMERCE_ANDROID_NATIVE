@@ -47,7 +47,7 @@ public class Product {
     }
 
     /**
-     * Kiểm tra có thông tin các phiên bản phân loại hay không.
+     * Kiểm tra xem dữ liệu biến thể có tồn tại hay không, giúp phân biệt giữa "chưa tải dữ liệu kho" và "sản phẩm đã hết hàng".
      */
     public boolean hasStockInfo() {
         return variants != null;

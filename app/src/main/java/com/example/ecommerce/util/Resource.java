@@ -23,11 +23,19 @@ public class Resource<T> {
         return new Resource<>(Status.LOADING, null, null);
     }
 
+    public static <T> Resource<T> loading(@Nullable T data) {
+        return new Resource<>(Status.LOADING, data, null);
+    }
+
     public static <T> Resource<T> success(T data) {
         return new Resource<>(Status.SUCCESS, data, null);
     }
 
     public static <T> Resource<T> error(String message) {
         return new Resource<>(Status.ERROR, null, message);
+    }
+
+    public static <T> Resource<T> error(String message, @Nullable T data) {
+        return new Resource<>(Status.ERROR, data, message);
     }
 }
