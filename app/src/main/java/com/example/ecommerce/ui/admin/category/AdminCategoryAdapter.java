@@ -68,6 +68,7 @@ final class AdminCategoryAdapter extends RecyclerView.Adapter<AdminCategoryAdapt
         boolean showDescription = !description.isEmpty() && !description.equalsIgnoreCase(row.name);
         holder.binding.description.setText(description);
         holder.binding.description.setVisibility(showDescription ? View.VISIBLE : View.GONE);
+        holder.itemView.setOnClickListener(v -> edit.onClick(row));
         holder.binding.editButton.setOnClickListener(v -> edit.onClick(row));
         if (openTypes == null) {
             holder.binding.typesButton.setVisibility(View.GONE);

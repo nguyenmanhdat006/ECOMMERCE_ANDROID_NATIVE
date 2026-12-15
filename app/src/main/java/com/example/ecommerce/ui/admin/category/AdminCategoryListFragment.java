@@ -17,6 +17,7 @@ import com.example.ecommerce.databinding.FragmentAdminCategoryListBinding;
 import com.example.ecommerce.model.Category;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.util.SearchText;
 import com.example.ecommerce.viewmodel.AdminCategoryViewModel;
 
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ public class AdminCategoryListFragment extends Fragment {
     private FragmentAdminCategoryListBinding binding;
     private AdminCategoryViewModel viewModel;
     private AdminCategoryAdapter adapter;
+    @Nullable private List<AdminCategoryAdapter.Row> loadedRows;
     @Nullable private String parentCategoryId;
     @Nullable private String parentCategoryName;
 
@@ -49,9 +51,16 @@ public class AdminCategoryListFragment extends Fragment {
         boolean showTypes = parentCategoryId != null;
         binding.toolbar.setTitle(showTypes ? "Loại danh mục" : "Quản lý danh mục");
         binding.toolbar.setSubtitle(parentCategoryName);
-        binding.addBar.setVisibility(Constants.USE_MOCK_DATA ? View.GONE : View.VISIBLE);
-        binding.addButton.setText(showTypes ? R.string.admin_category_add_type : R.string.admin_category_add);
-        binding.addButton.setOnClickListener(v -> openForm(null));
+        if (Constants.USE_MOCK_DATA) {
+            binding.searchHeader.setVisibility(View.GONE);
+        } else {
+            int addLabel = showTypes ? R.string.admin_category_add_type : R.string.admin_category_add;
+            binding.toolbar.setAction(1, R.drawable.ic_add, getString(addLabel), v -> openForm(null));
+        }
+
+        binding.searchHeader.setFilterVisible(false);
+        binding.searchHeader.setHint(getText(R.string.admin_category_search_hint));
+        binding.searchHeader.setOnQueryChangeListener(query -> filterRows());
 
         adapter = new AdminCategoryAdapter(row -> openForm(row.id), showTypes ? null : this::openTypes);
         binding.categoryList.setLayoutManager(new LinearLayoutManager(requireContext()));
@@ -94,7 +103,8 @@ public class AdminCategoryListFragment extends Fragment {
                         category.getCode(), category.getDescription()));
             }
         }
-        showRows(rows, "Chưa có danh mục nào.");
+        loadedRows = rows;
+        filterRows();
     }
 
     private void renderTypes(Resource<Category> result) {
@@ -111,10 +121,12 @@ public class AdminCategoryListFragment extends Fragment {
         }
         parentCategoryName = result.data.getName();
         binding.toolbar.setSubtitle(parentCategoryName);
-        showRows(rows, "Chưa có loại danh mục nào.");
+        loadedRows = rows;
+        filterRows();
     }
 
     private boolean showLoadState(Resource<?> result) {
+        loadedRows = null;
         binding.categoryList.setVisibility(View.GONE);
         switch (result.status) {
             case LOADING:
@@ -128,10 +140,25 @@ public class AdminCategoryListFragment extends Fragment {
         }
     }
 
-    private void showRows(List<AdminCategoryAdapter.Row> rows, String emptyMessage) {
-        adapter.showRows(rows);
-        if (rows.isEmpty()) {
-            binding.stateView.showEmpty(emptyMessage);
+    private void filterRows() {
+        if (loadedRows == null) {
+            return; // Đang tải hoặc đang hiển thị lỗi API.
+        }
+        String keyword = SearchText.normalize(binding.searchHeader.getQuery());
+        List<AdminCategoryAdapter.Row> matches = new ArrayList<>();
+        for (AdminCategoryAdapter.Row row : loadedRows) {
+            if (SearchText.matches(keyword, row.name, row.code)) {
+                matches.add(row);
+            }
+        }
+
+        adapter.showRows(matches);
+        if (matches.isEmpty()) {
+            binding.categoryList.setVisibility(View.GONE);
+            String emptyMessage = parentCategoryId == null
+                    ? "Chưa có danh mục nào." : "Chưa có loại danh mục nào.";
+            binding.stateView.showEmpty(loadedRows.isEmpty()
+                    ? emptyMessage : getString(R.string.admin_search_no_results));
         } else {
             binding.stateView.hide();
             binding.categoryList.setVisibility(View.VISIBLE);

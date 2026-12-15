@@ -113,4 +113,6 @@
     <string name="admin_category_save">Lưu</string>
     <string name="admin_category_save_changes">Lưu thay đổi</string>
     <string name="admin_category_delete">Xóa</string>
+    <string name="admin_category_search_hint">Tìm theo tên hoặc mã</string>
+    <string name="admin_search_no_results">Không tìm thấy kết quả phù hợp.</string>
 </resources>
