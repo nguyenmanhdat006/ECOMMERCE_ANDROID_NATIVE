@@ -89,20 +89,26 @@ public class AdminProductListFragment extends Fragment {
 
     private void observeData() {
         viewModel.getProducts().observe(getViewLifecycleOwner(), resource -> showProducts(resource));
+        viewModel.getLoadingMore().observe(getViewLifecycleOwner(),
+                loading -> binding.loadMoreProgress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.GONE));
     }
 
     private void showProducts(Resource<List<Product>> resource) {
         switch (resource.status) {
             case LOADING:
-                binding.productList.setVisibility(View.GONE);
-                binding.stateView.showLoading();
+                if (adapter.getItemCount() == 0) {
+                    binding.productList.setVisibility(View.GONE);
+                    binding.stateView.showLoading();
+                }
                 break;
             case SUCCESS:
                 showProductsSuccess(resource.data);
                 break;
             case ERROR:
-                binding.productList.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.refresh());
+                if (adapter.getItemCount() == 0) {
+                    binding.productList.setVisibility(View.GONE);
+                    binding.stateView.showError(resource.message, v -> viewModel.refresh());
+                }
                 break;
         }
     }

@@ -128,7 +128,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Hàng mới" />
+                    android:text="Đánh dấu 'Hàng mới về' (Hiển thị nổi bật ở Trang chủ)" />
 
                 <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/new_arrival_switch"
