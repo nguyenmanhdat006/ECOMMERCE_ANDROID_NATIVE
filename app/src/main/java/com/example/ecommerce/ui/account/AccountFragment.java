@@ -35,6 +35,7 @@ public class AccountFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         final NavController navController = NavHostFragment.findNavController(this);
 
+        binding.profileCard.setOnClickListener(v -> navController.navigate(R.id.accountInfoFragment));
         binding.menuOrders.setOnClickListener(v -> selectBottomTab(R.id.ordersFragment));
         binding.menuUnreviewed.setOnClickListener(v -> navController.navigate(R.id.unreviewedFragment));
         binding.menuAddresses.setOnClickListener(v -> navController.navigate(R.id.addressListFragment));
@@ -50,7 +51,7 @@ public class AccountFragment extends Fragment {
     public void onResume() {
         super.onResume();
         User user = SessionManager.getUser();
-        if (user == null) {
+        if (!SessionManager.isLoggedIn() || user == null) {
             binding.content.setVisibility(View.GONE);
             binding.loginPrompt.setVisibility(View.VISIBLE);
             return;
@@ -60,6 +61,9 @@ public class AccountFragment extends Fragment {
         binding.menuAdmin.setVisibility(user.isAdmin() ? View.VISIBLE : View.GONE);
 
         String name = user.getFullName();
+        if (name == null || name.trim().isEmpty()) {
+            name = getString(R.string.account_name_fallback);
+        }
         binding.userName.setText(name);
         binding.userEmail.setText(user.email);
         binding.userPhone.setText(user.phoneNumber == null ? "" : user.phoneNumber);

@@ -96,6 +96,10 @@
         android:name="com.example.ecommerce.ui.order.UnreviewedFragment"
         android:label="Chờ đánh giá" />
     <fragment
+        android:id="@+id/accountInfoFragment"
+        android:name="com.example.ecommerce.ui.account.AccountInfoFragment"
+        android:label="@string/account_info_title" />
+    <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.ecommerce.ui.account.SettingsFragment"
         android:label="Cài đặt" />
