@@ -26,6 +26,7 @@ public final class Constants {
     public static final String ARG_CATEGORY_NAME = "categoryName";
     public static final String ARG_KEYWORD = "keyword";
     public static final String ARG_EMAIL = "email";
+    public static final String ARG_USER_ID = "userId";
     public static final String ARG_ORDER_ID = "orderId";
     public static final String ARG_ORDER_NUMBER = "orderNumber";
     public static final String ARG_ORDER_TOTAL = "orderTotal";

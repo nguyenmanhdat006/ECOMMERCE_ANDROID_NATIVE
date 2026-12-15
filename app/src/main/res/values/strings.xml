@@ -104,4 +104,33 @@
     <string name="payment_cod">Thanh toán khi nhận hàng</string>
     <string name="payment_vnpay">Thanh toán qua ví VNPay</string>
     <string name="payment_unsupported">Hiện tại chưa hỗ trợ phương thức thanh toán này, vui lòng chọn phương thức thanh toán khác.</string>
+
+    <string name="admin_login_again">Đăng nhập lại</string>
+    <string name="admin_user_title">Quản lý người dùng</string>
+    <string name="admin_user_details">Chi tiết người dùng</string>
+    <string name="admin_user_add">Tạo người dùng</string>
+    <string name="admin_user_edit">Sửa người dùng</string>
+    <string name="admin_user_save">Lưu thay đổi</string>
+    <string name="admin_user_saved">Đã lưu người dùng.</string>
+    <string name="admin_user_email">Email</string>
+    <string name="admin_user_phone">Số điện thoại</string>
+    <string name="admin_user_last_name">Họ</string>
+    <string name="admin_user_first_name">Tên</string>
+    <string name="admin_user_role">Vai trò</string>
+    <string name="admin_user_status_label">Trạng thái</string>
+    <string name="admin_user_enable_account">Bật tài khoản</string>
+    <string name="admin_user_enabled">Đã bật</string>
+    <string name="admin_user_disabled">Đã vô hiệu hóa</string>
+    <string name="admin_user_summary">%1$s · %2$s</string>
+    <string name="admin_user_disable">Vô hiệu hóa</string>
+    <string name="admin_user_disable_title">Vô hiệu hóa tài khoản?</string>
+    <string name="admin_user_disable_message">Người dùng sẽ không thể đăng nhập cho đến khi tài khoản được bật lại.</string>
+    <string name="admin_user_disabled_notice">Đã vô hiệu hóa tài khoản.</string>
+    <string name="admin_user_invalid_email">Nhập email hợp lệ.</string>
+    <string name="admin_user_password_note">Tài khoản tạo tại đây chưa có mật khẩu đăng nhập.</string>
+    <string name="admin_user_empty">Chưa có người dùng nào.</string>
+    <string name="admin_user_not_found">Không tìm thấy người dùng.</string>
+    <string name="admin_user_requires_backend">Bật backend thật để quản lý người dùng.</string>
+    <string name="admin_user_search_hint">Tìm tên, email hoặc số điện thoại</string>
+    <string name="admin_search_no_results">Không tìm thấy kết quả phù hợp.</string>
 </resources>
