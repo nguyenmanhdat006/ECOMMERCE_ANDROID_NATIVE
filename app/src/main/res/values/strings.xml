@@ -121,4 +121,6 @@
     <string name="account_email">Email</string>
     <string name="account_phone">Số điện thoại</string>
     <string name="account_info_missing">Chưa cập nhật</string>
+    <string name="login_again">Đăng nhập lại</string>
+    <string name="review_login_required">Vui lòng đăng nhập để xem sản phẩm chờ đánh giá.</string>
 </resources>

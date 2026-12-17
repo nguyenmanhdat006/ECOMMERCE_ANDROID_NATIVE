@@ -21,6 +21,8 @@ import com.example.ecommerce.util.FavoriteStore;
 import com.example.ecommerce.util.Formatters;
 import com.example.ecommerce.util.ImageUrls;
 
+import java.util.Objects;
+
 // Thứ tự trong file: tạo thẻ → đổ chữ, tồn kho, ảnh, nút tim vào thẻ → so sánh để vẽ lại.
 public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHolder> {
 
@@ -132,6 +134,7 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
         public boolean areContentsTheSame(@NonNull Product oldItem, @NonNull Product newItem) {
             return oldItem.getName().equals(newItem.getName())
                     && oldItem.getPrice() == newItem.getPrice()
+                    && Objects.equals(oldItem.getRating(), newItem.getRating())
                     && oldItem.getTotalStock() == newItem.getTotalStock();
         }
     };

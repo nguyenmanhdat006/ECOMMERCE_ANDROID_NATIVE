@@ -12,22 +12,28 @@ public class Resource<T> {
     public final Status status;
     @Nullable public final T data;
     @Nullable public final String message;
+    public final int httpStatus;
 
-    private Resource(Status status, @Nullable T data, @Nullable String message) {
+    private Resource(Status status, @Nullable T data, @Nullable String message, int httpStatus) {
         this.status = status;
         this.data = data;
         this.message = message;
+        this.httpStatus = httpStatus;
     }
 
     public static <T> Resource<T> loading() {
-        return new Resource<>(Status.LOADING, null, null);
+        return new Resource<>(Status.LOADING, null, null, 0);
     }
 
     public static <T> Resource<T> success(T data) {
-        return new Resource<>(Status.SUCCESS, data, null);
+        return new Resource<>(Status.SUCCESS, data, null, 0);
     }
 
     public static <T> Resource<T> error(String message) {
-        return new Resource<>(Status.ERROR, null, message);
+        return error(message, 0);
+    }
+
+    public static <T> Resource<T> error(String message, int httpStatus) {
+        return new Resource<>(Status.ERROR, null, message, httpStatus);
     }
 }

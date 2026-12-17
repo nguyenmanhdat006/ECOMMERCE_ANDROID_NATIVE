@@ -31,7 +31,7 @@ abstract class BaseRepository {
                 if (response.isSuccessful()) {
                     callback.onSuccess(response.body());
                 } else {
-                    callback.onError(messageForError(response, message401));
+                    callback.onHttpError(response.code(), messageForError(response, message401));
                 }
             }
 

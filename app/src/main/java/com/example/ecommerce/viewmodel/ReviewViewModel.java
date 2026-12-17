@@ -41,11 +41,12 @@ public class ReviewViewModel extends ViewModel {
     }
 
     /** Tạo bài đánh giá mới hoặc cập nhật nội dung phản hồi cũ. */
-    public void submit(String reviewId, Review.Request request) {
+    public void submit(String reviewId, Review.Request request, Runnable onSaved) {
         submitResult.setValue(Resource.<Review>loading());
         RepositoryCallback<Review> responseCb = new RepositoryCallback<Review>() {
             @Override
             public void onSuccess(Review data) {
+                onSaved.run();
                 submitResult.setValue(Resource.success(data));
             }
 
@@ -61,10 +62,11 @@ public class ReviewViewModel extends ViewModel {
         }
     }
 
-    public void delete(Review review) {
+    public void delete(Review review, Runnable onDeleted) {
         repository.deleteReview(review.id, new RepositoryCallback<Void>() {
             @Override
             public void onSuccess(Void data) {
+                onDeleted.run();
                 fetch();
             }
 

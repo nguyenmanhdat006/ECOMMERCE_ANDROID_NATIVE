@@ -108,9 +108,6 @@ public interface ApiService {
     @GET("api/orders/{id}")
     Call<Order> getOrder(@Path("id") String id);
 
-    @GET("api/orders/unreviewed")
-    Call<List<Order.OrderItem>> getUnreviewedItems();
-
     // ---------------------------------------------------------------- Đánh giá
 
     @GET("api/reviews/product/{productId}")

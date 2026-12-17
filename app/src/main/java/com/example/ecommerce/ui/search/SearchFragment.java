@@ -22,6 +22,7 @@ import com.example.ecommerce.ui.product.ProductAdapter;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.ProductListViewModel;
+import com.example.ecommerce.viewmodel.ReviewChangesViewModel;
 
 import java.util.List;
 
@@ -58,6 +59,8 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         setupList();
 
         viewModel.getProducts().observe(getViewLifecycleOwner(), this::render);
+        new ViewModelProvider(requireActivity()).get(ReviewChangesViewModel.class).getRevision()
+                .observe(getViewLifecycleOwner(), viewModel::refreshReviewRatings);
         viewModel.getLoadingMore().observe(getViewLifecycleOwner(),
                 loading -> binding.loadMoreProgress.setVisibility(loading ? View.VISIBLE : View.GONE));
         showFilterSummary();
