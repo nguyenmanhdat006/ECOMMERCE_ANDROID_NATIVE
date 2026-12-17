@@ -125,6 +125,33 @@ public interface ApiService {
     @DELETE("api/reviews/{id}")
     Call<Void> deleteReview(@Path("id") String id);
 
+    // ---------------------------------------------------------------- Quản trị danh mục (ADMIN)
+
+    @GET("api/category/{id}")
+    Call<Category> getCategory(@Path("id") String id);
+
+    @POST("api/category")
+    Call<Category> createCategory(@Body AdminModels.CategoryRequest body);
+
+    @PUT("api/category/{id}")
+    Call<Category> updateCategory(@Path("id") String id, @Body AdminModels.CategoryRequest body);
+
+    @DELETE("api/category/{id}")
+    Call<Void> deleteCategory(@Path("id") String id);
+
+    @GET("api/category-types/{id}")
+    Call<Category.CategoryType> getCategoryType(@Path("id") String id);
+
+    @POST("api/category-types")
+    Call<Category.CategoryType> createCategoryType(@Body AdminModels.CategoryTypeRequest body);
+
+    @PUT("api/category-types/{id}")
+    Call<Category.CategoryType> updateCategoryType(@Path("id") String id,
+                                                  @Body AdminModels.CategoryTypeRequest body);
+
+    @DELETE("api/category-types/{id}")
+    Call<Void> deleteCategoryType(@Path("id") String id);
+
     // ---------------------------------------------------------------- Quản trị sản phẩm (ADMIN)
 
     @POST("api/products")

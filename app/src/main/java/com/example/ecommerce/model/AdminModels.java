@@ -1,6 +1,8 @@
 package com.example.ecommerce.model;
 
-// Dữ liệu gửi lên backend ở các màn quản trị sản phẩm.
+import java.util.List;
+
+// Dữ liệu gửi lên backend ở các màn quản trị.
 public class AdminModels {
 
     // POST, PUT /api/products. Trường null sẽ không được gửi (khi sửa: giữ nguyên giá trị cũ).
@@ -13,6 +15,22 @@ public class AdminModels {
         public String categoryId;
         public String categoryTypeId;
         public String slug; // bắt buộc khi thêm mới, ví dụ "ao-thun-basic"
+    }
+
+    // POST, PUT /api/category
+    public static class CategoryRequest {
+        public String name;
+        public String code;
+        public String description;
+        public List<Category.CategoryType> categoryTypes;
+    }
+
+    // POST, PUT /api/category-types
+    public static class CategoryTypeRequest {
+        public String categoryId;
+        public String name;
+        public String code;
+        public String description;
     }
 
     // POST, PUT /api/product-variants

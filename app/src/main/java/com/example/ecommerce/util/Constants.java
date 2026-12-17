@@ -22,6 +22,7 @@ public final class Constants {
     // Khóa dùng để truyền dữ liệu giữa các màn hình (Bundle arguments)
     public static final String ARG_PRODUCT_ID = "productId";
     public static final String ARG_PRODUCT_NAME = "productName";
+    public static final String ARG_ADMIN_CATEGORY_ITEM_ID = "adminCategoryItemId";
     public static final String ARG_CATEGORY_ID = "categoryId";
     public static final String ARG_CATEGORY_NAME = "categoryName";
     public static final String ARG_KEYWORD = "keyword";
