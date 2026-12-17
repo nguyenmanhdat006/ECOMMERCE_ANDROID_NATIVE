@@ -79,6 +79,10 @@ public class SearchHeader extends LinearLayout {
         return input.getText().toString().trim();
     }
 
+    public void setHint(CharSequence hint) {
+        input.setHint(hint);
+    }
+
     public void setOnQueryChangeListener(@Nullable OnQueryChangeListener listener) {
         this.listener = listener;
     }

@@ -9,6 +9,7 @@ import com.example.ecommerce.model.Order;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductPage;
 import com.example.ecommerce.model.Review;
+import com.example.ecommerce.model.User;
 
 import java.util.List;
 
@@ -122,6 +123,23 @@ public interface ApiService {
 
     @DELETE("api/reviews/{id}")
     Call<Void> deleteReview(@Path("id") String id);
+
+    // ---------------------------------------------------------------- Quản trị người dùng (ADMIN)
+
+    @GET("api/admin/users")
+    Call<List<User>> getAdminUsers();
+
+    @GET("api/admin/users/{id}")
+    Call<User> getAdminUser(@Path("id") String id);
+
+    @POST("api/admin/users")
+    Call<User> createAdminUser(@Body AdminModels.UserRequest body);
+
+    @PUT("api/admin/users/{id}")
+    Call<User> updateAdminUser(@Path("id") String id, @Body AdminModels.UserRequest body);
+
+    @DELETE("api/admin/users/{id}")
+    Call<Void> disableAdminUser(@Path("id") String id);
 
     // ---------------------------------------------------------------- Quản trị sản phẩm (ADMIN)
 

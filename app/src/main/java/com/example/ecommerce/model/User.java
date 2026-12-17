@@ -11,6 +11,7 @@ public class User {
     public String email;
     public String phoneNumber;
     public String role;
+    public Boolean enabled;
 
     /** Lấy tên hiển thị đầy đủ của tài khoản (Họ và Tên). */
     public String getFullName() {
