@@ -26,6 +26,9 @@ public final class ConfirmDialog {
                 .setPositiveButton(confirmText, (d, which) -> onConfirm.run())
                 .create();
         dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.white);
+            }
             int color = ContextCompat.getColor(context, danger ? R.color.danger : R.color.primary);
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(color);
             dialog.getButton(AlertDialog.BUTTON_NEGATIVE)

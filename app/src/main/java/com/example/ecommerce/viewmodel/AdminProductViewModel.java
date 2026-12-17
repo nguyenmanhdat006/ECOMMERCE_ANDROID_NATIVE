@@ -195,6 +195,7 @@ public class AdminProductViewModel extends ViewModel {
         return new RepositoryCallback<Product>() {
             @Override
             public void onSuccess(Product result) {
+                product.setValue(Resource.success(result));
                 actionResult.setValue(Resource.success(successMessage));
             }
 
