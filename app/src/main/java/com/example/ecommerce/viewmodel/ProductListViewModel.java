@@ -34,6 +34,7 @@ public class ProductListViewModel extends ViewModel {
     private boolean hasNextPage = false;
     private boolean isLoading = false;
     private boolean isStarted = false;
+    private int reviewRevision = -1;
     private Call<ProductPage> currentRequest;
 
     public LiveData<Resource<List<Product>>> getProducts() {
@@ -72,6 +73,70 @@ public class ProductListViewModel extends ViewModel {
         Resource<List<Product>> loadingState = Resource.loading();
         products.setValue(loadingState);
         loadPage(0);
+    }
+
+    /** Tải lại số trang đã xem khi dữ liệu đánh giá thay đổi. */
+    public void refreshReviewRatings(int revision) {
+        if (reviewRevision == -1) {
+            reviewRevision = revision;
+            return;
+        }
+        if (reviewRevision == revision) {
+            return;
+        }
+
+        int lastPage = loadedProducts.isEmpty() ? 0 : currentPage;
+        int productCount = (lastPage + 1) * Constants.PAGE_SIZE;
+        cancelCurrentRequest();
+        isLoading = true;
+        currentRequest = repository.search(filter, 0, productCount, new RepositoryCallback<ProductPage>() {
+            @Override
+            public void onSuccess(ProductPage result) {
+                reviewRevision = revision;
+                loadedProducts.clear();
+                onPageLoaded(lastPage, result);
+            }
+
+            @Override
+            public void onError(String message) {
+                onPageFailed(message);
+            }
+        });
+    }
+
+    /** Tải toàn bộ danh sách sản phẩm với kích thước lớn phục vụ chọn biến thể nhập kho. */
+    public void loadAllForPicker() {
+        cancelCurrentRequest();
+        loadCategoriesIfEmpty();
+
+        loadedProducts.clear();
+        hasNextPage = false;
+
+        Resource<List<Product>> loadingState = Resource.loading();
+        products.setValue(loadingState);
+
+        isLoading = true;
+        currentRequest = repository.search(filter, 0, 100,
+                new RepositoryCallback<ProductPage>() {
+                    @Override
+                    public void onSuccess(ProductPage data) {
+                        currentPage = 0;
+                        hasNextPage = data.hasNext();
+                        loadedProducts.addAll(data.getProducts());
+                        isLoading = false;
+                        loadingMore.setValue(false);
+                        products.setValue(Resource.success(new ArrayList<>(loadedProducts)));
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        isLoading = false;
+                        loadingMore.setValue(false);
+                        if (loadedProducts.isEmpty()) {
+                            products.setValue(Resource.<List<Product>>error(message));
+                        }
+                    }
+                });
     }
 
     public void loadMore() {

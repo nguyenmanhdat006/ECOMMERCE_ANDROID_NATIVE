@@ -16,6 +16,7 @@ import com.example.ecommerce.databinding.FragmentWriteReviewBinding;
 import com.example.ecommerce.model.Review;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.viewmodel.ReviewChangesViewModel;
 import com.example.ecommerce.viewmodel.ReviewViewModel;
 
 /**
@@ -91,7 +92,8 @@ public class WriteReviewFragment extends Fragment {
             request.productId = productId;
             request.orderItemId = orderItemId;
         }
-        viewModel.submit(reviewId, request);
+        ReviewChangesViewModel changes = new ViewModelProvider(requireActivity()).get(ReviewChangesViewModel.class);
+        viewModel.submit(reviewId, request, changes::markChanged);
     }
 
     private void render(Resource<Review> result) {

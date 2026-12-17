@@ -1,5 +1,7 @@
 package com.example.ecommerce.model;
 
+import java.util.List;
+
 // Dữ liệu gửi lên backend ở các màn quản trị.
 public class AdminModels {
 
@@ -15,6 +17,20 @@ public class AdminModels {
         public String slug; // bắt buộc khi thêm mới, ví dụ "ao-thun-basic"
     }
 
+    // POST, PUT /api/category
+    public static class CategoryRequest {
+        public String name;
+        public String code;
+        public String description;
+        public List<Category.CategoryType> categoryTypes;
+    }
+
+    // POST, PUT /api/category-types
+    public static class CategoryTypeRequest {
+        public String categoryId;
+        public String name;
+        public String code;
+        public String description;
     // POST, PUT /api/admin/users
     public static class UserRequest {
         public String firstName;
@@ -31,5 +47,14 @@ public class AdminModels {
         public String color;
         public String size;
         public Integer stockQuantity;
+    }
+
+    // PATCH /api/orders/{id}/status và PATCH /api/orders/{id}/payment-status
+    public static class StatusRequest {
+        public String status;
+
+        public StatusRequest(String status) {
+            this.status = status;
+        }
     }
 }

@@ -19,6 +19,7 @@ import com.example.ecommerce.model.Review;
 import com.example.ecommerce.ui.common.ConfirmDialog;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.viewmodel.ReviewChangesViewModel;
 import com.example.ecommerce.viewmodel.ReviewViewModel;
 
 import java.util.List;
@@ -129,8 +130,9 @@ public class ReviewListFragment extends Fragment {
     }
 
     private void confirmDelete(final Review review) {
+        ReviewChangesViewModel changes = new ViewModelProvider(requireActivity()).get(ReviewChangesViewModel.class);
         ConfirmDialog.show(requireContext(), "Xóa đánh giá?", "Đánh giá này sẽ bị xóa vĩnh viễn.",
-                "Xóa", true, () -> viewModel.delete(review));
+                "Xóa", true, () -> viewModel.delete(review, changes::markChanged));
     }
 
     @Override

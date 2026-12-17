@@ -33,7 +33,7 @@ public class OrderStatusView extends AppCompatTextView {
         int textRes;
         @ColorRes int fg;
         @ColorRes int bg;
-        String c = code == null ? "" : code;
+        String c = code == null ? "" : code.trim().toUpperCase(java.util.Locale.ROOT);
         switch (c) {
             case "PENDING":
                 textRes = R.string.status_pending;
@@ -66,15 +66,18 @@ public class OrderStatusView extends AppCompatTextView {
                 bg = R.color.gray_fill;
                 break;
             default:
-                setText(c);
                 fg = R.color.text_secondary;
                 bg = R.color.gray_fill;
                 textRes = 0;
                 break;
         }
-        if (textRes != 0) {
-            setText(textRes);
-        }
+        String label = textRes != 0 ? getContext().getString(textRes) : c;
+        setCustom(label, fg, bg);
+    }
+
+    /** Nhãn với chữ và màu tùy ý (trạng thái thanh toán, trạng thái phiếu nhập kho). */
+    public void setCustom(String text, @ColorRes int fg, @ColorRes int bg) {
+        setText(text);
         setTextColor(ContextCompat.getColor(getContext(), fg));
         GradientDrawable background = new GradientDrawable();
         background.setCornerRadius(10 * getResources().getDisplayMetrics().density);

@@ -22,12 +22,14 @@ public final class Constants {
     // Khóa dùng để truyền dữ liệu giữa các màn hình (Bundle arguments)
     public static final String ARG_PRODUCT_ID = "productId";
     public static final String ARG_PRODUCT_NAME = "productName";
+    public static final String ARG_ADMIN_CATEGORY_ITEM_ID = "adminCategoryItemId";
     public static final String ARG_CATEGORY_ID = "categoryId";
     public static final String ARG_CATEGORY_NAME = "categoryName";
     public static final String ARG_KEYWORD = "keyword";
     public static final String ARG_EMAIL = "email";
     public static final String ARG_USER_ID = "userId";
     public static final String ARG_ORDER_ID = "orderId";
+    public static final String ARG_RECEIPT_ID = "receiptId";
     public static final String ARG_ORDER_NUMBER = "orderNumber";
     public static final String ARG_ORDER_TOTAL = "orderTotal";
     public static final String ARG_SUCCESS = "success";

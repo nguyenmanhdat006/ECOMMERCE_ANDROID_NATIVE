@@ -29,6 +29,7 @@ import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.util.SessionManager;
 import com.example.ecommerce.viewmodel.CartViewModel;
 import com.example.ecommerce.viewmodel.ProductListViewModel;
+import com.example.ecommerce.viewmodel.ReviewChangesViewModel;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.List;
@@ -65,6 +66,8 @@ public class HomeFragment extends Fragment {
         observeData();
 
         productViewModel.start(null, null);
+        new ViewModelProvider(requireActivity()).get(ReviewChangesViewModel.class).getRevision()
+                .observe(getViewLifecycleOwner(), productViewModel::refreshReviewRatings);
     }
 
     @Override

@@ -8,6 +8,7 @@ import com.example.ecommerce.model.Category;
 import com.example.ecommerce.model.Order;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductPage;
+import com.example.ecommerce.model.Receipt;
 import com.example.ecommerce.model.Review;
 import com.example.ecommerce.model.User;
 
@@ -19,6 +20,7 @@ import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Multipart;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Part;
@@ -107,9 +109,6 @@ public interface ApiService {
     @GET("api/orders/{id}")
     Call<Order> getOrder(@Path("id") String id);
 
-    @GET("api/orders/unreviewed")
-    Call<List<Order.OrderItem>> getUnreviewedItems();
-
     // ---------------------------------------------------------------- Đánh giá
 
     @GET("api/reviews/product/{productId}")
@@ -124,6 +123,32 @@ public interface ApiService {
     @DELETE("api/reviews/{id}")
     Call<Void> deleteReview(@Path("id") String id);
 
+    // ---------------------------------------------------------------- Quản trị danh mục (ADMIN)
+
+    @GET("api/category/{id}")
+    Call<Category> getCategory(@Path("id") String id);
+
+    @POST("api/category")
+    Call<Category> createCategory(@Body AdminModels.CategoryRequest body);
+
+    @PUT("api/category/{id}")
+    Call<Category> updateCategory(@Path("id") String id, @Body AdminModels.CategoryRequest body);
+
+    @DELETE("api/category/{id}")
+    Call<Void> deleteCategory(@Path("id") String id);
+
+    @GET("api/category-types/{id}")
+    Call<Category.CategoryType> getCategoryType(@Path("id") String id);
+
+    @POST("api/category-types")
+    Call<Category.CategoryType> createCategoryType(@Body AdminModels.CategoryTypeRequest body);
+
+    @PUT("api/category-types/{id}")
+    Call<Category.CategoryType> updateCategoryType(@Path("id") String id,
+                                                  @Body AdminModels.CategoryTypeRequest body);
+
+    @DELETE("api/category-types/{id}")
+    Call<Void> deleteCategoryType(@Path("id") String id);
     // ---------------------------------------------------------------- Quản trị người dùng (ADMIN)
 
     @GET("api/admin/users")
@@ -171,4 +196,33 @@ public interface ApiService {
 
     @DELETE("api/product-variants/{id}")
     Call<Void> deleteVariant(@Path("id") String id);
+
+    // ---------------------------------------------------------------- Quản lý đơn hàng (Admin)
+    @GET("api/orders")
+    Call<List<Order>> getAllOrders();
+
+    @PATCH("api/orders/{id}/status")
+    Call<Void> updateOrderStatus(@Path("id") String id, @Body AdminModels.StatusRequest body);
+
+    @PATCH("api/orders/{id}/payment-status")
+    Call<Void> updateOrderPaymentStatus(@Path("id") String id, @Body AdminModels.StatusRequest body);
+
+    @DELETE("api/orders/{id}")
+    Call<Void> deleteOrder(@Path("id") String id);
+
+    // ---------------------------------------------------------------- Phiếu nhập kho (Admin)
+    @GET("api/inventory-receipts")
+    Call<List<Receipt>> getReceipts();
+
+    @GET("api/inventory-receipts/{id}")
+    Call<Receipt> getReceipt(@Path("id") String id);
+
+    @POST("api/inventory-receipts")
+    Call<Receipt> createReceipt(@Body Receipt.Request body);
+
+    @PUT("api/inventory-receipts/{id}")
+    Call<Receipt> updateReceipt(@Path("id") String id, @Body Receipt.Request body);
+
+    @DELETE("api/inventory-receipts/{id}")
+    Call<Void> deleteReceipt(@Path("id") String id);
 }

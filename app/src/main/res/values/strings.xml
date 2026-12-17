@@ -105,6 +105,24 @@
     <string name="payment_vnpay">Thanh toán qua ví VNPay</string>
     <string name="payment_unsupported">Hiện tại chưa hỗ trợ phương thức thanh toán này, vui lòng chọn phương thức thanh toán khác.</string>
 
+    <string name="admin_category_view_types">Xem các loại</string>
+    <string name="admin_category_edit">Sửa</string>
+    <string name="admin_category_add">Thêm danh mục</string>
+    <string name="admin_category_add_type">Thêm loại danh mục</string>
+    <string name="admin_category_code">Mã %1$s</string>
+    <string name="admin_category_save">Lưu</string>
+    <string name="admin_category_save_changes">Lưu thay đổi</string>
+    <string name="admin_category_delete">Xóa</string>
+    <string name="admin_category_search_hint">Tìm theo tên hoặc mã</string>
+    <string name="admin_search_no_results">Không tìm thấy kết quả phù hợp.</string>
+    <string name="account_info_title">Thông tin tài khoản</string>
+    <string name="account_name_fallback">Tài khoản</string>
+    <string name="account_role_admin">QTV</string>
+    <string name="account_email">Email</string>
+    <string name="account_phone">Số điện thoại</string>
+    <string name="account_info_missing">Chưa cập nhật</string>
+    <string name="login_again">Đăng nhập lại</string>
+    <string name="review_login_required">Vui lòng đăng nhập để xem sản phẩm chờ đánh giá.</string>
     <string name="admin_login_again">Đăng nhập lại</string>
     <string name="admin_user_title">Quản lý người dùng</string>
     <string name="admin_user_details">Chi tiết người dùng</string>
