@@ -104,4 +104,11 @@
     <string name="payment_cod">Thanh toán khi nhận hàng</string>
     <string name="payment_vnpay">Thanh toán qua ví VNPay</string>
     <string name="payment_unsupported">Hiện tại chưa hỗ trợ phương thức thanh toán này, vui lòng chọn phương thức thanh toán khác.</string>
+
+    <string name="account_info_title">Thông tin tài khoản</string>
+    <string name="account_name_fallback">Tài khoản</string>
+    <string name="account_role_admin">QTV</string>
+    <string name="account_email">Email</string>
+    <string name="account_phone">Số điện thoại</string>
+    <string name="account_info_missing">Chưa cập nhật</string>
 </resources>
