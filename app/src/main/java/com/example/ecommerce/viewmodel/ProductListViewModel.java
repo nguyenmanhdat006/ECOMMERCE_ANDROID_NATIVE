@@ -74,6 +74,41 @@ public class ProductListViewModel extends ViewModel {
         loadPage(0);
     }
 
+    /** Tải toàn bộ danh sách sản phẩm với kích thước lớn phục vụ chọn biến thể nhập kho. */
+    public void loadAllForPicker() {
+        cancelCurrentRequest();
+        loadCategoriesIfEmpty();
+
+        loadedProducts.clear();
+        hasNextPage = false;
+
+        Resource<List<Product>> loadingState = Resource.loading();
+        products.setValue(loadingState);
+
+        isLoading = true;
+        currentRequest = repository.search(filter, 0, 100,
+                new RepositoryCallback<ProductPage>() {
+                    @Override
+                    public void onSuccess(ProductPage data) {
+                        currentPage = 0;
+                        hasNextPage = data.hasNext();
+                        loadedProducts.addAll(data.getProducts());
+                        isLoading = false;
+                        loadingMore.setValue(false);
+                        products.setValue(Resource.success(new ArrayList<>(loadedProducts)));
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        isLoading = false;
+                        loadingMore.setValue(false);
+                        if (loadedProducts.isEmpty()) {
+                            products.setValue(Resource.<List<Product>>error(message));
+                        }
+                    }
+                });
+    }
+
     public void loadMore() {
         if (isLoading || !hasNextPage) {
             return;

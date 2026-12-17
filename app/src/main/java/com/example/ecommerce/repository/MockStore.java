@@ -6,8 +6,10 @@ import com.example.ecommerce.model.CartItem;
 import com.example.ecommerce.model.Order;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductVariant;
+import com.example.ecommerce.model.Receipt;
 import com.example.ecommerce.model.Review;
 import com.example.ecommerce.model.User;
+import com.example.ecommerce.util.OrderFlow;
 import com.example.ecommerce.util.SessionManager;
 
 import java.text.SimpleDateFormat;
@@ -259,8 +261,180 @@ final class MockStore {
         return order;
     }
 
-    // ---------------------------------------------------------------- Đánh giá
+    // ---------------------------------------------------------------- Quản trị đơn hàng (Admin)
+    /** Đổi trạng thái đơn theo luồng hợp lệ. Trả về null nếu thành công, ngược lại là câu lỗi. */
+    static String setOrderStatus(String orderId, String newStatus) {
+        Order order = getOrder(orderId);
+        if (order == null) {
+            return "Không tìm thấy dữ liệu.";
+        }
+        if (!OrderFlow.canMove(order.status, newStatus)) {
+            return "Không thể chuyển từ trạng thái " + order.status + " sang " + newStatus;
+        }
+        order.status = newStatus;
+        return null;
+    }
 
+    static String setOrderPaymentStatus(String orderId, String newStatus) {
+        Order order = getOrder(orderId);
+        if (order == null) {
+            return "Không tìm thấy dữ liệu.";
+        }
+        order.paymentStatus = newStatus;
+        return null;
+    }
+
+    /** Chỉ xóa được đơn đã hủy hoặc hoàn trả. */
+    static String deleteOrder(String orderId) {
+        Order order = getOrder(orderId);
+        if (order == null) {
+            return "Không tìm thấy dữ liệu.";
+        }
+        if (!OrderFlow.canDelete(order.status)) {
+            return "Chỉ xóa được đơn đã hủy hoặc hoàn trả";
+        }
+        ORDERS.remove(order);
+        return null;
+    }
+
+    // ---------------------------------------------------------------- Phiếu nhập kho (Admin)
+    // Lưu ý: dữ liệu giả không cộng tồn kho khi duyệt phiếu (backend thật mới cộng).
+    private static final List<Receipt> RECEIPTS = new ArrayList<>();
+    private static boolean receiptsSeeded = false;
+
+    /** Kết quả lưu phiếu: thành công thì có receipt, thất bại thì có error. */
+    static class ReceiptResult {
+        Receipt receipt;
+        String error;
+    }
+
+    static List<Receipt> getReceipts() {
+        seedReceiptsIfNeeded();
+        return new ArrayList<>(RECEIPTS);
+    }
+
+    static Receipt getReceipt(String receiptId) {
+        seedReceiptsIfNeeded();
+        for (Receipt receipt : RECEIPTS) {
+            if (receipt.id.equals(receiptId)) {
+                return receipt;
+            }
+        }
+        return null;
+    }
+
+    /** receiptId = null: tạo phiếu mới. Có receiptId: sửa phiếu (hoặc duyệt, hủy qua trường status). */
+    static ReceiptResult saveReceipt(String receiptId, Receipt.Request request) {
+        seedReceiptsIfNeeded();
+        ReceiptResult result = new ReceiptResult();
+
+        Receipt receipt = null;
+        if (receiptId != null) {
+            receipt = getReceipt(receiptId);
+            if (receipt == null) {
+                result.error = "Không tìm thấy dữ liệu.";
+                return result;
+            }
+            if (!Receipt.PENDING.equals(receipt.status)) {
+                result.error = "Chỉ sửa được phiếu đang chờ duyệt";
+                return result;
+            }
+        }
+        if (request.items == null || request.items.isEmpty()) {
+            result.error = "Phiếu nhập phải có ít nhất một dòng";
+            return result;
+        }
+        for (Receipt other : RECEIPTS) {
+            boolean sameNumber = other.receiptNumber.equals(request.receiptNumber);
+            if (sameNumber && other != receipt) {
+                result.error = "Số phiếu đã tồn tại";
+                return result;
+            }
+        }
+
+        // Dựng các dòng của phiếu từ id biến thể
+        List<Receipt.Item> items = new ArrayList<>();
+        double total = 0;
+        for (Receipt.RequestItem line : request.items) {
+            Product product = MockDataSource.findProductByVariantId(line.productVariantId);
+            ProductVariant variant = MockDataSource.findVariant(line.productVariantId);
+            if (product == null || variant == null) {
+                result.error = "Không tìm thấy dữ liệu.";
+                return result;
+            }
+            items.add(newReceiptItem(product, variant, line.quantity, line.unitCost));
+            total += line.quantity * line.unitCost;
+        }
+
+        if (receipt == null) {
+            receipt = new Receipt();
+            receipt.id = nextId("receipt");
+            RECEIPTS.add(0, receipt);
+        }
+        receipt.receiptNumber = request.receiptNumber;
+        receipt.supplierName = request.supplierName;
+        receipt.notes = request.notes;
+        receipt.receiptDate = nowIso();
+        receipt.status = request.status == null ? Receipt.PENDING : request.status;
+        receipt.items = items;
+        receipt.totalAmount = total;
+        result.receipt = receipt;
+        return result;
+    }
+
+    /** Chỉ xóa được phiếu đang chờ duyệt hoặc đã hủy. */
+    static String deleteReceipt(String receiptId) {
+        Receipt receipt = getReceipt(receiptId);
+        if (receipt == null) {
+            return "Không tìm thấy dữ liệu.";
+        }
+        if (Receipt.APPROVED.equals(receipt.status)) {
+            return "Không xóa được phiếu đã duyệt";
+        }
+        RECEIPTS.remove(receipt);
+        return null;
+    }
+
+    private static Receipt.Item newReceiptItem(Product product, ProductVariant variant, int quantity, double unitCost) {
+        Receipt.Item item = new Receipt.Item();
+        item.id = nextId("receipt-item");
+        item.productId = product.getId();
+        item.productVariantId = variant.getId();
+        item.productName = product.getName();
+        item.color = variant.getColor();
+        item.size = variant.getSize();
+        item.quantity = quantity;
+        item.unitCost = unitCost;
+        item.totalCost = quantity * unitCost;
+        return item;
+    }
+
+    // Dữ liệu mẫu: 3 phiếu (chờ duyệt, đã duyệt, đã hủy)
+    private static void seedReceiptsIfNeeded() {
+        if (receiptsSeeded) {
+            return;
+        }
+        receiptsSeeded = true;
+        List<Product> products = MockDataSource.allProducts();
+        addSeedReceipt("PN-001", "Công ty May Việt Tiến", Receipt.PENDING, "2026-10-12", products.get(0), 20, 90000);
+        addSeedReceipt("PN-002", "Xưởng may Hòa Bình", Receipt.APPROVED, "2026-10-05", products.get(1), 15, 120000);
+        addSeedReceipt("PN-003", "Công ty Thái Tuấn", Receipt.CANCELLED, "2026-09-28", products.get(2), 10, 300000);
+    }
+
+    private static void addSeedReceipt(String number, String supplier, String status, String day,
+                                       Product product, int quantity, double unitCost) {
+        Receipt receipt = new Receipt();
+        receipt.id = nextId("receipt");
+        receipt.receiptNumber = number;
+        receipt.supplierName = supplier;
+        receipt.status = status;
+        receipt.receiptDate = day + "T09:00:00.000+00:00";
+        receipt.items.add(newReceiptItem(product, product.getVariants().get(0), quantity, unitCost));
+        receipt.totalAmount = quantity * unitCost;
+        RECEIPTS.add(receipt);
+    }
+
+    // ---------------------------------------------------------------- Đánh giá
     static List<Review> getReviews(String productId) {
         seedIfNeeded();
         List<Review> list = REVIEWS.get(productId);

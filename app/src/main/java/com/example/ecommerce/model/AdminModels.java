@@ -40,4 +40,13 @@ public class AdminModels {
         public String size;
         public Integer stockQuantity;
     }
+
+    // PATCH /api/orders/{id}/status và PATCH /api/orders/{id}/payment-status
+    public static class StatusRequest {
+        public String status;
+
+        public StatusRequest(String status) {
+            this.status = status;
+        }
+    }
 }

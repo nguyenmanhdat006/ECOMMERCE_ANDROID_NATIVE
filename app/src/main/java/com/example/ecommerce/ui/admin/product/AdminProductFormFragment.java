@@ -117,8 +117,26 @@ public class AdminProductFormFragment extends Fragment {
                 break;
             case SUCCESS:
                 viewModel.clearActionResult();
-                Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
-                AdminNav.backWithChange(this);
+                Resource<Product> prodRes = viewModel.getProduct().getValue();
+                if (!isEditing && prodRes != null && prodRes.data != null) {
+                    Product created = prodRes.data;
+                    productId = created.getId();
+                    isEditing = true;
+                    binding.toolbar.setTitle("Sửa sản phẩm");
+                    binding.relatedButtons.setVisibility(View.VISIBLE);
+                    binding.deleteButton.setVisibility(View.VISIBLE);
+                    binding.imagesButton.setText("Ảnh (" + created.getProductResources().size() + ")");
+                    binding.variantsButton.setText("Biến thể (" + created.getVariants().size() + ")");
+                    AdminNav.markChanged(this);
+                    binding.saveButton.setLoading(false);
+                    binding.deleteButton.setEnabled(true);
+                    Toast.makeText(requireContext(), "Tạo sản phẩm thành công! Bạn có thể thêm ảnh và biến thể ngay bây giờ.", Toast.LENGTH_LONG).show();
+                    // Lắng nghe sự kiện thêm/sửa/xóa ảnh hoặc biến thể ở màn con để tải lại số lượng nút
+                    AdminNav.onDataChanged(this, R.id.adminProductFormFragment, () -> viewModel.reloadProduct(productId));
+                } else {
+                    Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
+                    AdminNav.backWithChange(this);
+                }
                 break;
             case ERROR:
                 viewModel.clearActionResult();
