@@ -33,6 +33,16 @@ public class AdminModels {
         public String description;
     }
 
+    // POST, PUT /api/admin/users
+    public static class UserRequest {
+        public String firstName;
+        public String lastName;
+        public String email;
+        public String phoneNumber;
+        public String role;
+        public boolean enabled;
+    }
+
     // POST, PUT /api/product-variants
     public static class VariantRequest {
         public String productId;

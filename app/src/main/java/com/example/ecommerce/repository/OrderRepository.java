@@ -5,6 +5,7 @@ import com.example.ecommerce.service.ApiService;
 import com.example.ecommerce.service.RetrofitClient;
 import com.example.ecommerce.util.Constants;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -48,12 +49,40 @@ public class OrderRepository extends BaseRepository {
         enqueue(api.getOrder(orderId), callback);
     }
 
-    /** Lấy danh sách những sản phẩm đã mua chưa thực hiện đánh giá. */
+    /** Lấy các dòng chưa đánh giá từ những đơn đã hoàn thành. */
     public void getUnreviewedItems(RepositoryCallback<List<Order.OrderItem>> callback) {
         if (Constants.USE_MOCK_DATA) {
             MockDataSource.success(callback, MockStore.getUnreviewedItems());
             return;
         }
-        enqueue(api.getUnreviewedItems(), callback);
+        getOrders(new RepositoryCallback<List<Order>>() {
+            @Override
+            public void onSuccess(List<Order> orders) {
+                List<Order.OrderItem> unreviewed = new ArrayList<>();
+                if (orders != null) {
+                    for (Order order : orders) {
+                        if (order == null || !"PAID".equals(order.status) || order.orderItems == null) {
+                            continue;
+                        }
+                        for (Order.OrderItem item : order.orderItems) {
+                            if (item != null && item.productId != null && !item.reviewed) {
+                                unreviewed.add(item);
+                            }
+                        }
+                    }
+                }
+                callback.onSuccess(unreviewed);
+            }
+
+            @Override
+            public void onError(String message) {
+                callback.onError(message);
+            }
+
+            @Override
+            public void onHttpError(int statusCode, String message) {
+                callback.onHttpError(statusCode, message);
+            }
+        });
     }
 }

@@ -15,10 +15,13 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentUnreviewedBinding;
 import com.example.ecommerce.model.Order;
+import com.example.ecommerce.util.CheckoutSession;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.util.SessionManager;
 import com.example.ecommerce.viewmodel.OrderViewModel;
 
+import java.util.Collections;
 import java.util.List;
 
 /** Màn hình "Chờ đánh giá": các sản phẩm đã mua (đơn hoàn thành) mà chưa được đánh giá. */
@@ -51,7 +54,11 @@ public class UnreviewedFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        viewModel.loadUnreviewed();
+        if (SessionManager.isLoggedIn()) {
+            viewModel.loadUnreviewed();
+        } else {
+            showSignIn(getString(R.string.review_login_required));
+        }
     }
 
     private void render(Resource<List<Order.OrderItem>> result) {
@@ -64,7 +71,7 @@ public class UnreviewedFragment extends Fragment {
             case SUCCESS:
                 if (result.data == null || result.data.isEmpty()) {
                     binding.itemList.setVisibility(View.GONE);
-                    binding.stateView.showEmpty("Bạn đã đánh giá hết sản phẩm đã mua.", R.drawable.ic_star);
+                    binding.stateView.showEmpty("Bạn không có sản phẩm chờ đánh giá.", R.drawable.ic_star);
                 } else {
                     binding.stateView.hide();
                     binding.itemList.setVisibility(View.VISIBLE);
@@ -72,10 +79,24 @@ public class UnreviewedFragment extends Fragment {
                 }
                 break;
             case ERROR:
-                binding.itemList.setVisibility(View.GONE);
-                binding.stateView.showError(result.message, v -> viewModel.loadUnreviewed());
+                if (result.httpStatus == 401) {
+                    showSignIn(result.message);
+                } else {
+                    binding.itemList.setVisibility(View.GONE);
+                    binding.stateView.showError(result.message, v -> viewModel.loadUnreviewed());
+                }
                 break;
         }
+    }
+
+    private void showSignIn(String message) {
+        binding.itemList.setVisibility(View.GONE);
+        adapter.submit(Collections.emptyList());
+        binding.stateView.showAction(message, R.drawable.ic_error, getString(R.string.login_again), v -> {
+            SessionManager.logout();
+            CheckoutSession.clear();
+            NavHostFragment.findNavController(this).navigate(R.id.loginFragment);
+        });
     }
 
     private void openWriteReview(Order.OrderItem item) {

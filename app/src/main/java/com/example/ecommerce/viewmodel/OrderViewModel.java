@@ -70,6 +70,11 @@ public class OrderViewModel extends ViewModel {
             public void onError(String message) {
                 unreviewed.setValue(Resource.<List<Order.OrderItem>>error(message));
             }
+
+            @Override
+            public void onHttpError(int statusCode, String message) {
+                unreviewed.setValue(Resource.error(message, statusCode));
+            }
         });
     }
 }

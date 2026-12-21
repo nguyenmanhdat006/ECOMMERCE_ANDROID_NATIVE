@@ -197,20 +197,25 @@
             app:argType="string"
             app:nullable="true" />
     </fragment>
-
+    <!-- B7 Quản lý người dùng -->
     <fragment
         android:id="@+id/adminUsersFragment"
-        android:name="com.example.ecommerce.ui.admin.AdminPlaceholderFragment"
-        android:label="Quản lý người dùng">
+        android:name="com.example.ecommerce.ui.admin.user.AdminUserListFragment"
+        android:label="@string/admin_user_title" />
+
+    <fragment
+        android:id="@+id/adminUserDetailFragment"
+        android:name="com.example.ecommerce.ui.admin.user.AdminUserDetailFragment"
+        android:label="@string/admin_user_details">
         <argument
-            android:name="title"
-            android:defaultValue="Quản lý người dùng"
-            app:argType="string" />
-        <argument
-            android:name="owner"
-            android:defaultValue="B7 · Người 1"
+            android:name="userId"
             app:argType="string" />
     </fragment>
+
+    <fragment
+        android:id="@+id/adminUserFormFragment"
+        android:name="com.example.ecommerce.ui.admin.user.AdminUserFormFragment"
+        android:label="@string/admin_user_edit" />
     <fragment
         android:id="@+id/adminDashboardFragment"
         android:name="com.example.ecommerce.ui.admin.AdminPlaceholderFragment"
