@@ -31,6 +31,8 @@ public class AdminModels {
         public String name;
         public String code;
         public String description;
+    }
+
     // POST, PUT /api/admin/users
     public static class UserRequest {
         public String firstName;
