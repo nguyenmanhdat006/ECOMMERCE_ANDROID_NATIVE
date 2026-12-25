@@ -15,10 +15,6 @@ import androidx.navigation.ui.NavigationUI;
 import com.example.ecommerce.R;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-/**
- * C4 - Khung chính: một Activity duy nhất chứa NavHostFragment (các màn hình là Fragment)
- * và thanh điều hướng dưới. Thanh dưới chỉ hiện ở 4 tab chính, ẩn ở các màn hình con (chi tiết...).
- */
 public class MainActivity extends AppCompatActivity {
 
     @Override
@@ -35,12 +31,17 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
             return WindowInsetsCompat.CONSUMED;
         });
-
+        // Tạo host
         NavHostFragment navHost = (NavHostFragment) getSupportFragmentManager().findFragmentById(R.id.nav_host);
+        // Lấy controller từ host, host chứa graph
         NavController navController = navHost.getNavController();
+
+        //setup bottom navigation with navController, id của các item trong bottom nav phải trùng với id của các màn hình trong nav_graph.xml
+        // setupWithNavController  để khi bấm một tab (bottom) thì nó gọi controller cho thay cho mình
         BottomNavigationView bottomNav = findViewById(R.id.bottom_nav);
         NavigationUI.setupWithNavController(bottomNav, navController);
 
+        //ẩn hoặc hiện thanh tab dưới cùng tùy theo màn hình đang mở
         navController.addOnDestinationChangedListener((controller, destination, arguments) -> {
             int id = destination.getId();
             boolean isTab = id == R.id.homeFragment || id == R.id.cartFragment
