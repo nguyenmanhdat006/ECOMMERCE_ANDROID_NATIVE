@@ -150,5 +150,4 @@
     <string name="admin_user_not_found">Không tìm thấy người dùng.</string>
     <string name="admin_user_requires_backend">Bật backend thật để quản lý người dùng.</string>
     <string name="admin_user_search_hint">Tìm tên, email hoặc số điện thoại</string>
-    <string name="admin_search_no_results">Không tìm thấy kết quả phù hợp.</string>
 </resources>

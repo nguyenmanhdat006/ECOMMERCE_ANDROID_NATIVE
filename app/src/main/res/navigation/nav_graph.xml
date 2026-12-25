@@ -218,15 +218,6 @@
         android:label="@string/admin_user_edit" />
     <fragment
         android:id="@+id/adminDashboardFragment"
-        android:name="com.example.ecommerce.ui.admin.AdminPlaceholderFragment"
-        android:label="Dashboard">
-        <argument
-            android:name="title"
-            android:defaultValue="Dashboard"
-            app:argType="string" />
-        <argument
-            android:name="owner"
-            android:defaultValue="B2 · Làm sau"
-            app:argType="string" />
-    </fragment>
+        android:name="com.example.ecommerce.ui.admin.dashboard.AdminDashboardFragment"
+        android:label="Dashboard" />
 </navigation>
