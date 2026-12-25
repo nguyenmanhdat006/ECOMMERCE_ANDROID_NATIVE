@@ -3,6 +3,7 @@ package com.example.ecommerce.repository;
 import com.example.ecommerce.model.Address;
 import com.example.ecommerce.model.AuthModels;
 import com.example.ecommerce.model.CartItem;
+import com.example.ecommerce.model.DashboardKpi;
 import com.example.ecommerce.model.Order;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductVariant;
@@ -211,6 +212,51 @@ final class MockStore {
             }
         }
         return null;
+    }
+
+    // ---------------------------------------------------------------- Dashboard (Admin)
+
+    /** Tính số liệu Dashboard từ các đơn giả, cùng cách tính với DashboardService ở backend. */
+    static DashboardKpi getDashboardKpi() {
+        seedIfNeeded();
+        DashboardKpi kpi = new DashboardKpi();
+        Map<String, DashboardKpi.TopProduct> products = new HashMap<>();
+        Map<String, DashboardKpi.TopCustomer> customers = new HashMap<>();
+
+        for (Order order : ORDERS) {
+            if ("PENDING".equals(order.status) || "SHIPPING".equals(order.status) || "WAIT_DELIVER".equals(order.status)) {
+                kpi.processingOrders++;
+            }
+            // Sản phẩm bán chạy: cộng số lượng của mọi đơn (backend cũng không lọc trạng thái)
+            for (Order.OrderItem item : order.orderItems) {
+                DashboardKpi.TopProduct product = products.get(item.productId);
+                if (product == null) {
+                    product = new DashboardKpi.TopProduct();
+                    product.productId = item.productId;
+                    product.productName = item.productName;
+                    products.put(item.productId, product);
+                }
+                product.quantity += item.quantity;
+            }
+            // Doanh thu và khách mua nhiều: chỉ tính đơn đã hoàn thành
+            if ("PAID".equals(order.status)) {
+                kpi.todayRevenue += order.totalAmount;
+                DashboardKpi.TopCustomer customer = customers.get(order.customerName);
+                if (customer == null) {
+                    customer = new DashboardKpi.TopCustomer();
+                    customer.email = order.customerName; // dữ liệu giả không có email nên dùng tên
+                    customers.put(order.customerName, customer);
+                }
+                customer.total += order.totalAmount;
+            }
+        }
+
+        kpi.topProducts = new ArrayList<>(products.values());
+        kpi.topProducts.sort((a, b) -> Integer.compare(b.quantity, a.quantity));
+        kpi.topCustomers = new ArrayList<>(customers.values());
+        kpi.topCustomers.sort((a, b) -> Double.compare(b.total, a.total));
+        kpi.timestamp = System.currentTimeMillis();
+        return kpi;
     }
 
     /** Các dòng đã mua (đơn hoàn thành PAID) nhưng chưa đánh giá. */

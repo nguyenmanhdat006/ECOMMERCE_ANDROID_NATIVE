@@ -13,9 +13,6 @@ import androidx.annotation.Nullable;
 
 import com.example.ecommerce.R;
 
-/**
- * Thành phần hiển thị các trạng thái màn hình (Đang tải, Trống, Lỗi mạng).
- */
 public class StateView extends FrameLayout {
 
     private final View progress;

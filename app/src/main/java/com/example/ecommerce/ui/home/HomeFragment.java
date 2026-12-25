@@ -34,7 +34,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.List;
 
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+// Thứ tự: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
 public class HomeFragment extends Fragment {
 
     private static final int LOAD_MORE_DISTANCE = 400;

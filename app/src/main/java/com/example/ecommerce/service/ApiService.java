@@ -5,6 +5,7 @@ import com.example.ecommerce.model.Address;
 import com.example.ecommerce.model.AuthModels;
 import com.example.ecommerce.model.CartItem;
 import com.example.ecommerce.model.Category;
+import com.example.ecommerce.model.DashboardKpi;
 import com.example.ecommerce.model.Order;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductPage;
@@ -225,4 +226,8 @@ public interface ApiService {
 
     @DELETE("api/inventory-receipts/{id}")
     Call<Void> deleteReceipt(@Path("id") String id);
+
+    // B2 Dashboard (Admin)
+    @GET("api/dashboard/kpi")
+    Call<DashboardKpi> getDashboardKpi();
 }

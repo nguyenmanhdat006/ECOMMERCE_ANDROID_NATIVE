@@ -64,7 +64,9 @@ public class ProductListViewModel extends ViewModel {
     }
 
     public void refresh() {
+        // hủy req cũ nếu có
         cancelCurrentRequest();
+        // tải danh mục
         loadCategoriesIfEmpty();
 
         loadedProducts.clear();
