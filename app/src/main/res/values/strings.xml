@@ -132,7 +132,8 @@
     <string name="admin_user_details">Chi tiết người dùng</string>
     <string name="admin_user_add">Tạo người dùng</string>
     <string name="admin_user_edit">Sửa người dùng</string>
-    <string name="admin_user_save">Lưu thay đổi</string>
+    <string name="admin_user_edit_info">Sửa thông tin</string>
+    <string name="admin_user_save">Lưu</string>
     <string name="admin_user_saved">Đã lưu người dùng.</string>
     <string name="admin_user_email">Email</string>
     <string name="admin_user_phone">Số điện thoại</string>
@@ -140,11 +141,12 @@
     <string name="admin_user_first_name">Tên</string>
     <string name="admin_user_role">Vai trò</string>
     <string name="admin_user_status_label">Trạng thái</string>
-    <string name="admin_user_enable_account">Bật tài khoản</string>
-    <string name="admin_user_enabled">Đã bật</string>
+    <string name="admin_user_enable_account">Cho phép đăng nhập</string>
+    <string name="admin_user_enabled">Đang bật</string>
     <string name="admin_user_disabled">Đã vô hiệu hóa</string>
     <string name="admin_user_summary">%1$s · %2$s</string>
     <string name="admin_user_disable">Vô hiệu hóa</string>
+    <string name="admin_user_disable_account">Vô hiệu hóa tài khoản</string>
     <string name="admin_user_disable_title">Vô hiệu hóa tài khoản?</string>
     <string name="admin_user_disable_message">Người dùng sẽ không thể đăng nhập cho đến khi tài khoản được bật lại.</string>
     <string name="admin_user_disabled_notice">Đã vô hiệu hóa tài khoản.</string>

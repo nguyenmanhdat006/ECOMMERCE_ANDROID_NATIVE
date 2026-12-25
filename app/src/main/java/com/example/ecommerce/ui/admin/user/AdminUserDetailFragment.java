@@ -21,6 +21,8 @@ import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminUserViewModel;
 
+import java.util.Locale;
+
 /** B7.1 Chi tiết người dùng và B7.3 Vô hiệu hóa tài khoản. */
 public class AdminUserDetailFragment extends Fragment {
 
@@ -78,7 +80,12 @@ public class AdminUserDetailFragment extends Fragment {
 
     private void showDetails(User user) {
         boolean enabled = Boolean.TRUE.equals(user.enabled);
-        binding.userName.setText(valueOrDash(user.getFullName()));
+        String name = valueOrDash(user.getFullName()).toString().trim();
+        binding.userName.setText(name);
+        // Lấy chữ cái đầu của từ cuối cùng trong tên hiển thị làm ảnh đại diện.
+        int lastWordStart = name.lastIndexOf(' ') + 1;
+        int initialEnd = name.offsetByCodePoints(lastWordStart, 1);
+        binding.userAvatar.setText(name.substring(lastWordStart, initialEnd).toUpperCase(Locale.ROOT));
         binding.userEmail.setText(valueOrDash(user.email));
         binding.userPhone.setText(valueOrDash(user.phoneNumber));
         binding.userRole.setText(user.isAdmin() ? "ADMIN" : "USER");
