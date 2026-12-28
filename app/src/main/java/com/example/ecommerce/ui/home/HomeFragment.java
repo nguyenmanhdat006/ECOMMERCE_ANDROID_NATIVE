@@ -112,7 +112,7 @@ public class HomeFragment extends Fragment {
         binding.seeAllCategories.setOnClickListener(v -> openScreen(R.id.categoryFragment));
         binding.banner.bannerButton.setOnClickListener(v -> scrollToProducts());
     }
-
+    // Kéo để tải lại, cuộn để tải thêm
     private void setupRefreshAndLoadMore() {
         binding.swipeRefresh.setOnRefreshListener(() -> productViewModel.refresh());
 

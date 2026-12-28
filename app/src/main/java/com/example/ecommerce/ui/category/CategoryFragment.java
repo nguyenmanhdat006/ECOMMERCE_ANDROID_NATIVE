@@ -21,7 +21,6 @@ import com.example.ecommerce.viewmodel.CategoryViewModel;
 
 import java.util.List;
 
-/** Màn hình Danh mục: bấm một danh mục để xem các sản phẩm thuộc danh mục đó. */
 public class CategoryFragment extends Fragment {
 
     private FragmentCategoryBinding binding;
