@@ -6,11 +6,19 @@
     android:orientation="vertical"
     android:padding="20dp">
 
+    <!-- Thanh kéo nhỏ ở đầu bảng -->
+    <View
+        android:layout_width="40dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="@drawable/bg_sheet_handle" />
+
     <TextView
         style="@style/TextAppearance.App.Title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Lọc sản phẩm" />
+        android:text="Bộ lọc" />
 
     <!-- Khoảng giá: từ ... đến ... -->
     <TextView
@@ -18,7 +26,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Khoảng giá (₫)" />
+        android:text="Khoảng giá" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -59,12 +67,19 @@
         </com.google.android.material.textfield.TextInputLayout>
     </LinearLayout>
 
+    <TextView
+        style="@style/TextAppearance.App.Heading"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="Thương hiệu" />
+
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Widget.App.TextInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:hint="Thương hiệu (nhập chính xác tên)">
+        android:layout_marginTop="8dp"
+        android:hint="Nhập chính xác tên, vd Coolmate">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/brand_input"
@@ -79,7 +94,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="Đánh giá" />
+        android:text="Đánh giá từ" />
 
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/rating_group"
@@ -104,7 +119,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checkable="true"
-            android:text="Từ 3 sao" />
+            android:text="3★ trở lên" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/rating_4"
@@ -112,7 +127,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checkable="true"
-            android:text="Từ 4 sao" />
+            android:text="4★ trở lên" />
     </com.google.android.material.chip.ChipGroup>
 
     <com.google.android.material.materialswitch.MaterialSwitch
@@ -120,7 +135,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:text="Chỉ hiện hàng mới" />
+        android:text="Chỉ hàng mới về"
+        android:textColor="@color/text_primary"
+        android:textSize="15sp"
+        android:textStyle="bold" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -135,7 +153,7 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="6dp"
             android:layout_weight="1"
-            android:text="Xóa lọc" />
+            android:text="Đặt lại" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/apply_button"
@@ -143,7 +161,7 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="6dp"
-            android:layout_weight="1"
-            android:text="Áp dụng" />
+            android:layout_weight="2"
+            android:text="Xem kết quả" />
     </LinearLayout>
 </LinearLayout>

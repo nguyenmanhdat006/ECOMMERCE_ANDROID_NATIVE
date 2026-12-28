@@ -32,13 +32,23 @@
             android:layout_height="match_parent" />
     </FrameLayout>
 
+    <!-- Ghi chú: ảnh lưu trên Cloudinary -->
+    <TextView
+        style="@style/TextAppearance.App.Caption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/screen_padding"
+        android:background="@drawable/bg_card"
+        android:padding="12dp"
+        android:text="Ảnh được lưu trên Cloudinary. Xoá ảnh ở đây sẽ xoá luôn trên kho ảnh." />
+
     <com.google.android.material.button.MaterialButton
         android:id="@+id/upload_button"
         style="@style/Widget.App.Button.Primary"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/screen_padding"
-        android:text="Tải ảnh lên"
-        app:icon="@drawable/ic_add"
+        android:text="Chọn từ máy"
+        app:icon="@drawable/ic_image"
         app:iconGravity="textStart" />
 </LinearLayout>
