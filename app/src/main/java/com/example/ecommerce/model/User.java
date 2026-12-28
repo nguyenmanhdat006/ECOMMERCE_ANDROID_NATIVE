@@ -25,4 +25,9 @@ public class User {
     public boolean isAdmin() {
         return "ADMIN".equalsIgnoreCase(role);
     }
+
+    /** Tài khoản shipper: backend trả role = "SHIPPER". */
+    public boolean isShipper() {
+        return "SHIPPER".equalsIgnoreCase(role);
+    }
 }

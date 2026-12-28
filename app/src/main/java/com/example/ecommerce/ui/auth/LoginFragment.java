@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
@@ -91,6 +92,12 @@ public class LoginFragment extends Fragment {
                 viewModel.clearLoginResult();
                 // Đăng nhập xong: quay lại màn hình đã mở ra màn Đăng nhập
                 NavHostFragment.findNavController(this).popBackStack();
+                // Shipper: mở màn giao hàng, bỏ hết màn cũ để bấm Back là thoát app
+                if (SessionManager.isShipper()) {
+                    NavHostFragment.findNavController(this).navigate(R.id.shipperHomeFragment, null,
+                            new NavOptions.Builder().setPopUpTo(R.id.nav_graph, true).build());
+                    break;
+                }
                 // Tài khoản quản trị thì mở luôn Menu quản trị
                 if (SessionManager.isAdmin()) {
                     NavHostFragment.findNavController(this).navigate(R.id.adminHomeFragment);

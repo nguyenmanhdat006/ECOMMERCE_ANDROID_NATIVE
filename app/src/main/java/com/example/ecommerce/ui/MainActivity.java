@@ -9,10 +9,12 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
+import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.util.SessionManager;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
@@ -48,5 +50,11 @@ public class MainActivity extends AppCompatActivity {
                     || id == R.id.ordersFragment || id == R.id.accountFragment;
             bottomNav.setVisibility(isTab ? View.VISIBLE : View.GONE);
         });
+
+        // Đã đăng nhập sẵn bằng tài khoản shipper thì vào thẳng màn giao hàng
+        if (savedInstanceState == null && SessionManager.isShipper()) {
+            navController.navigate(R.id.shipperHomeFragment, null,
+                    new NavOptions.Builder().setPopUpTo(R.id.homeFragment, true).build());
+        }
     }
 }
