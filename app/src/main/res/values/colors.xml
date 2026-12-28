@@ -12,8 +12,10 @@
     <color name="text_hint">#9AA3B5</color>
     <color name="danger">#E5383B</color>
     <color name="danger_bg">#FDECEC</color>
+    <color name="danger_border">#F4B4B5</color>
     <color name="success">#2E9E5B</color>
     <color name="success_bg">#E6F6ED</color>
+    <color name="success_dark">#238A4C</color>
     <color name="warning">#B7791F</color>
     <color name="warning_bg">#FFF4DB</color>
     <color name="star">#F5B301</color>

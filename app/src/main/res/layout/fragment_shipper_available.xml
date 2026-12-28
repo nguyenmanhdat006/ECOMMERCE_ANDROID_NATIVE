@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A1 Tab "Chờ nhận": phần đầu tối (tên + 3 số liệu), danh sách đơn chờ lấy, thanh báo lỗi khi bị nhận trước -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
-
+    <!-- kéo xuống bắt được setOnRefreshListener để tải lại dữ liệu   -->
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
         android:id="@+id/swipe_refresh"
         android:layout_width="match_parent"
         android:layout_height="match_parent">
 
+        <!-- bọc header, cuộn cun danh sách       -->
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
             android:layout_height="match_parent">
