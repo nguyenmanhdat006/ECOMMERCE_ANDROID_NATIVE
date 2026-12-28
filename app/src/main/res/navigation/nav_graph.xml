@@ -104,6 +104,12 @@
         android:name="com.example.ecommerce.ui.account.SettingsFragment"
         android:label="Cài đặt" />
 
+    <!-- Shipper (chỉ tài khoản SHIPPER): một màn khung, 4 tab con nằm bên trong -->
+    <fragment
+        android:id="@+id/shipperHomeFragment"
+        android:name="com.example.ecommerce.ui.shipper.ShipperHomeFragment"
+        android:label="Shipper" />
+
     <!-- Quản trị (chỉ tài khoản ADMIN) -->
     <fragment
         android:id="@+id/adminHomeFragment"

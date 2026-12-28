@@ -65,6 +65,16 @@ public final class MockDataSource {
         deliver(callback, null, message);
     }
 
+    /** Trả lỗi kèm mã HTTP (vd 409) sau một khoảng trễ. */
+    static <T> void httpError(final RepositoryCallback<T> callback, final int statusCode, final String message) {
+        HANDLER.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                callback.onHttpError(statusCode, message);
+            }
+        }, 500);
+    }
+
     private static <T> void deliver(final RepositoryCallback<T> callback, final T data, final String errorMessage) {
         long delay = (scenario == Scenario.SLOW) ? 3000 : 500;
         HANDLER.postDelayed(new Runnable() {
