@@ -51,10 +51,19 @@ public class CategoryFormFragment extends Fragment {
         boolean editingType = parentCategoryId != null;
         String itemName = editingType ? "loại danh mục" : "danh mục";
         binding.toolbar.setTitle((editing ? "Sửa " : "Thêm ") + itemName);
-        binding.toolbar.setSubtitle(args.getString(Constants.ARG_CATEGORY_NAME));
 
-        int addLabel = editingType ? R.string.admin_category_add_type : R.string.admin_category_add;
-        binding.saveButton.setText(getText(editing ? R.string.admin_category_save_changes : addLabel));
+        // Loại danh mục thuộc danh mục cha đã chọn từ màn danh sách.
+        binding.parentCategoryLayout.setVisibility(editingType ? View.VISIBLE : View.GONE);
+        if (editingType) {
+            binding.parentCategoryInput.setText(args.getString(Constants.ARG_CATEGORY_NAME, "—"));
+        }
+        binding.nameLayout.setHint(getText(editingType
+                ? R.string.admin_category_type_name : R.string.admin_category_name));
+        binding.saveButton.setText(getText(editingType
+                ? R.string.admin_category_save_type : R.string.admin_category_save));
+        binding.deleteButton.setText(editingType
+                ? R.string.admin_category_delete_type : R.string.admin_category_delete);
+
         binding.saveButton.setOnClickListener(v -> save());
         binding.deleteButton.setVisibility(editing ? View.VISIBLE : View.GONE);
         binding.deleteButton.setOnClickListener(v -> confirmDelete());

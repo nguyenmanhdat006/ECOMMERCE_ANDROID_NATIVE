@@ -5,6 +5,7 @@ import android.util.Patterns;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -50,7 +51,13 @@ public class AdminUserFormFragment extends Fragment {
         boolean editing = userId != null;
         binding.toolbar.setTitle(getString(editing ? R.string.admin_user_edit : R.string.admin_user_add));
         binding.accountNote.setVisibility(editing ? View.GONE : View.VISIBLE);
-        binding.saveButton.setText(getText(editing ? R.string.admin_user_save : R.string.admin_user_add));
+
+        // Vai trò chỉ được chọn trong hai giá trị mà backend chấp nhận.
+        String[] roles = {"USER", "ADMIN"};
+        binding.roleInput.setAdapter(new ArrayAdapter<>(requireContext(),
+                android.R.layout.simple_dropdown_item_1line, roles));
+        binding.roleInput.setText("USER", false);
+
         binding.saveButton.setOnClickListener(v -> saveUser());
         viewModel.getAction().observe(getViewLifecycleOwner(), this::renderAction);
 
@@ -97,7 +104,7 @@ public class AdminUserFormFragment extends Fragment {
         binding.firstNameInput.setText(user.firstName);
         binding.emailInput.setText(user.email);
         binding.phoneInput.setText(user.phoneNumber);
-        binding.roleGroup.check(user.isAdmin() ? R.id.role_admin : R.id.role_user);
+        binding.roleInput.setText(user.isAdmin() ? "ADMIN" : "USER", false);
         binding.enabledSwitch.setChecked(Boolean.TRUE.equals(user.enabled));
         formFilled = true;
     }
@@ -121,7 +128,7 @@ public class AdminUserFormFragment extends Fragment {
         request.firstName = readText(binding.firstNameInput.getText());
         request.email = email;
         request.phoneNumber = readText(binding.phoneInput.getText());
-        request.role = binding.roleAdmin.isChecked() ? "ADMIN" : "USER";
+        request.role = "ADMIN".equals(readText(binding.roleInput.getText())) ? "ADMIN" : "USER";
         request.enabled = binding.enabledSwitch.isChecked();
         viewModel.saveUser(userId, request);
     }

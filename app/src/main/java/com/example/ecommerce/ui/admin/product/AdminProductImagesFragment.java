@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.admin.product;
 
+import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -26,7 +27,10 @@ import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.util.UploadFiles;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
 
+import java.io.File;
+import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import okhttp3.MultipartBody;
@@ -44,6 +48,10 @@ public class AdminProductImagesFragment extends Fragment {
     private final ActivityResultLauncher<String> imagePicker = registerForActivityResult(
             new ActivityResultContracts.GetMultipleContents(), uris -> onImagesPicked(uris));
 
+    // Mở app máy ảnh; chụp xong nhận về ảnh nhỏ (Bitmap)
+    private final ActivityResultLauncher<Void> camera = registerForActivityResult(
+            new ActivityResultContracts.TakePicturePreview(), bitmap -> onPhotoTaken(bitmap));
+
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -59,6 +67,7 @@ public class AdminProductImagesFragment extends Fragment {
 
         setupList();
         binding.uploadButton.setOnClickListener(v -> imagePicker.launch("image/*"));
+        binding.cameraButton.setOnClickListener(v -> camera.launch(null));
         viewModel.getProduct().observe(getViewLifecycleOwner(), resource -> showProduct(resource));
         viewModel.getActionResult().observe(getViewLifecycleOwner(), result -> showActionResult(result));
 
@@ -95,6 +104,8 @@ public class AdminProductImagesFragment extends Fragment {
                 break;
             case SUCCESS:
                 showImages(resource.data.getProductResources());
+                binding.toolbar.setSubtitle(resource.data.getName() + " · "
+                        + resource.data.getProductResources().size() + " ảnh");
                 break;
             case ERROR:
                 binding.imageList.setVisibility(View.GONE);
@@ -121,16 +132,19 @@ public class AdminProductImagesFragment extends Fragment {
         switch (result.status) {
             case LOADING:
                 binding.uploadButton.setEnabled(false);
+                binding.cameraButton.setEnabled(false);
                 break;
             case SUCCESS:
                 viewModel.clearActionResult();
                 binding.uploadButton.setEnabled(true);
+                binding.cameraButton.setEnabled(true);
                 Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
                 AdminNav.markChanged(this); // màn Sửa sản phẩm sẽ cập nhật số ảnh
                 break;
             case ERROR:
                 viewModel.clearActionResult();
                 binding.uploadButton.setEnabled(true);
+                binding.cameraButton.setEnabled(true);
                 Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
                 break;
         }
@@ -139,6 +153,23 @@ public class AdminProductImagesFragment extends Fragment {
     private void confirmDelete(ProductResource image) {
         ConfirmDialog.show(requireContext(), "Xóa ảnh?", "Ảnh này sẽ bị xóa khỏi sản phẩm.",
                 "Xóa", true, () -> viewModel.deleteImage(productId, image.getId()));
+    }
+
+    // Lưu ảnh vừa chụp thành file tạm rồi tải lên giống ảnh chọn từ máy
+    private void onPhotoTaken(@Nullable Bitmap bitmap) {
+        if (bitmap == null) {
+            return; // người dùng không chụp
+        }
+        File file = new File(requireContext().getCacheDir(), "camera-" + System.currentTimeMillis() + ".jpg");
+        try (FileOutputStream output = new FileOutputStream(file)) {
+            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output);
+        } catch (IOException e) {
+            Toast.makeText(requireContext(), "Không lưu được ảnh vừa chụp", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        List<Uri> uris = new ArrayList<>();
+        uris.add(Uri.fromFile(file));
+        onImagesPicked(uris);
     }
 
     private void onImagesPicked(List<Uri> uris) {

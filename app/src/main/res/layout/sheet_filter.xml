@@ -14,11 +14,30 @@
         android:layout_marginBottom="12dp"
         android:background="@drawable/bg_sheet_handle" />
 
-    <TextView
-        style="@style/TextAppearance.App.Title"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Bộ lọc" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            style="@style/TextAppearance.App.Title"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Bộ lọc" />
+
+        <ImageButton
+            android:id="@+id/close_button"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="Đóng"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_close"
+            app:tint="@color/text_primary" />
+    </LinearLayout>
 
     <!-- Khoảng giá: từ ... đến ... -->
     <TextView
@@ -27,6 +46,28 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="Khoảng giá" />
+
+    <!-- Thanh kéo 2 đầu, đồng bộ với 2 ô Từ / Đến -->
+    <com.google.android.material.slider.RangeSlider
+        android:id="@+id/price_slider"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:stepSize="50000"
+        android:valueFrom="0"
+        android:valueTo="2000000"
+        app:labelBehavior="gone"
+        app:thumbColor="@color/white"
+        app:thumbHeight="22dp"
+        app:thumbStrokeColor="@color/primary"
+        app:thumbStrokeWidth="3dp"
+        app:thumbTrackGapSize="0dp"
+        app:thumbWidth="22dp"
+        app:tickVisible="false"
+        app:trackColorActive="@color/primary"
+        app:trackColorInactive="@color/gray_fill"
+        app:trackHeight="6dp"
+        app:trackStopIndicatorSize="0dp"
+        app:values="@array/price_slider_default" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -74,12 +115,54 @@
         android:layout_marginTop="16dp"
         android:text="Thương hiệu" />
 
+    <!-- Bấm chip để điền nhanh tên thương hiệu vào ô bên dưới -->
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/brand_group"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        app:chipSpacingHorizontal="8dp"
+        app:singleSelection="true">
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/brand_coolmate"
+            style="@style/Widget.App.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="Coolmate" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/brand_routine"
+            style="@style/Widget.App.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="Routine" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/brand_yody"
+            style="@style/Widget.App.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="Yody" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/brand_owen"
+            style="@style/Widget.App.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="Owen" />
+    </com.google.android.material.chip.ChipGroup>
+
     <com.google.android.material.textfield.TextInputLayout
         style="@style/Widget.App.TextInput"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:hint="Nhập chính xác tên, vd Coolmate">
+        android:hint="Hoặc nhập tên khác">
 
         <com.google.android.material.textfield.TextInputEditText
             android:id="@+id/brand_input"
@@ -128,6 +211,14 @@
             android:layout_height="wrap_content"
             android:checkable="true"
             android:text="4★ trở lên" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/rating_5"
+            style="@style/Widget.App.Chip"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="5★" />
     </com.google.android.material.chip.ChipGroup>
 
     <com.google.android.material.materialswitch.MaterialSwitch

@@ -38,17 +38,37 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="@dimen/screen_padding"
+        android:layout_marginTop="4dp"
         android:background="@drawable/bg_card"
         android:padding="12dp"
         android:text="Ảnh được lưu trên Cloudinary. Xoá ảnh ở đây sẽ xoá luôn trên kho ảnh." />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/upload_button"
-        style="@style/Widget.App.Button.Primary"
+    <!-- 2 nút: Chụp ảnh (máy ảnh) | Chọn từ máy (thư viện ảnh) -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/screen_padding"
-        android:text="Chọn từ máy"
-        app:icon="@drawable/ic_image"
-        app:iconGravity="textStart" />
-</LinearLayout>
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/camera_button"
+            style="@style/Widget.App.Button.Outlined"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:text="Chụp ảnh"
+            app:icon="@drawable/ic_camera"
+            app:iconGravity="textStart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/upload_button"
+            style="@style/Widget.App.Button.Primary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_weight="1"
+            android:text="Chọn từ máy"
+            app:icon="@drawable/ic_image"
+            app:iconGravity="textStart" />
+    </LinearLayout></LinearLayout>

@@ -6,24 +6,32 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
+import com.bumptech.glide.Glide;
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminProductFormBinding;
 import com.example.ecommerce.model.AdminModels;
 import com.example.ecommerce.model.Category;
 import com.example.ecommerce.model.Product;
+import com.example.ecommerce.model.ProductResource;
+import com.example.ecommerce.model.ProductVariant;
 import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.ui.common.ConfirmDialog;
 import com.example.ecommerce.util.Constants;
+import com.example.ecommerce.util.ImageUrls;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
+import com.google.android.material.imageview.ShapeableImageView;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
@@ -82,6 +90,7 @@ public class AdminProductFormFragment extends Fragment {
         // Ảnh, Biến thể, Xóa chỉ có khi sửa sản phẩm đã có
         int editOnly = isEditing ? View.VISIBLE : View.GONE;
         binding.relatedButtons.setVisibility(editOnly);
+        binding.imageStripScroll.setVisibility(editOnly);
         binding.deleteButton.setVisibility(editOnly);
 
         binding.imagesButton.setOnClickListener(v -> openScreen(R.id.adminProductImagesFragment));
@@ -124,9 +133,10 @@ public class AdminProductFormFragment extends Fragment {
                     isEditing = true;
                     binding.toolbar.setTitle("Sửa sản phẩm");
                     binding.relatedButtons.setVisibility(View.VISIBLE);
+                    binding.imageStripScroll.setVisibility(View.VISIBLE);
                     binding.deleteButton.setVisibility(View.VISIBLE);
-                    binding.imagesButton.setText("Ảnh (" + created.getProductResources().size() + ")");
-                    binding.variantsButton.setText("Biến thể (" + created.getVariants().size() + ")");
+                    showImageStrip(created);
+                    showVariantSummary(created);
                     AdminNav.markChanged(this);
                     binding.saveButton.setLoading(false);
                     binding.deleteButton.setEnabled(true);
@@ -197,13 +207,47 @@ public class AdminProductFormFragment extends Fragment {
         binding.descriptionInput.setText(product.getDescription());
         binding.newArrivalSwitch.setChecked(product.isNewArrival());
 
-        binding.imagesButton.setText("Ảnh (" + product.getProductResources().size() + ")");
-        binding.variantsButton.setText("Biến thể (" + product.getVariants().size() + ")");
+        showImageStrip(product);
+        showVariantSummary(product);
 
         Category current = findCategory(product.getCategoryName());
         if (current != null) {
             setTypeOptions(current);
         }
+    }
+
+    // Dãy ảnh nhỏ ở đầu form; ảnh bìa có viền xanh. Bấm ảnh nào cũng mở màn Ảnh sản phẩm
+    private void showImageStrip(Product product) {
+        binding.imageStrip.removeAllViews();
+        int size = (int) (72 * getResources().getDisplayMetrics().density);
+        int gap = (int) (8 * getResources().getDisplayMetrics().density);
+        for (ProductResource image : product.getProductResources()) {
+            ShapeableImageView thumb = new ShapeableImageView(requireContext());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            params.setMarginEnd(gap);
+            thumb.setLayoutParams(params);
+            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            thumb.setShapeAppearanceModel(thumb.getShapeAppearanceModel().toBuilder()
+                    .setAllCornerSizes(14 * getResources().getDisplayMetrics().density).build());
+            thumb.setBackgroundResource(R.drawable.bg_image_area);
+            if (image.isPrimary()) {
+                thumb.setStrokeColor(ContextCompat.getColorStateList(requireContext(), R.color.primary));
+                thumb.setStrokeWidth(2 * getResources().getDisplayMetrics().density);
+                thumb.setPadding(gap / 4, gap / 4, gap / 4, gap / 4);
+            }
+            Glide.with(thumb).load(ImageUrls.fix(image.getUrl())).placeholder(R.drawable.ic_image).into(thumb);
+            thumb.setOnClickListener(v -> openScreen(R.id.adminProductImagesFragment));
+            binding.imageStrip.addView(thumb);
+        }
+    }
+
+    // "8 biến thể · 52 cái"
+    private void showVariantSummary(Product product) {
+        int stock = 0;
+        for (ProductVariant variant : product.getVariants()) {
+            stock += variant.getStockQuantity();
+        }
+        binding.variantsSummary.setText(product.getVariants().size() + " biến thể · " + stock + " cái");
     }
 
     @Nullable

@@ -8,7 +8,7 @@ import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.ecommerce.R;
-import com.example.ecommerce.databinding.ItemCategoryChipBinding;
+import com.example.ecommerce.databinding.ItemCategoryTileBinding;
 import com.example.ecommerce.model.Category;
 import com.example.ecommerce.ui.common.CategoryStyle;
 
@@ -48,7 +48,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
-        return new ViewHolder(ItemCategoryChipBinding.inflate(inflater, parent, false));
+        return new ViewHolder(ItemCategoryTileBinding.inflate(inflater, parent, false));
     }
 
     @Override
@@ -62,7 +62,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         }
     }
 
-    private void bindChip(ItemCategoryChipBinding chip, @Nullable String categoryId, String name) {
+    private void bindChip(ItemCategoryTileBinding chip, @Nullable String categoryId, String name) {
         chip.categoryName.setText(shortName(name));
         chip.categoryTile.setSelected(Objects.equals(categoryId, selectedId));
         CategoryStyle.showIcon(chip.categoryIcon, name);
@@ -86,9 +86,9 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
-        final ItemCategoryChipBinding binding;
+        final ItemCategoryTileBinding binding;
 
-        ViewHolder(ItemCategoryChipBinding binding) {
+        ViewHolder(ItemCategoryTileBinding binding) {
             super(binding.getRoot());
             this.binding = binding;
         }
