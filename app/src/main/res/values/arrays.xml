@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Giá trị mặc định của thanh kéo khoảng giá: từ 0 đến 2.000.000 -->
+    <array name="price_slider_default">
+        <item>0</item>
+        <item>2000000</item>
+    </array>
+</resources>

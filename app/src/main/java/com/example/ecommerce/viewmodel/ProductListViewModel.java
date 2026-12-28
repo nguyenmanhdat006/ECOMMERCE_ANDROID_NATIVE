@@ -35,6 +35,7 @@ public class ProductListViewModel extends ViewModel {
     //offset = page × size
     private int currentPage = 0;
     private boolean hasNextPage = false;
+    private int totalItems = 0; // tổng số sản phẩm khớp bộ lọc (server trả về), để hiện "16 kết quả"
     private boolean isLoading = false;
     private boolean isStarted = false;
     private int reviewRevision = -1;
@@ -46,6 +47,10 @@ public class ProductListViewModel extends ViewModel {
 
     public LiveData<List<Category>> getCategories() {
         return categories;
+    }
+
+    public int getTotalItems() {
+        return totalItems;
     }
 
     public LiveData<Boolean> getLoadingMore() {
@@ -211,6 +216,7 @@ public class ProductListViewModel extends ViewModel {
     private void onPageLoaded(int page, ProductPage result, int requestedSize) {
         currentPage = page;                          // ghi nhớ đã tải tới trang này
         hasNextPage = result.getProducts().size() == requestedSize; // ghi nhớ còn trang sau không
+        totalItems = result.getTotalItems();
         loadedProducts.addAll(result.getProducts()); // nối 10 món mới
         finishLoading();                             // hết đang tải
 

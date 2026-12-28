@@ -16,9 +16,9 @@
 
         <ImageButton
             android:id="@+id/back_button"
-            android:layout_width="48dp"
+            android:layout_width="40dp"
             android:layout_height="48dp"
-            android:background="@drawable/bg_circle_button"
+            android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="Quay lại"
             android:padding="13dp"
             android:scaleType="fitCenter"
@@ -29,11 +29,27 @@
             android:id="@+id/search_header"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="4dp"
             android:layout_weight="1" />
     </LinearLayout>
 
-    <!-- Hàng thứ hai: sắp xếp, danh mục đang lọc, số bộ lọc -->
+    <!-- Chip danh mục đang lọc (bấm để bỏ) -->
+    <TextView
+        android:id="@+id/category_chip"
+        style="@style/TextAppearance.App.Body"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_padding"
+        android:layout_marginBottom="8dp"
+        android:background="@drawable/bg_option_pill"
+        android:backgroundTint="@color/primary"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="6dp"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:visibility="gone" />
+
+    <!-- Hàng thứ hai: "16 kết quả cho “áo”" + nút sắp xếp + nút Lọc -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -43,39 +59,37 @@
         android:paddingBottom="8dp">
 
         <TextView
+            android:id="@+id/result_count"
+            style="@style/TextAppearance.App.BodySecondary"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1" />
+
+        <TextView
             android:id="@+id/sort_button"
             style="@style/TextAppearance.App.Body"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_card"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="6dp"
-            android:textSize="13sp" />
-
-        <TextView
-            android:id="@+id/category_chip"
-            style="@style/TextAppearance.App.Body"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/bg_category_selected"
-            android:paddingHorizontal="12dp"
-            android:paddingVertical="6dp"
-            android:textColor="@color/white"
+            android:background="@drawable/bg_option_pill"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="7dp"
             android:textSize="13sp"
-            android:visibility="gone" />
-
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            android:textStyle="bold" />
 
         <TextView
             android:id="@+id/filter_summary"
-            style="@style/TextAppearance.App.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:textColor="@color/primary"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_option_pill"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="7dp"
+            android:textColor="@color/option_pill_text"
+            android:textSize="13sp"
             android:textStyle="bold" />
     </LinearLayout>
 

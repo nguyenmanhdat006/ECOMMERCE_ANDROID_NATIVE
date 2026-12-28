@@ -9,12 +9,12 @@
 
     <string name="welcome_back">Chào mừng bạn quay lại</string>
     <string name="guest_name">Khách</string>
-    <string name="search_hint">Bạn muốn tìm gì?</string>
+    <string name="search_hint">Tìm áo, quần, giày…</string>
     <string name="all_products">Tất cả</string>
-    <string name="featured_products">Sản phẩm nổi bật</string>
-    <string name="banner_title">Giảm 30% thời trang thể thao</string>
-    <string name="banner_subtitle">Ưu đãi có hạn. Mua ngay!</string>
-    <string name="banner_button">Mua ngay</string>
+    <string name="featured_products">Gợi ý cho bạn</string>
+    <string name="banner_title">SIÊU SALE\nCUỐI NĂM</string>
+    <string name="banner_subtitle">Ưu đãi lớn nhất năm cho mọi danh mục</string>
+    <string name="banner_button">Săn sale ngay</string>
 
     <string name="retry">Thử lại</string>
     <string name="loading">Đang tải…</string>
@@ -29,6 +29,7 @@
     <string name="sort_rating">Đánh giá cao nhất</string>
 
     <string name="stock_left">Còn %1$d sản phẩm</string>
+    <string name="stock_short">Còn %1$d</string>
     <string name="out_of_stock">Hết hàng</string>
     <string name="size">Size</string>
     <string name="color">Màu</string>

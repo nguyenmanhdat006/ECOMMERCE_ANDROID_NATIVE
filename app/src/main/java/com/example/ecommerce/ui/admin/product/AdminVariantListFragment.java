@@ -12,12 +12,14 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
+import com.bumptech.glide.Glide;
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminVariantListBinding;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductVariant;
 import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.util.Constants;
+import com.example.ecommerce.util.ImageUrls;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
 
@@ -72,7 +74,7 @@ public class AdminVariantListFragment extends Fragment {
                 binding.stateView.showLoading();
                 break;
             case SUCCESS:
-                binding.toolbar.setSubtitle(resource.data.getName());
+                showHeader(resource.data);
                 showVariants(resource.data.getVariants());
                 break;
             case ERROR:
@@ -80,6 +82,21 @@ public class AdminVariantListFragment extends Fragment {
                 binding.stateView.showError(resource.message, v -> viewModel.reloadProduct(productId));
                 break;
         }
+    }
+
+    // Thẻ đầu: ảnh, tên sản phẩm, số biến thể và tổng tồn kho
+    private void showHeader(Product product) {
+        int totalStock = 0;
+        for (ProductVariant variant : product.getVariants()) {
+            totalStock += variant.getStockQuantity();
+        }
+        binding.headerCard.setVisibility(View.VISIBLE);
+        binding.productName.setText(product.getName());
+        binding.variantSummary.setText(product.getVariants().size() + " biến thể · Tổng kho " + totalStock);
+        Glide.with(binding.productImage)
+                .load(ImageUrls.fix(product.getCoverUrl()))
+                .placeholder(R.drawable.ic_image)
+                .into(binding.productImage);
     }
 
     private void showVariants(List<ProductVariant> variants) {
