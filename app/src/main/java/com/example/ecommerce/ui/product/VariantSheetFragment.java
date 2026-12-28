@@ -235,6 +235,10 @@ public class VariantSheetFragment extends BottomSheetDialogFragment {
                     return;
                 }
                 binding.sheetConfirm.setLoading(false);
+                if (Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+                    binding.sheetConfirm.setText(getString(R.string.login_again));
+                    return;
+                }
                 toast(message);
             }
         });

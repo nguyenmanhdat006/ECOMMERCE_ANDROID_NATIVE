@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentAdminUserDetailBinding;
 import com.example.ecommerce.model.User;
 import com.example.ecommerce.ui.admin.AdminNav;
@@ -61,11 +61,7 @@ public class AdminUserDetailFragment extends Fragment {
                 binding.stateView.showLoading();
                 break;
             case ERROR:
-                if (result.httpStatus == 401) {
-                    AdminNav.showExpiredSession(this, binding.stateView, result.message);
-                } else {
-                    binding.stateView.showError(result.message, v -> viewModel.loadUser(userId));
-                }
+                binding.stateView.showProtectedError(this, result, v -> viewModel.loadUser(userId));
                 break;
             case SUCCESS:
                 if (result.data == null) {
@@ -81,11 +77,12 @@ public class AdminUserDetailFragment extends Fragment {
     private void showDetails(User user) {
         boolean enabled = Boolean.TRUE.equals(user.enabled);
         String name = valueOrDash(user.getFullName()).toString().trim();
-        binding.userName.setText(name);
+        binding.identity.profileName.setText(name);
+        binding.identity.profileRole.setVisibility(user.isAdmin() ? View.VISIBLE : View.GONE);
         // Lấy chữ cái đầu của từ cuối cùng trong tên hiển thị làm ảnh đại diện.
         int lastWordStart = name.lastIndexOf(' ') + 1;
         int initialEnd = name.offsetByCodePoints(lastWordStart, 1);
-        binding.userAvatar.setText(name.substring(lastWordStart, initialEnd).toUpperCase(Locale.ROOT));
+        binding.identity.initial.setText(name.substring(lastWordStart, initialEnd).toUpperCase(Locale.ROOT));
         binding.userEmail.setText(valueOrDash(user.email));
         binding.userPhone.setText(valueOrDash(user.phoneNumber));
         binding.userRole.setText(user.isAdmin() ? "ADMIN" : "USER");
@@ -113,7 +110,7 @@ public class AdminUserDetailFragment extends Fragment {
         }
         if (result.httpStatus == 401) {
             binding.detailContent.setVisibility(View.GONE);
-            AdminNav.showExpiredSession(this, binding.stateView, result.message);
+            binding.stateView.showLoginAgain(this);
             return;
         }
         boolean busy = result.status == Resource.Status.LOADING;
@@ -124,10 +121,10 @@ public class AdminUserDetailFragment extends Fragment {
         }
         viewModel.clearAction();
         if (result.status == Resource.Status.SUCCESS) {
-            Toast.makeText(requireContext(), R.string.admin_user_disabled_notice, Toast.LENGTH_SHORT).show();
+            AppNotice.success(this, getString(R.string.admin_user_disabled_notice));
             viewModel.loadUser(userId);
         } else {
-            Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
+            AppNotice.error(this, result.message);
         }
     }
 

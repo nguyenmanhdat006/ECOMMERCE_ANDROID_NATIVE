@@ -49,20 +49,23 @@ public class AdminCategoryListFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(AdminCategoryViewModel.class);
 
         boolean showTypes = parentCategoryId != null;
-        binding.toolbar.setTitle(showTypes ? "Loại danh mục" : "Quản lý danh mục");
+        binding.toolbar.setTitle(showTypes ? "Loại danh mục" : "Danh mục");
         binding.toolbar.setSubtitle(parentCategoryName);
         if (Constants.USE_MOCK_DATA) {
             binding.searchHeader.setVisibility(View.GONE);
         } else {
             int addLabel = showTypes ? R.string.admin_category_add_type : R.string.admin_category_add;
-            binding.toolbar.setAction(1, R.drawable.ic_add, getString(addLabel), v -> openForm(null));
+            binding.addButton.setText(showTypes ? "Thêm loại" : "Thêm danh mục");
+            binding.addButton.setVisibility(View.VISIBLE);
+            binding.addButton.setOnClickListener(v -> openForm(null));
         }
 
         binding.searchHeader.setFilterVisible(false);
         binding.searchHeader.setHint(getText(R.string.admin_category_search_hint));
         binding.searchHeader.setOnQueryChangeListener(query -> filterRows());
 
-        adapter = new AdminCategoryAdapter(row -> openForm(row.id), showTypes ? null : this::openTypes);
+        adapter = new AdminCategoryAdapter(row -> openForm(row.id),
+                showTypes ? null : this::openTypes, this::openTypeForm);
         binding.categoryList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.categoryList.setAdapter(adapter);
 
@@ -101,6 +104,7 @@ public class AdminCategoryListFragment extends Fragment {
             for (Category category : result.data) {
                 rows.add(new AdminCategoryAdapter.Row(category.getId(), category.getName(),
                         category.getCode(), category.getDescription()));
+                rows.get(rows.size() - 1).types = category.getCategoryTypes();
             }
         }
         loadedRows = rows;
@@ -133,7 +137,7 @@ public class AdminCategoryListFragment extends Fragment {
                 binding.stateView.showLoading();
                 return false;
             case ERROR:
-                binding.stateView.showError(result.message, v -> reload());
+                binding.stateView.showProtectedError(this, result, v -> reload());
                 return false;
             default:
                 return true;
@@ -163,6 +167,14 @@ public class AdminCategoryListFragment extends Fragment {
             binding.stateView.hide();
             binding.categoryList.setVisibility(View.VISIBLE);
         }
+    }
+
+    private void openTypeForm(AdminCategoryAdapter.Row category, @Nullable String typeId) {
+        Bundle args = new Bundle();
+        args.putString(Constants.ARG_CATEGORY_ID, category.id);
+        args.putString(Constants.ARG_CATEGORY_NAME, category.name);
+        args.putString(Constants.ARG_ADMIN_CATEGORY_ITEM_ID, typeId);
+        NavHostFragment.findNavController(this).navigate(R.id.adminCategoryTypeFormFragment, args);
     }
 
     private void openTypes(AdminCategoryAdapter.Row row) {

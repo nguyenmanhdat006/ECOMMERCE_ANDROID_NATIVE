@@ -71,9 +71,13 @@ public class AdminProductViewModel extends ViewModel {
 
             @Override
             public void onError(String message) {
+                onHttpError(0, message);
+            }
+
+            @Override
+            public void onHttpError(int statusCode, String message) {
                 isProductLoaded = false; // cho phép bấm Thử lại
-                Resource<Product> errorState = Resource.error(message);
-                product.setValue(errorState);
+                product.setValue(Resource.error(message, statusCode));
             }
         });
     }

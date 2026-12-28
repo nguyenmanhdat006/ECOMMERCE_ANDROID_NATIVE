@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.account;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +15,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.BuildConfig;
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentSettingsBinding;
 import com.example.ecommerce.model.User;
 import com.example.ecommerce.ui.common.ConfirmDialog;
@@ -30,28 +32,36 @@ public class SettingsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentSettingsBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         User user = SessionManager.getUser();
-        if (user != null) {
-            addInfoRow("Email", user.email);
-            addInfoRow("Số điện thoại", user.phoneNumber);
-        }
-        addInfoRow("Giao diện", "Sáng");
-        addInfoRow("Phiên bản", BuildConfig.VERSION_NAME);
-
+        binding.emailValue.setText(user == null ? "" : user.email);
+        binding.version.setText("Phiên bản " + BuildConfig.VERSION_NAME);
+        binding.profile.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.accountInfoFragment));
+        binding.privacy.setOnClickListener(v ->
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Bảo mật tài khoản")
+                        .setMessage("Giữ kín mật khẩu và mã xác minh email. Nếu dùng thiết bị chung, hãy đăng xuất sau khi mua sắm.")
+                        .setPositiveButton("Đã hiểu", null).show());
+        binding.clearCache.setOnClickListener(v -> {
+            android.content.Context context = requireContext().getApplicationContext();
+            binding.clearCache.setEnabled(false);
+            com.bumptech.glide.Glide glide = com.bumptech.glide.Glide.get(context);
+            glide.clearMemory();
+            new Thread(() -> {
+                glide.clearDiskCache();
+                view.post(() -> {
+                    if (binding == null) return;
+                    binding.clearCache.setEnabled(true);
+                    AppNotice.success(this, "Đã xóa bộ nhớ đệm hình ảnh");
+                });
+            }).start();
+        });
         binding.logoutButton.setOnClickListener(v -> confirmLogout());
-    }
-
-    /** Thêm một dòng "nhãn ... giá trị" vào khung thông tin. */
-    private void addInfoRow(String label, @Nullable String value) {
-        View row = getLayoutInflater().inflate(R.layout.item_detail_row, binding.infoContainer, false);
-        ((TextView) row.findViewById(R.id.row_label)).setText(label);
-        ((TextView) row.findViewById(R.id.row_value)).setText(value == null ? "—" : value);
-        binding.infoContainer.addView(row);
     }
 
     private void confirmLogout() {

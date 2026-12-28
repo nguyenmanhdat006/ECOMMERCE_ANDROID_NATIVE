@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.ecommerce.model.DashboardKpi;
 import com.example.ecommerce.repository.AdminDashboardRepository;
-import com.example.ecommerce.repository.RepositoryCallback;
 import com.example.ecommerce.util.Resource;
 
 // Dữ liệu cho màn Dashboard (Admin).
@@ -23,16 +22,6 @@ public class AdminDashboardViewModel extends ViewModel {
 
     public void loadKpi() {
         kpi.setValue(Resource.loading());
-        repository.getKpi(new RepositoryCallback<DashboardKpi>() {
-            @Override
-            public void onSuccess(DashboardKpi data) {
-                kpi.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String message) {
-                kpi.setValue(Resource.error(message));
-            }
-        });
+        repository.getKpi(new ResourceCallback<>(kpi));
     }
 }

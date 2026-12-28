@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentRegisterBinding;
 import com.example.ecommerce.model.AuthModels;
 import com.example.ecommerce.util.Constants;
@@ -48,6 +48,21 @@ public class RegisterFragment extends Fragment {
         viewModel = new ViewModelProvider(this)
                 .get(AuthViewModel.class);
 
+        binding.backButton.setOnClickListener(v -> NavHostFragment.findNavController(this).popBackStack());
+        binding.agree.setChecked(false);
+        binding.terms.setOnClickListener(v ->
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Điều khoản và bảo mật")
+                        .setMessage("Sử dụng email của bạn để xác minh tài khoản. Họ tên và số điện thoại được dùng để liên hệ khi mua hàng. Hãy giữ kín mật khẩu và mã xác minh.")
+                        .setPositiveButton("Đồng ý", (dialog, which) -> binding.agree.setChecked(true))
+                        .setNegativeButton("Đóng", null).show());
+        binding.passwordInput.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            public void afterTextChanged(android.text.Editable s) {}
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                showStrength(s.toString());
+            }
+        });
         binding.registerButton.setOnClickListener(v -> submit());
 
         binding.loginLink.setOnClickListener(v ->
@@ -59,6 +74,23 @@ public class RegisterFragment extends Fragment {
                 getViewLifecycleOwner(),
                 this::render
         );
+    }
+
+    private void showStrength(String password) {
+        int score = password.isEmpty() ? 0 : 1;
+        if (password.length() >= 6) {
+            score++;
+            if (password.matches(".*[0-9].*") && password.matches(".*[a-zA-Z].*")) score++;
+            if (password.length() >= 10 && password.matches(".*[^a-zA-Z0-9].*")) score++;
+        }
+        String[] labels = {"", "Mật khẩu quá ngắn", "Mật khẩu trung bình", "Mật khẩu khá mạnh", "Mật khẩu mạnh"};
+        int color = score >= 3 ? 0xFF249856 : 0xFFC16112;
+        binding.strength.setText(labels[score]);
+        binding.strength.setTextColor(color);
+        View[] bars = {binding.bar0, binding.bar1, binding.bar2, binding.bar3};
+        for (int i = 0; i < bars.length; i++) {
+            bars[i].setBackgroundColor(i < score ? color : 0xFFDFE4F1);
+        }
     }
 
     private void submit() {
@@ -85,6 +117,22 @@ public class RegisterFragment extends Fragment {
             valid = false;
         }
 
+        String name = binding.nameInput.getText().toString().trim().replaceAll("\\s+", " ");
+        binding.nameLayout.setError(null);
+        binding.confirmLayout.setError(null);
+        if (name.isEmpty()) {
+            binding.nameLayout.setError("Nhập họ và tên");
+            valid = false;
+        }
+        if (!password.equals(binding.confirmInput.getText().toString())) {
+            binding.confirmLayout.setError("Mật khẩu nhập lại chưa khớp");
+            valid = false;
+        }
+        if (!binding.agree.isChecked()) {
+            binding.errorText.setText("Vui lòng đồng ý với điều khoản và chính sách bảo mật.");
+            binding.errorText.setVisibility(View.VISIBLE);
+            valid = false;
+        }
         if (!valid) {
             return;
         }
@@ -94,10 +142,9 @@ public class RegisterFragment extends Fragment {
 
         request.email = email;
         request.password = password;
-        request.lastName = binding.lastNameInput.getText()
-                .toString().trim();
-        request.firstName = binding.firstNameInput.getText()
-                .toString().trim();
+        int split = name.lastIndexOf(' ');
+        request.lastName = split < 0 ? "" : name.substring(0, split);
+        request.firstName = name.substring(split + 1);
         request.phoneNumber = binding.phoneInput.getText()
                 .toString().trim();
 
@@ -130,11 +177,7 @@ public class RegisterFragment extends Fragment {
                         && result.data.message != null
                         && !result.data.message.trim().isEmpty()) {
 
-                    Toast.makeText(
-                            requireContext(),
-                            result.data.message,
-                            Toast.LENGTH_LONG
-                    ).show();
+                    AppNotice.success(this, result.data.message);
                 }
 
                 String email = binding.emailInput.getText()
@@ -144,6 +187,7 @@ public class RegisterFragment extends Fragment {
 
                 Bundle args = new Bundle();
                 args.putString(Constants.ARG_EMAIL, email);
+                args.putBoolean("pending", result.data != null && result.data.code == 202);
 
                 NavHostFragment.findNavController(this)
                         .navigate(R.id.verifyFragment, args);

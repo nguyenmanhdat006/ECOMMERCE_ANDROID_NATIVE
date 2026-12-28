@@ -104,7 +104,7 @@ public class AdminOrderListFragment extends Fragment {
                 break;
             case ERROR:
                 binding.orderList.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.loadOrders());
+                binding.stateView.showProtectedError(this, resource, v -> viewModel.loadOrders());
                 break;
         }
     }

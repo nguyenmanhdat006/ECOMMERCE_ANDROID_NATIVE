@@ -1,78 +1,171 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
-
     <com.example.ecommerce.ui.common.AppToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/screen_padding"
         android:paddingVertical="8dp"
-        app:title="Đánh giá sản phẩm" />
-
+        app:title="Viết đánh giá"/>
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
+        android:layout_height="0dp"
+        android:layout_weight="1">
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingBottom="24dp">
-
-            <!-- Sản phẩm đang được đánh giá -->
+            android:paddingHorizontal="@dimen/screen_padding"
+            android:paddingBottom="20dp"
+            android:orientation="vertical">
             <com.example.ecommerce.ui.common.LineItemView
                 android:id="@+id/product_line"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:background="@drawable/bg_card"
-                android:padding="12dp" />
-
-            <TextView
-                style="@style/TextAppearance.App.Heading"
+                android:padding="12dp"/>
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:gravity="center"
-                android:text="Bạn thấy sản phẩm này thế nào?" />
-
-            <com.example.ecommerce.ui.common.StarRatingView
-                android:id="@+id/rating_stars"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginTop="12dp" />
-
-            <TextView
-                android:id="@+id/rating_label"
-                style="@style/TextAppearance.App.BodySecondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:gravity="center"
-                android:text="Chạm vào sao để chọn" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.App.TextInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:hint="Nhận xét (không bắt buộc)">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/comment_input"
+                android:background="@drawable/bg_card"
+                android:padding="16dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center_horizontal"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Bạn thấy sản phẩm thế nào?"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary"/>
+                <com.example.ecommerce.ui.common.StarRatingView
+                    android:id="@+id/rating_stars"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    android:layout_marginTop="12dp"/>
+                <TextView
+                    android:id="@+id/rating_label"
+                    android:textColor="#AB6800"
+                    android:textStyle="bold"
+                    style="@style/TextAppearance.App.BodySecondary"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="top"
-                    android:inputType="textMultiLine|textCapSentences"
-                    android:minLines="4" />
-            </com.google.android.material.textfield.TextInputLayout>
-
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text="Chạm vào sao để chọn"/>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_card"
+                android:padding="16dp"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Điều bạn thích"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary"/>
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/likes"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:chipSpacingVertical="0dp"
+                    app:chipSpacingHorizontal="6dp">
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/like_0"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Vải đẹp"
+                        android:textSize="13sp"
+                        android:checkable="true"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/review_chip"
+                        android:textColor="@color/review_text"
+                        app:chipStrokeColor="@color/stroke"
+                        app:chipStrokeWidth="1dp"/>
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/like_1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Đúng size"
+                        android:textSize="13sp"
+                        android:checkable="true"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/review_chip"
+                        android:textColor="@color/review_text"
+                        app:chipStrokeColor="@color/stroke"
+                        app:chipStrokeWidth="1dp"/>
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/like_2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Giao nhanh"
+                        android:textSize="13sp"
+                        android:checkable="true"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/review_chip"
+                        android:textColor="@color/review_text"
+                        app:chipStrokeColor="@color/stroke"
+                        app:chipStrokeWidth="1dp"/>
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/like_3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Đóng gói kỹ"
+                        android:textSize="13sp"
+                        android:checkable="true"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/review_chip"
+                        android:textColor="@color/review_text"
+                        app:chipStrokeColor="@color/stroke"
+                        app:chipStrokeWidth="1dp"/>
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/like_4"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Giống ảnh"
+                        android:textSize="13sp"
+                        android:checkable="true"
+                        app:checkedIconVisible="false"
+                        app:chipBackgroundColor="@color/review_chip"
+                        android:textColor="@color/review_text"
+                        app:chipStrokeColor="@color/stroke"
+                        app:chipStrokeWidth="1dp"/>
+                </com.google.android.material.chip.ChipGroup>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Nhận xét"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/text_primary"
+                    android:layout_marginTop="10dp"/>
+                <com.google.android.material.textfield.TextInputLayout style="@style/Widget.App.TextInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="500"
+                    android:layout_marginTop="6dp"
+                    android:hint="Nhận xét (không bắt buộc)">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/comment_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="top"
+                        android:inputType="textMultiLine|textCapSentences"
+                        android:maxLength="500"
+                        android:minLines="4"/>
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
             <TextView
                 android:id="@+id/error_text"
                 android:layout_width="match_parent"
@@ -82,14 +175,20 @@
                 android:padding="12dp"
                 android:textColor="@color/danger"
                 android:textSize="13sp"
-                android:visibility="gone" />
-
-            <com.example.ecommerce.ui.common.LoadingButton
-                android:id="@+id/submit_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Gửi đánh giá" />
+                android:visibility="gone"/>
         </LinearLayout>
     </ScrollView>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:background="@color/surface"
+        android:orientation="vertical">
+        <com.example.ecommerce.ui.common.LoadingButton
+            android:id="@+id/submit_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="0dp"
+            android:text="Gửi đánh giá"/>
+    </LinearLayout>
 </LinearLayout>

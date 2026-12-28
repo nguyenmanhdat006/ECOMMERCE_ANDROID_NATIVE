@@ -1,41 +1,124 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:background="@color/background"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
-
     <com.example.ecommerce.ui.common.AppToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/screen_padding"
         android:paddingVertical="8dp"
-        app:title="@string/admin_user_title" />
-
+        app:title="@string/admin_user_title"/>
     <com.example.ecommerce.ui.common.SearchHeader
         android:id="@+id/search_header"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/screen_padding" />
-
+        android:paddingHorizontal="@dimen/screen_padding"/>
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding"
+        android:scrollbars="none">
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/roles"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:singleLine="true"
+            app:singleSelection="true"
+            app:selectionRequired="true"
+            app:checkedChip="@id/filter_all"
+            app:chipSpacingHorizontal="6dp">
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filter_all"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Tất cả"
+                android:textSize="13sp"
+                android:checkable="true"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/review_chip"
+                android:textColor="@color/review_text"
+                app:chipStrokeWidth="1dp"
+                app:chipStrokeColor="@color/stroke"
+                app:chipStartPadding="6dp"
+                app:chipEndPadding="6dp"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filter_customer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Khách hàng"
+                android:textSize="13sp"
+                android:checkable="true"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/review_chip"
+                android:textColor="@color/review_text"
+                app:chipStrokeWidth="1dp"
+                app:chipStrokeColor="@color/stroke"
+                app:chipStartPadding="6dp"
+                app:chipEndPadding="6dp"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filter_shipper"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Shipper"
+                android:textSize="13sp"
+                android:checkable="true"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/review_chip"
+                android:textColor="@color/review_text"
+                app:chipStrokeWidth="1dp"
+                app:chipStrokeColor="@color/stroke"
+                app:chipStartPadding="6dp"
+                app:chipEndPadding="6dp"/>
+            <com.google.android.material.chip.Chip
+                android:id="@+id/filter_admin"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Admin"
+                android:textSize="13sp"
+                android:checkable="true"
+                app:checkedIconVisible="false"
+                app:chipBackgroundColor="@color/review_chip"
+                android:textColor="@color/review_text"
+                app:chipStrokeWidth="1dp"
+                app:chipStrokeColor="@color/stroke"
+                app:chipStartPadding="6dp"
+                app:chipEndPadding="6dp"/>
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginTop="12dp"
         android:layout_weight="1">
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/user_list"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
             android:paddingHorizontal="@dimen/screen_padding"
-            android:paddingBottom="16dp" />
-
+            android:paddingBottom="94dp"/>
         <com.example.ecommerce.ui.common.StateView
             android:id="@+id/state_view"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/add_button"
+            android:layout_width="wrap_content"
+            android:layout_height="54dp"
+            android:layout_gravity="bottom|end"
+            android:layout_margin="20dp"
+            android:visibility="gone"
+            android:text="Thêm tài khoản"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            android:backgroundTint="@color/primary"
+            android:textColor="@color/white"
+            app:cornerRadius="16dp"
+            app:icon="@drawable/ic_add"
+            app:iconTint="@color/white"
+            android:elevation="4dp"/>
     </FrameLayout>
 </LinearLayout>

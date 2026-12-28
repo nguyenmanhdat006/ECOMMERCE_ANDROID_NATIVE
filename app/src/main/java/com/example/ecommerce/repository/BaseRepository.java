@@ -1,5 +1,6 @@
 package com.example.ecommerce.repository;
 
+import com.example.ecommerce.util.SessionManager;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -28,6 +29,14 @@ abstract class BaseRepository {
         call.enqueue(new Callback<T>() {
             @Override
             public void onResponse(Call<T> c, Response<T> response) {
+                // Bỏ phản hồi của phiên trước nếu người dùng đã đổi tài khoản.
+                String authorization = response.raw().request().header("Authorization");
+                if (authorization != null && !authorization.equals("Bearer " + SessionManager.getToken())) {
+                    return;
+                }
+                if (response.code() == 401 && authorization != null) {
+                    SessionManager.expireIfCurrent(authorization);
+                }
                 if (response.isSuccessful()) {
                     callback.onSuccess(response.body());
                 } else {

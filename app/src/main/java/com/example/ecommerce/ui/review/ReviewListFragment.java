@@ -4,9 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ProgressBar;
-import android.widget.TextView;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,6 +13,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentReviewListBinding;
 import com.example.ecommerce.model.Review;
 import com.example.ecommerce.ui.common.ConfirmDialog;
@@ -71,7 +69,7 @@ public class ReviewListFragment extends Fragment {
         viewModel.getReviews().observe(getViewLifecycleOwner(), this::render);
         viewModel.getMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
-                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                AppNotice.error(this, message);
                 viewModel.clearMessage();
             }
         });

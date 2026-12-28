@@ -35,6 +35,7 @@ public class AccountFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         final NavController navController = NavHostFragment.findNavController(this);
 
+        binding.editProfile.setOnClickListener(v -> navController.navigate(R.id.editProfileFragment));
         binding.profileCard.setOnClickListener(v -> navController.navigate(R.id.accountInfoFragment));
         binding.menuOrders.setOnClickListener(v -> selectBottomTab(R.id.ordersFragment));
         binding.menuUnreviewed.setOnClickListener(v -> navController.navigate(R.id.unreviewedFragment));
@@ -42,6 +43,12 @@ public class AccountFragment extends Fragment {
         binding.menuSettings.setOnClickListener(v -> navController.navigate(R.id.settingsFragment));
         binding.menuAdmin.setOnClickListener(v -> navController.navigate(R.id.adminHomeFragment));
 
+        SessionManager.expired().observe(getViewLifecycleOwner(), expired -> {
+            if (expired) {
+                binding.content.setVisibility(View.GONE);
+                binding.loginPrompt.showExpiredSession();
+            }
+        });
         binding.loginPrompt.setMessage("Đăng nhập để xem đơn hàng và địa chỉ của bạn");
         binding.loginPrompt.setOnLoginClickListener(v -> navController.navigate(R.id.loginFragment));
     }
@@ -64,11 +71,15 @@ public class AccountFragment extends Fragment {
         if (name == null || name.trim().isEmpty()) {
             name = getString(R.string.account_name_fallback);
         }
-        binding.userName.setText(name);
-        binding.userEmail.setText(user.email);
-        binding.userPhone.setText(user.phoneNumber == null ? "" : user.phoneNumber);
-        // Ảnh đại diện tạm: chữ cái đầu của tên
-        binding.avatarText.setText(name.substring(0, 1).toUpperCase(Locale.getDefault()));
+        binding.identity.profileName.setText(name);
+        binding.identity.profileRole.setVisibility(user.isAdmin() ? View.VISIBLE : View.GONE);
+        binding.emailRow.rowLabel.setText(R.string.account_email);
+        binding.emailRow.rowValue.setText(user.email);
+        binding.phoneRow.rowLabel.setText(R.string.account_phone);
+        binding.phoneRow.rowValue.setText(user.phoneNumber == null ? "" : user.phoneNumber);
+        int start = name.lastIndexOf(' ') + 1;
+        binding.identity.initial.setText(start >= name.length() ? "?" :
+                name.substring(start, start + 1).toUpperCase(Locale.getDefault()));
     }
 
     private void selectBottomTab(int tabId) {

@@ -58,6 +58,11 @@ public class OrderListFragment extends Fragment {
         binding.loginPrompt.setOnLoginClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.loginFragment));
 
+        SessionManager.expired().observe(getViewLifecycleOwner(), expired -> {
+            if (expired) {
+                showLoginPrompt();
+            }
+        });
         viewModel.getOrders().observe(getViewLifecycleOwner(), this::render);
     }
 
@@ -65,12 +70,23 @@ public class OrderListFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (SessionManager.isLoggedIn()) {
+            binding.tabsScroll.setVisibility(View.VISIBLE);
             binding.loginPrompt.setVisibility(View.GONE);
             viewModel.loadOrders();
         } else {
-            binding.orderList.setVisibility(View.GONE);
-            binding.stateView.hide();
-            binding.loginPrompt.setVisibility(View.VISIBLE);
+            showLoginPrompt();
+        }
+    }
+
+    private void showLoginPrompt() {
+        allOrders = new ArrayList<>();
+        adapter.submit(allOrders);
+        binding.tabsScroll.setVisibility(View.GONE);
+        binding.orderList.setVisibility(View.GONE);
+        binding.stateView.hide();
+        binding.loginPrompt.setVisibility(View.VISIBLE);
+        if (Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+            binding.loginPrompt.showExpiredSession();
         }
     }
 
@@ -108,7 +124,7 @@ public class OrderListFragment extends Fragment {
                 break;
             case ERROR:
                 binding.orderList.setVisibility(View.GONE);
-                binding.stateView.showError(result.message, v -> viewModel.loadOrders());
+                binding.stateView.showProtectedError(this, result, v -> viewModel.loadOrders());
                 break;
         }
     }

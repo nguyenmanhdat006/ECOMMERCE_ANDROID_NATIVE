@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.common;
 
+import android.view.ViewGroup;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -11,7 +12,13 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 
+import androidx.fragment.app.Fragment;
+import androidx.navigation.NavOptions;
+import androidx.navigation.fragment.NavHostFragment;
+
 import com.example.ecommerce.R;
+import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.util.SessionManager;
 
 public class StateView extends FrameLayout {
 
@@ -48,6 +55,42 @@ public class StateView extends FrameLayout {
 
     public void showEmpty(String text, int iconRes) {
         show(text, iconRes, null);
+    }
+
+    /** Chỉ dùng ở màn yêu cầu đăng nhập. Lỗi mạng và lỗi máy chủ có thể tải lại. */
+    /** Giữ nguyên Fragment khi hết phiên, ẩn nội dung riêng tư của form đang mở. */
+    public static View protect(Fragment fragment, View content) {
+        FrameLayout container = new FrameLayout(content.getContext());
+        container.addView(content);
+        SessionManager.expired().observe(fragment.getViewLifecycleOwner(), expired -> {
+            if (!Boolean.TRUE.equals(expired)) return;
+            content.setVisibility(GONE);
+            if (container.getChildCount() > 1) return;
+            StateView state = new StateView(content.getContext(), null);
+            state.showLoginAgain(fragment);
+            container.addView(state, ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
+        });
+        return container;
+    }
+
+    public void showProtectedError(Fragment fragment, Resource<?> error, OnClickListener retry) {
+        if (error.httpStatus == 401 || !SessionManager.isLoggedIn()) {
+            showLoginAgain(fragment);
+        } else {
+            showError(error.message, error.httpStatus == 403 ? null : retry);
+        }
+    }
+
+    public void showLoginAgain(Fragment fragment) {
+        showAction(getContext().getString(R.string.session_expired), R.drawable.ic_error,
+                getContext().getString(R.string.login_again), v -> {
+                    NavOptions options = new NavOptions.Builder()
+                            .setPopUpTo(R.id.homeFragment, false)
+                            .setLaunchSingleTop(true)
+                            .build();
+                    NavHostFragment.findNavController(fragment).navigate(R.id.loginFragment, null, options);
+                });
     }
 
     public void showError(String text, @Nullable OnClickListener onRetry) {

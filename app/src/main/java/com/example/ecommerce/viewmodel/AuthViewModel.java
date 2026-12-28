@@ -47,7 +47,7 @@ public class AuthViewModel extends ViewModel {
         return resendResult;
     }
 
-    public void login(String email, String password) {
+    public void login(String email, String password, boolean remember) {
         loginResult.setValue(
                 Resource.<AuthModels.LoginResponse>loading()
         );
@@ -70,7 +70,7 @@ public class AuthViewModel extends ViewModel {
                             return;
                         }
 
-                        SessionManager.saveLogin(data.token, data.user);
+                        SessionManager.saveLogin(data.token, data.user, remember);
                         loginResult.setValue(Resource.success(data));
                     }
 

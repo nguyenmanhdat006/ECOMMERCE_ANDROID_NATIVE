@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,6 +13,7 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentAddressListBinding;
 import com.example.ecommerce.model.Address;
 import com.example.ecommerce.ui.common.ConfirmDialog;
@@ -81,7 +81,7 @@ public class AddressListFragment extends Fragment {
         viewModel.getAddresses().observe(getViewLifecycleOwner(), this::render);
         viewModel.getMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
-                Toast.makeText(requireContext(), message, Toast.LENGTH_SHORT).show();
+                AppNotice.error(this, message);
                 viewModel.clearMessage();
             }
         });
@@ -113,7 +113,7 @@ public class AddressListFragment extends Fragment {
                 break;
             case ERROR:
                 binding.addressList.setVisibility(View.GONE);
-                binding.stateView.showError(result.message, v -> viewModel.load());
+                binding.stateView.showProtectedError(this, result, v -> viewModel.load());
                 break;
         }
     }

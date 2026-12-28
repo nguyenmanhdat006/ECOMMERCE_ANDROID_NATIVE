@@ -51,10 +51,23 @@ final class AdminUserAdapter extends RecyclerView.Adapter<AdminUserAdapter.Holde
         holder.binding.userEmail.setVisibility(name != null && name.equals(user.email)
                 ? View.GONE : View.VISIBLE);
 
-        int state = Boolean.TRUE.equals(user.enabled)
-                ? R.string.admin_user_enabled : R.string.admin_user_disabled;
-        holder.binding.userStatus.setText(context.getString(R.string.admin_user_summary,
-                user.isAdmin() ? "ADMIN" : "USER", context.getString(state)));
+        boolean locked = Boolean.FALSE.equals(user.enabled);
+        boolean shipper = "SHIPPER".equalsIgnoreCase(user.role);
+        String role = locked ? "Đã khóa" : user.isAdmin() ? "Admin" : shipper ? "Shipper" : "Khách";
+        int background = locked ? R.color.danger_bg : user.isAdmin() ? R.color.text_primary
+                : shipper ? R.color.success_bg : R.color.primary_light;
+        int foreground = locked ? R.color.danger : user.isAdmin() ? R.color.white
+                : shipper ? R.color.success : R.color.primary_dark;
+        holder.binding.userStatus.setText(role);
+        holder.binding.userStatus.setBackgroundTintList(android.content.res.ColorStateList.valueOf(context.getColor(background)));
+        holder.binding.userStatus.setTextColor(context.getColor(foreground));
+        holder.binding.avatar.setText(android.text.TextUtils.isEmpty(name) ? "?" : name.substring(0, 1).toUpperCase(java.util.Locale.ROOT));
+        holder.binding.avatar.setBackgroundTintList(android.content.res.ColorStateList.valueOf(
+                context.getColor(locked ? R.color.gray_fill : user.isAdmin() ? R.color.text_primary :
+                        shipper ? R.color.banner_yellow : position % 2 == 0 ? R.color.primary : R.color.primary_light)));
+        holder.binding.avatar.setTextColor(context.getColor(!locked && (user.isAdmin() || (!shipper && position % 2 == 0))
+                ? R.color.white : R.color.text_primary));
+        holder.binding.userName.setAlpha(locked ? 0.55f : 1f);
         holder.itemView.setOnClickListener(v -> onUserClick.onClick(user));
     }
 

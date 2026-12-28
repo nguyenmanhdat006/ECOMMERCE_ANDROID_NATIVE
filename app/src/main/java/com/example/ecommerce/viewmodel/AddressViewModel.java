@@ -40,17 +40,7 @@ public class AddressViewModel extends ViewModel {
     /** Lưu thông tin địa chỉ giao nhận (Thêm mới hoặc Cập nhật). */
     public void save(Address address) {
         saveResult.setValue(Resource.<Address>loading());
-        repository.save(address, new RepositoryCallback<Address>() {
-            @Override
-            public void onSuccess(Address data) {
-                saveResult.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String errorMessage) {
-                saveResult.setValue(Resource.<Address>error(errorMessage));
-            }
-        });
+        repository.save(address, new ResourceCallback<>(saveResult));
     }
 
     public void delete(Address address) {
@@ -68,16 +58,6 @@ public class AddressViewModel extends ViewModel {
     }
 
     private void fetch() {
-        repository.getAddresses(new RepositoryCallback<List<Address>>() {
-            @Override
-            public void onSuccess(List<Address> data) {
-                addresses.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String errorMessage) {
-                addresses.setValue(Resource.<List<Address>>error(errorMessage));
-            }
-        });
+        repository.getAddresses(new ResourceCallback<>(addresses));
     }
 }

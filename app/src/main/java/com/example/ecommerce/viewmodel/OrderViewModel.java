@@ -6,7 +6,6 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.ecommerce.model.Order;
 import com.example.ecommerce.repository.OrderRepository;
-import com.example.ecommerce.repository.RepositoryCallback;
 import com.example.ecommerce.util.Resource;
 
 import java.util.List;
@@ -30,51 +29,16 @@ public class OrderViewModel extends ViewModel {
 
     public void loadOrders() {
         orders.setValue(Resource.<List<Order>>loading());
-        repository.getOrders(new RepositoryCallback<List<Order>>() {
-            @Override
-            public void onSuccess(List<Order> data) {
-                orders.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String message) {
-                orders.setValue(Resource.<List<Order>>error(message));
-            }
-        });
+        repository.getOrders(new ResourceCallback<>(orders));
     }
 
     public void loadOrder(String orderId) {
         order.setValue(Resource.<Order>loading());
-        repository.getOrder(orderId, new RepositoryCallback<Order>() {
-            @Override
-            public void onSuccess(Order data) {
-                order.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String message) {
-                order.setValue(Resource.<Order>error(message));
-            }
-        });
+        repository.getOrder(orderId, new ResourceCallback<>(order));
     }
 
     public void loadUnreviewed() {
         unreviewed.setValue(Resource.<List<Order.OrderItem>>loading());
-        repository.getUnreviewedItems(new RepositoryCallback<List<Order.OrderItem>>() {
-            @Override
-            public void onSuccess(List<Order.OrderItem> data) {
-                unreviewed.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String message) {
-                unreviewed.setValue(Resource.<List<Order.OrderItem>>error(message));
-            }
-
-            @Override
-            public void onHttpError(int statusCode, String message) {
-                unreviewed.setValue(Resource.error(message, statusCode));
-            }
-        });
+        repository.getUnreviewedItems(new ResourceCallback<>(unreviewed));
     }
 }
