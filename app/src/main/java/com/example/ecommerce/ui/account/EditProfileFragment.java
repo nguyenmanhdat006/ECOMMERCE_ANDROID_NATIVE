@@ -1,10 +1,10 @@
 package com.example.ecommerce.ui.account;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -14,6 +14,7 @@ import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentEditProfileBinding;
 import com.example.ecommerce.model.AuthModels;
 import com.example.ecommerce.model.User;
@@ -30,14 +31,16 @@ public class EditProfileFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentEditProfileBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         User user = SessionManager.getUser();
         if (user == null || !SessionManager.isLoggedIn()) {
-            NavHostFragment.findNavController(this).popBackStack();
+            if (!Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+                NavHostFragment.findNavController(this).popBackStack();
+            }
             return;
         }
         viewModel = new ViewModelProvider(this).get(ProfileViewModel.class);
@@ -86,7 +89,7 @@ public class EditProfileFragment extends Fragment {
         binding.phoneLayout.setEnabled(!saving);
         binding.errorText.setVisibility(View.GONE);
         if (result.status == Resource.Status.SUCCESS) {
-            Toast.makeText(requireContext(), R.string.profile_saved, Toast.LENGTH_SHORT).show();
+            AppNotice.success(this, getString(R.string.profile_saved));
             NavHostFragment.findNavController(this).popBackStack();
         } else if (result.status == Resource.Status.ERROR) {
             binding.errorText.setVisibility(View.VISIBLE);

@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentRegisterBinding;
 import com.example.ecommerce.model.AuthModels;
 import com.example.ecommerce.util.Constants;
@@ -177,11 +177,7 @@ public class RegisterFragment extends Fragment {
                         && result.data.message != null
                         && !result.data.message.trim().isEmpty()) {
 
-                    Toast.makeText(
-                            requireContext(),
-                            result.data.message,
-                            Toast.LENGTH_LONG
-                    ).show();
+                    AppNotice.success(this, result.data.message);
                 }
 
                 String email = binding.emailInput.getText()

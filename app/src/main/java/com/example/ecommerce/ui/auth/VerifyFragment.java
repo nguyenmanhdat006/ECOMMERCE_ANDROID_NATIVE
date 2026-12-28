@@ -9,7 +9,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -19,6 +18,7 @@ import androidx.navigation.NavController;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentVerifyBinding;
 import com.example.ecommerce.model.AuthModels;
 import com.example.ecommerce.util.Constants;
@@ -147,11 +147,7 @@ public class VerifyFragment extends Fragment {
                 updateButtons();
                 viewModel.clearVerifyResult();
 
-                Toast.makeText(
-                        requireContext(),
-                        "Đã kích hoạt tài khoản. Hãy đăng nhập.",
-                        Toast.LENGTH_LONG
-                ).show();
+                AppNotice.success(this, "Đã kích hoạt tài khoản. Hãy đăng nhập.");
 
                 NavController navController =
                         NavHostFragment.findNavController(this);
@@ -202,11 +198,7 @@ public class VerifyFragment extends Fragment {
                     message = result.data.message;
                 }
 
-                Toast.makeText(
-                        requireContext(),
-                        message,
-                        Toast.LENGTH_LONG
-                ).show();
+                AppNotice.success(this, message);
 
                 viewModel.clearResendResult();
                 break;

@@ -6,7 +6,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentAdminUserFormBinding;
 import com.example.ecommerce.model.AdminModels;
 import com.example.ecommerce.model.User;
@@ -155,10 +155,10 @@ public class AdminUserFormFragment extends Fragment {
         }
         viewModel.clearAction();
         if (result.status == Resource.Status.SUCCESS) {
-            Toast.makeText(requireContext(), R.string.admin_user_saved, Toast.LENGTH_SHORT).show();
+            AppNotice.success(this, getString(R.string.admin_user_saved));
             NavHostFragment.findNavController(this).popBackStack();
         } else {
-            Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
+            AppNotice.error(this, result.message);
         }
     }
 

@@ -4,7 +4,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -13,6 +12,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentAdminCategoryFormBinding;
 import com.example.ecommerce.model.Category;
 import com.example.ecommerce.ui.common.ConfirmDialog;
@@ -182,10 +182,10 @@ public class CategoryFormFragment extends Fragment {
         }
         viewModel.clearActionResult();
         if (result.status == Resource.Status.SUCCESS) {
-            Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
+            AppNotice.success(this, result.data);
             NavHostFragment.findNavController(this).popBackStack();
         } else {
-            Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
+            AppNotice.error(this, result.message);
         }
     }
 

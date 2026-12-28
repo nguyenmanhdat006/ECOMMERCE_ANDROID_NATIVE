@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.account;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -14,6 +15,7 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.BuildConfig;
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentSettingsBinding;
 import com.example.ecommerce.model.User;
 import com.example.ecommerce.ui.common.ConfirmDialog;
@@ -30,7 +32,7 @@ public class SettingsFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentSettingsBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override
@@ -55,8 +57,7 @@ public class SettingsFragment extends Fragment {
                 view.post(() -> {
                     if (binding == null) return;
                     binding.clearCache.setEnabled(true);
-                    android.widget.Toast.makeText(context, "Đã xóa bộ nhớ đệm hình ảnh",
-                            android.widget.Toast.LENGTH_SHORT).show();
+                    AppNotice.success(this, "Đã xóa bộ nhớ đệm hình ảnh");
                 });
             }).start();
         });

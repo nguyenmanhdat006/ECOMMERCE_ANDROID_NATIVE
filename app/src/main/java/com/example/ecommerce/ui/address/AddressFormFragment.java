@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.address;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Intent;
@@ -15,7 +16,6 @@ import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -29,6 +29,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentAddressFormBinding;
 import com.example.ecommerce.model.Address;
 import com.example.ecommerce.ui.common.ConfirmDialog;
@@ -74,7 +75,7 @@ public class AddressFormFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentAddressFormBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override
@@ -131,7 +132,7 @@ public class AddressFormFragment extends Fragment {
             checkLocationEnabled();
         } else if (shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
             // Từ chối lần này, vẫn xin lại được lần sau
-            toast(getString(R.string.location_permission_denied));
+            AppNotice.error(this, getString(R.string.location_permission_denied));
         } else {
             // Từ chối hẳn (chọn "Không hỏi lại"): chỉ còn cách bật trong Cài đặt của app
             ConfirmDialog.show(requireContext(), getString(R.string.location_permission_title),
@@ -174,7 +175,7 @@ public class AddressFormFragment extends Fragment {
                 reverseGeocode(last);
             } else {
                 setLocating(false);
-                toast(getString(R.string.location_failed));
+                AppNotice.error(this, getString(R.string.location_failed));
             }
             return;
         }
@@ -229,7 +230,7 @@ public class AddressFormFragment extends Fragment {
         }
         setLocating(false);
         if (found == null) {
-            toast(getString(R.string.location_no_address));
+            AppNotice.error(this, getString(R.string.location_no_address));
             return;
         }
         // Chỉ ghi đè ô nào tìm được; tên gợi nhớ và số điện thoại giữ nguyên
@@ -241,7 +242,7 @@ public class AddressFormFragment extends Fragment {
         binding.stateLayout.setError(null);
         binding.cityLayout.setError(null);
         binding.zipLayout.setError(null);
-        toast(getString(R.string.location_filled));
+        AppNotice.success(this, getString(R.string.location_filled));
     }
 
     /** "Số nhà + tên đường"; thiếu thì lấy đoạn đầu của dòng địa chỉ đầy đủ. */
@@ -275,9 +276,6 @@ public class AddressFormFragment extends Fragment {
         binding.useLocationButton.setText(locating ? R.string.location_loading : R.string.location_use);
     }
 
-    private void toast(String text) {
-        Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show();
-    }
 
     // ---------------------------------------------------------------- lưu địa chỉ (giữ nguyên)
 
