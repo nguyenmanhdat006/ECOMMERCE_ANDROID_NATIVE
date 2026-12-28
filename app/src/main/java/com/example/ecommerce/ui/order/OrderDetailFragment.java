@@ -69,7 +69,7 @@ public class OrderDetailFragment extends Fragment {
                 break;
             case ERROR:
                 binding.scroll.setVisibility(View.GONE);
-                binding.stateView.showError(result.message, v -> viewModel.loadOrder(orderId));
+                binding.stateView.showProtectedError(this, result, v -> viewModel.loadOrder(orderId));
                 break;
         }
     }

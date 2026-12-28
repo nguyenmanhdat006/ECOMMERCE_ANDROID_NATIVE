@@ -38,6 +38,9 @@ public interface ApiService {
 
     // ---------------------------------------------------------------- Đăng nhập, đăng ký
 
+    @PUT("api/user/profile")
+    Call<User> updateProfile(@Body AuthModels.ProfileRequest body);
+
     @POST("api/auth/login")
     Call<AuthModels.LoginResponse> login(@Body AuthModels.LoginRequest body);
 

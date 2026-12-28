@@ -109,7 +109,7 @@ public class AdminProductImagesFragment extends Fragment {
                 break;
             case ERROR:
                 binding.imageList.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.reloadProduct(productId));
+                binding.stateView.showProtectedError(this, resource, v -> viewModel.reloadProduct(productId));
                 break;
         }
     }

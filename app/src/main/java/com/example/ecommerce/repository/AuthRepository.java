@@ -1,6 +1,7 @@
 package com.example.ecommerce.repository;
 
 import com.example.ecommerce.model.AuthModels;
+import com.example.ecommerce.model.User;
 import com.example.ecommerce.service.ApiService;
 import com.example.ecommerce.service.RetrofitClient;
 import com.example.ecommerce.util.Constants;
@@ -13,6 +14,19 @@ public class AuthRepository extends BaseRepository {
     private static final String WRONG_LOGIN = "Email hoặc mật khẩu không đúng.";
 
     private final ApiService api = Constants.USE_MOCK_DATA ? null : RetrofitClient.getApiService();
+
+    public void updateProfile(AuthModels.ProfileRequest request, RepositoryCallback<User> callback) {
+        if (Constants.USE_MOCK_DATA) {
+            User user = MockStore.updateProfile(request);
+            if (user == null) {
+                callback.onHttpError(401, "Vui lòng đăng nhập lại.");
+            } else {
+                MockDataSource.success(callback, user);
+            }
+            return;
+        }
+        enqueue(api.updateProfile(request), callback);
+    }
 
     public void login(String email, String password, RepositoryCallback<AuthModels.LoginResponse> callback) {
         if (Constants.USE_MOCK_DATA) {

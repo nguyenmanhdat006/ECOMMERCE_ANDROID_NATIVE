@@ -55,6 +55,7 @@
         android:label="Viết đánh giá" />
 
     <!-- Đăng nhập, đăng ký -->
+
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.example.ecommerce.ui.auth.LoginFragment"
@@ -99,6 +100,10 @@
         android:id="@+id/accountInfoFragment"
         android:name="com.example.ecommerce.ui.account.AccountInfoFragment"
         android:label="@string/account_info_title" />
+    <fragment
+        android:id="@+id/editProfileFragment"
+        android:name="com.example.ecommerce.ui.account.EditProfileFragment"
+        android:label="@string/profile_edit" />
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.example.ecommerce.ui.account.SettingsFragment"

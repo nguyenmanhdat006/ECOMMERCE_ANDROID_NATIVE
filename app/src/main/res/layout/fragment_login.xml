@@ -1,140 +1,39 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <!-- Nút quay lại (khách có thể thoát khỏi màn đăng nhập) -->
-    <com.example.ecommerce.ui.common.AppToolbar
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingHorizontal="@dimen/screen_padding"
-        android:paddingVertical="8dp" />
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="24dp"
-            android:paddingBottom="24dp">
-
-            <ImageView
-                android:layout_width="56dp"
-                android:layout_height="56dp"
-                android:layout_gravity="center_horizontal"
-                android:background="@drawable/bg_avatar"
-                android:importantForAccessibility="no"
-                android:padding="14dp"
-                android:src="@drawable/ic_cart"
-                app:tint="@color/primary" />
-
-            <TextView
-                style="@style/TextAppearance.App.Title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="Đăng nhập" />
-
-            <TextView
-                style="@style/TextAppearance.App.BodySecondary"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="Chào mừng bạn quay lại" />
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/email_layout"
-                style="@style/Widget.App.TextInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:hint="Email">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/email_input"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textEmailAddress"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/password_layout"
-                style="@style/Widget.App.TextInput"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:hint="Mật khẩu"
-                app:endIconMode="password_toggle">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/password_input"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:inputType="textPassword"
-                    android:maxLines="1" />
-            </com.google.android.material.textfield.TextInputLayout>
-
-            <!-- Dòng báo lỗi chung (sai mật khẩu, mất mạng...) -->
-            <TextView
-                android:id="@+id/error_text"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_error_box"
-                android:padding="12dp"
-                android:textColor="@color/danger"
-                android:textSize="13sp"
-                android:visibility="gone" />
-
-            <com.example.ecommerce.ui.common.LoadingButton
-                android:id="@+id/login_button"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="Đăng nhập" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:gravity="center"
-                android:orientation="horizontal">
-
-                <TextView
-                    style="@style/TextAppearance.App.BodySecondary"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Chưa có tài khoản? " />
-
-                <TextView
-                    android:id="@+id/register_link"
-                    style="@style/TextAppearance.App.Heading"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:padding="4dp"
-                    android:text="Đăng ký"
-                    android:textColor="@color/primary"
-                    android:textSize="14sp" />
-            </LinearLayout>
-
-            <!-- Chỉ hiện khi đang dùng dữ liệu giả -->
-            <TextView
-                android:id="@+id/mock_hint"
-                style="@style/TextAppearance.App.Caption"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:background="@drawable/bg_card"
-                android:padding="12dp"
-                android:visibility="gone" />
-        </LinearLayout>
-    </ScrollView>
-</LinearLayout>
+<?xml version="1.0"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#FFFFFF" android:fillViewport="true" android:overScrollMode="ifContentScrolls">
+  <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/auth_header" android:padding="24dp" android:paddingTop="36dp" android:minHeight="248dp" android:gravity="center_vertical" android:paddingBottom="56dp">
+      <ImageView android:layout_width="54dp" android:layout_height="54dp" android:background="@drawable/auth_tile" android:padding="14dp" android:src="@drawable/auth_bag"/>
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Chào mừng trở lại" android:textSize="26sp" android:textColor="@color/white" android:textStyle="bold" android:layout_marginTop="20dp"/>
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đăng nhập để mua sắm và theo dõi đơn hàng" android:textSize="14sp" android:textColor="@color/white" android:textStyle="normal" android:layout_marginTop="5dp"/>
+    </LinearLayout>
+    <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingLeft="24dp" android:paddingRight="24dp" android:paddingBottom="20dp" android:background="@drawable/auth_sheet" android:layout_marginTop="-28dp" android:paddingTop="14dp" android:layout_weight="1">
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Email đăng nhập" android:textSize="14sp" android:textColor="@color/text_primary" android:textStyle="bold" android:layout_marginTop="12dp" android:labelFor="@+id/email_input"/>
+      <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" style="@style/AuthField" android:id="@+id/email_layout" app:startIconDrawable="@drawable/auth_person">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/email_input" android:layout_width="match_parent" android:layout_height="50dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:textSize="15sp" android:inputType="textEmailAddress" android:singleLine="true"/>
+      </com.google.android.material.textfield.TextInputLayout>
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Mật khẩu" android:textSize="14sp" android:textColor="@color/text_primary" android:textStyle="bold" android:layout_marginTop="12dp" android:labelFor="@+id/password_input"/>
+      <com.google.android.material.textfield.TextInputLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" style="@style/AuthField" android:id="@+id/password_layout" app:startIconDrawable="@drawable/auth_lock" app:endIconMode="password_toggle">
+        <com.google.android.material.textfield.TextInputEditText android:id="@+id/password_input" android:layout_width="match_parent" android:layout_height="50dp" android:paddingTop="8dp" android:paddingBottom="8dp" android:textSize="15sp" android:inputType="textPassword" android:singleLine="true"/>
+      </com.google.android.material.textfield.TextInputLayout>
+      <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center">
+        <com.google.android.material.checkbox.MaterialCheckBox android:layout_width="wrap_content" android:layout_height="wrap_content" android:id="@+id/remember" android:text="Ghi nhớ đăng nhập" android:textSize="13sp" android:checked="true" app:buttonTint="@color/primary"/>
+        <Space android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Quên mật khẩu?" android:textSize="14sp" android:textColor="@color/primary" android:textStyle="bold" android:layout_marginTop="0dp" android:id="@+id/forgot" android:gravity="center" android:minHeight="48dp" android:background="?attr/selectableItemBackground"/>
+      </LinearLayout>
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="14sp" android:textColor="@color/danger" android:textStyle="normal" android:layout_marginTop="8dp" android:id="@+id/error_text" android:visibility="gone"/>
+      <com.example.ecommerce.ui.common.LoadingButton android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:id="@+id/login_button" android:text="Đăng nhập"/>
+      <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center">
+        <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:background="#E6EAF1"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="hoặc" android:textSize="13sp" android:textColor="@color/text_secondary" android:textStyle="normal" android:layout_marginTop="0dp" android:padding="12dp"/>
+        <View android:layout_width="0dp" android:layout_weight="1" android:layout_height="1dp" android:background="#E6EAF1"/>
+      </LinearLayout>
+      <com.google.android.material.button.MaterialButton android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.App.Button.Outlined" android:id="@+id/guest" android:text="Xem hàng với tư cách khách"/>
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textSize="13sp" android:textColor="@color/text_secondary" android:textStyle="normal" android:layout_marginTop="6dp" android:id="@+id/mock_hint" android:visibility="gone"/>
+      <Space android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+      <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Chưa có tài khoản? " android:textSize="14sp" android:textColor="@color/text_secondary" android:textStyle="normal" android:layout_marginTop="0dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Đăng ký ngay" android:textSize="14sp" android:textColor="@color/primary" android:textStyle="bold" android:layout_marginTop="0dp" android:id="@+id/register_link" android:gravity="center" android:minHeight="48dp" android:background="?attr/selectableItemBackground"/>
+      </LinearLayout>
+    </LinearLayout>
+  </LinearLayout>
+</ScrollView>

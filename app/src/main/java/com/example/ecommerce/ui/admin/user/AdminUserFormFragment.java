@@ -6,7 +6,6 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -15,6 +14,7 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.ecommerce.R;
+import com.example.ecommerce.ui.common.AppNotice;
 import com.example.ecommerce.databinding.FragmentAdminUserFormBinding;
 import com.example.ecommerce.model.AdminModels;
 import com.example.ecommerce.model.User;
@@ -50,6 +50,7 @@ public class AdminUserFormFragment extends Fragment {
 
         boolean editing = userId != null;
         binding.toolbar.setTitle(getString(editing ? R.string.admin_user_edit : R.string.admin_user_add));
+        binding.identity.getRoot().setVisibility(editing ? View.VISIBLE : View.GONE);
         binding.accountNote.setVisibility(editing ? View.GONE : View.VISIBLE);
 
         // Vai trò chỉ được chọn trong hai giá trị mà backend chấp nhận.
@@ -78,11 +79,7 @@ public class AdminUserFormFragment extends Fragment {
                 binding.stateView.showLoading();
                 break;
             case ERROR:
-                if (result.httpStatus == 401) {
-                    AdminNav.showExpiredSession(this, binding.stateView, result.message);
-                } else {
-                    binding.stateView.showError(result.message, v -> viewModel.loadUser(userId));
-                }
+                binding.stateView.showProtectedError(this, result, v -> viewModel.loadUser(userId));
                 break;
             case SUCCESS:
                 if (result.data == null) {
@@ -100,6 +97,15 @@ public class AdminUserFormFragment extends Fragment {
         if (formFilled) {
             return;
         }
+        String name = user.getFullName();
+        if (name == null || name.trim().isEmpty()) name = user.email;
+        String display = name == null ? "" : name.trim();
+        int start = display.lastIndexOf(' ') + 1;
+        binding.identity.initial.setText(display.isEmpty() ? "?" :
+                display.substring(start, start + 1).toUpperCase(java.util.Locale.ROOT));
+        binding.identity.profileName.setText(display);
+        binding.identity.profileRole.setVisibility(View.VISIBLE);
+        binding.identity.profileRole.setText(user.isAdmin() ? "Quản trị viên" : "Khách hàng");
         binding.lastNameInput.setText(user.lastName);
         binding.firstNameInput.setText(user.firstName);
         binding.emailInput.setText(user.email);
@@ -139,7 +145,7 @@ public class AdminUserFormFragment extends Fragment {
         }
         if (result.httpStatus == 401) {
             binding.formContent.setVisibility(View.GONE);
-            AdminNav.showExpiredSession(this, binding.stateView, result.message);
+            binding.stateView.showLoginAgain(this);
             return;
         }
         boolean saving = result.status == Resource.Status.LOADING;
@@ -149,10 +155,10 @@ public class AdminUserFormFragment extends Fragment {
         }
         viewModel.clearAction();
         if (result.status == Resource.Status.SUCCESS) {
-            Toast.makeText(requireContext(), R.string.admin_user_saved, Toast.LENGTH_SHORT).show();
+            AppNotice.success(this, getString(R.string.admin_user_saved));
             NavHostFragment.findNavController(this).popBackStack();
         } else {
-            Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
+            AppNotice.error(this, result.message);
         }
     }
 

@@ -22,6 +22,10 @@ public class CartRepository extends BaseRepository {
             return;
         }
         User user = SessionManager.getUser();
+        if (user == null) {
+            callback.onHttpError(401, "Vui lòng đăng nhập để xem giỏ hàng.");
+            return;
+        }
         enqueue(api.getCart(user.id), callback);
     }
 

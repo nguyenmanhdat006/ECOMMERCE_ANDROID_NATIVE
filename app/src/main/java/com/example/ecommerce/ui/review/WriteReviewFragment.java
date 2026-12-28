@@ -1,10 +1,11 @@
 package com.example.ecommerce.ui.review;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
+import com.example.ecommerce.ui.common.AppNotice;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -40,7 +41,7 @@ public class WriteReviewFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentWriteReviewBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override
@@ -52,6 +53,11 @@ public class WriteReviewFragment extends Fragment {
         binding.ratingStars.setStarSize(40);
         binding.ratingStars.setEditable(true, rating -> binding.ratingLabel.setText(RATING_LABELS[rating]));
 
+        for (int i = 0; i < binding.likes.getChildCount(); i++) {
+            com.google.android.material.chip.Chip chip =
+                    (com.google.android.material.chip.Chip) binding.likes.getChildAt(i);
+            chip.setOnClickListener(v -> toggleSuggestion(chip));
+        }
         binding.submitButton.setOnClickListener(v -> submit());
         viewModel.getSubmitResult().observe(getViewLifecycleOwner(), this::render);
     }
@@ -74,6 +80,28 @@ public class WriteReviewFragment extends Fragment {
             binding.ratingStars.setRating(rating);
             binding.ratingLabel.setText(RATING_LABELS[rating]);
             binding.commentInput.setText(args.getString(Constants.ARG_COMMENT));
+        }
+    }
+
+    private void toggleSuggestion(com.google.android.material.chip.Chip chip) {
+        String phrase = chip.getText() + ".";
+        android.text.Editable comment = binding.commentInput.getText();
+        String current = comment.toString();
+        if (chip.isChecked()) {
+            if (current.contains(phrase)) return;
+            String extra = (current.isEmpty() ? "" : " ") + phrase;
+            if (current.length() + extra.length() > 500) {
+                chip.setChecked(false);
+                return;
+            }
+            comment.append(extra);
+        } else {
+            int index = current.lastIndexOf(phrase);
+            if (index >= 0 && (index == 0 || current.charAt(index - 1) == ' ')) {
+                int end = index + phrase.length();
+                if (index == 0 && current.startsWith(" ", end)) end++;
+                comment.delete(Math.max(0, index - 1), end);
+            }
         }
     }
 
@@ -114,7 +142,7 @@ public class WriteReviewFragment extends Fragment {
             case SUCCESS:
                 binding.submitButton.setLoading(false);
                 viewModel.clearSubmitResult();
-                Toast.makeText(requireContext(), "Cảm ơn bạn đã đánh giá", Toast.LENGTH_SHORT).show();
+                AppNotice.success(this, "Đánh giá thành công");
                 NavHostFragment.findNavController(this).popBackStack();
                 break;
         }

@@ -23,6 +23,7 @@ final class AdminCategoryAdapter extends RecyclerView.Adapter<AdminCategoryAdapt
     }
 
     static final class Row {
+        List<com.example.ecommerce.model.Category.CategoryType> types = new ArrayList<>();
         final String id;
         final String name;
         final String code;
@@ -36,13 +37,21 @@ final class AdminCategoryAdapter extends RecyclerView.Adapter<AdminCategoryAdapt
         }
     }
 
+    private String expandedId;
+    interface OnTypeClick {
+        void onClick(Row category, @Nullable String typeId);
+    }
+
+    private final OnTypeClick editType;
+
     private final List<Row> rows = new ArrayList<>();
     private final OnRowClick edit;
     @Nullable private final OnRowClick openTypes;
 
-    AdminCategoryAdapter(OnRowClick edit, @Nullable OnRowClick openTypes) {
+    AdminCategoryAdapter(OnRowClick edit, @Nullable OnRowClick openTypes, OnTypeClick editType) {
         this.edit = edit;
         this.openTypes = openTypes;
+        this.editType = editType;
     }
 
     void showRows(List<Row> newRows) {
@@ -68,13 +77,45 @@ final class AdminCategoryAdapter extends RecyclerView.Adapter<AdminCategoryAdapt
         boolean showDescription = !description.isEmpty() && !description.equalsIgnoreCase(row.name);
         holder.binding.description.setText(description);
         holder.binding.description.setVisibility(showDescription ? View.VISIBLE : View.GONE);
-        holder.itemView.setOnClickListener(v -> edit.onClick(row));
+        holder.itemView.setOnClickListener(v -> {
+            if (openTypes == null) edit.onClick(row);
+            else openTypes.onClick(row);
+        });
         holder.binding.editButton.setOnClickListener(v -> edit.onClick(row));
-        if (openTypes == null) {
-            holder.binding.typesButton.setVisibility(View.GONE);
-        } else {
-            holder.binding.typesButton.setOnClickListener(v -> openTypes.onClick(row));
+        holder.binding.typesButton.setVisibility(openTypes == null ? View.GONE : View.VISIBLE);
+        holder.binding.typeChips.removeAllViews();
+        boolean expanded = openTypes != null && row.id != null && row.id.equals(expandedId);
+        holder.binding.typePanel.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        if (openTypes == null) return;
+
+        holder.binding.code.setVisibility(View.VISIBLE);
+        holder.binding.code.setText((TextUtils.isEmpty(row.code) ? "" : "Mã " + row.code + " · ")
+                + row.types.size() + " loại");
+        holder.binding.description.setVisibility(View.GONE);
+        holder.binding.typesButton.setRotation(expanded ? -90 : 90);
+        holder.binding.typesButton.setContentDescription(expanded ? "Thu gọn" : "Xem loại sản phẩm");
+        holder.binding.typesButton.setOnClickListener(v -> {
+            expandedId = expanded ? null : row.id;
+            notifyDataSetChanged();
+        });
+        if (expanded) {
+            for (com.example.ecommerce.model.Category.CategoryType type : row.types) {
+                if (type != null && !TextUtils.isEmpty(type.id)) {
+                    addChip(holder, type.name, () -> editType.onClick(row, type.id));
+                }
+            }
+            addChip(holder, "+ Thêm loại", () -> editType.onClick(row, null));
         }
+    }
+
+    private void addChip(Holder holder, String title, Runnable action) {
+        com.google.android.material.chip.Chip chip = new com.google.android.material.chip.Chip(holder.itemView.getContext());
+        chip.setText(title);
+        chip.setTextSize(13);
+        chip.setChipBackgroundColorResource(R.color.background);
+        chip.setTextColor(holder.itemView.getContext().getColor("+ Thêm loại".equals(title) ? R.color.primary : R.color.text_primary));
+        chip.setOnClickListener(v -> action.run());
+        holder.binding.typeChips.addView(chip);
     }
 
     @Override

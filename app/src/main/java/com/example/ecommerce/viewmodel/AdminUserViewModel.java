@@ -55,22 +55,7 @@ public class AdminUserViewModel extends ViewModel {
 
     private <T> RepositoryCallback<T> loadCallback(MutableLiveData<Resource<T>> result) {
         result.setValue(Resource.loading());
-        return new RepositoryCallback<T>() {
-            @Override
-            public void onSuccess(T data) {
-                result.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String message) {
-                result.setValue(Resource.error(message));
-            }
-
-            @Override
-            public void onHttpError(int statusCode, String message) {
-                result.setValue(Resource.error(message, statusCode));
-            }
-        };
+        return new ResourceCallback<>(result);
     }
 
     private <T> RepositoryCallback<T> actionCallback() {

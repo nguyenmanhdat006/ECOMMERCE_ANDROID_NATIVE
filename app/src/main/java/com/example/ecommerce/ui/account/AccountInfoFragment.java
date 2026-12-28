@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.account;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -25,7 +26,9 @@ public class AccountInfoFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentAccountInfoBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+        binding.editButton.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.editProfileFragment));
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override
@@ -33,11 +36,16 @@ public class AccountInfoFragment extends Fragment {
         super.onResume();
         User user = SessionManager.getUser();
         if (!SessionManager.isLoggedIn() || user == null) {
-            NavHostFragment.findNavController(this).popBackStack();
+            if (!Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+                NavHostFragment.findNavController(this).popBackStack();
+            }
             return;
         }
 
         String name = user.getFullName();
+        String display = name == null ? "" : name.trim();
+        int start = display.lastIndexOf(' ') + 1;
+        binding.initial.setText(display.isEmpty() ? "?" : display.substring(start, start + 1).toUpperCase(java.util.Locale.ROOT));
         binding.profileName.setText(name == null || name.trim().isEmpty()
                 ? getString(R.string.account_name_fallback) : name);
         binding.profileRole.setVisibility(user.isAdmin() ? View.VISIBLE : View.GONE);

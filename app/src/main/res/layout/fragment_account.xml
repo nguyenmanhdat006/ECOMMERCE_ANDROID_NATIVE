@@ -9,7 +9,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/screen_padding"
-        android:paddingVertical="12dp"
+        android:paddingVertical="8dp"
         app:showBack="false"
         app:title="Tài khoản" />
 
@@ -25,6 +25,7 @@
             android:layout_height="match_parent">
 
             <LinearLayout
+    android:background="@color/background"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
@@ -36,60 +37,29 @@
                     android:id="@+id/profile_card"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@drawable/bg_card"
-                    android:clickable="true"
-                    android:focusable="true"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
                     android:foreground="?attr/selectableItemBackground"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/avatar_text"
-                        android:layout_width="56dp"
-                        android:layout_height="56dp"
-                        android:background="@drawable/bg_avatar"
-                        android:gravity="center"
-                        android:textColor="@color/primary"
-                        android:textSize="22sp"
-                        android:textStyle="bold" />
-
+                    android:clickable="true"
+                    android:focusable="true">
+                    <include android:id="@+id/identity" layout="@layout/view_identity_header" />
                     <LinearLayout
-                        android:layout_width="0dp"
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="16dp"
-                        android:layout_weight="1"
+                        android:background="@drawable/bg_card"
+                        android:padding="16dp"
                         android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/user_name"
-                            style="@style/TextAppearance.App.Title"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:textSize="18sp" />
-
-                        <TextView
-                            android:id="@+id/user_email"
-                            style="@style/TextAppearance.App.BodySecondary"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp" />
-
-                        <TextView
-                            android:id="@+id/user_phone"
-                            style="@style/TextAppearance.App.BodySecondary"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
+                        <include android:id="@+id/email_row" layout="@layout/item_detail_row" />
+                        <include android:id="@+id/phone_row" layout="@layout/item_detail_row" />
                     </LinearLayout>
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginStart="8dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_chevron_right"
-                        app:tint="@color/text_hint" />
                 </LinearLayout>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/edit_profile"
+                    style="@style/Widget.App.Button.Primary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:text="Chỉnh sửa thông tin" />
 
                 <!-- Menu -->
                 <LinearLayout

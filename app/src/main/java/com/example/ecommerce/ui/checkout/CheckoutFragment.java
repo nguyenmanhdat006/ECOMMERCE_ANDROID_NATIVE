@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.checkout;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -20,6 +21,7 @@ import com.example.ecommerce.model.Address;
 import com.example.ecommerce.model.Order;
 import com.example.ecommerce.ui.common.LineItemView;
 import com.example.ecommerce.util.CheckoutSession;
+import com.example.ecommerce.util.SessionManager;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Formatters;
 import com.example.ecommerce.util.Resource;
@@ -41,7 +43,7 @@ public class CheckoutFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentCheckoutBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override
@@ -66,6 +68,7 @@ public class CheckoutFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
+        if (Boolean.TRUE.equals(SessionManager.expired().getValue())) return;
         if (CheckoutSession.getItems().isEmpty()) {
             // Không còn sản phẩm nào để thanh toán (ví dụ app vừa khởi động lại)
             Toast.makeText(requireContext(), "Không có sản phẩm để thanh toán.", Toast.LENGTH_SHORT).show();
@@ -177,6 +180,9 @@ public class CheckoutFragment extends Fragment {
                 break;
             case ERROR:
                 viewModel.clearOrderResult();
+                if (Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+                    return;
+                }
                 binding.bottomBar.setPrimaryButton("Đặt hàng", v -> placeOrder());
                 binding.bottomBar.setPrimaryEnabled(true);
                 Bundle failure = new Bundle();
