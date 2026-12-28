@@ -113,7 +113,7 @@ public class AddressListFragment extends Fragment {
                 break;
             case ERROR:
                 binding.addressList.setVisibility(View.GONE);
-                binding.stateView.showError(result.message, v -> viewModel.load());
+                binding.stateView.showProtectedError(this, result, v -> viewModel.load());
                 break;
         }
     }

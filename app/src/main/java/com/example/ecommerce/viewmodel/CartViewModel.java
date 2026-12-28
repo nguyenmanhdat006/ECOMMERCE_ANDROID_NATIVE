@@ -8,6 +8,7 @@ import com.example.ecommerce.model.CartItem;
 import com.example.ecommerce.repository.CartRepository;
 import com.example.ecommerce.repository.RepositoryCallback;
 import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.util.SessionManager;
 
 import java.util.List;
 
@@ -64,21 +65,16 @@ public class CartViewModel extends ViewModel {
             public void onError(String errorMessage) {
                 callback.onError(errorMessage);
             }
+
+            @Override
+            public void onHttpError(int statusCode, String message) {
+                callback.onHttpError(statusCode, message);
+            }
         });
     }
 
     private void fetchCart() {
-        repository.getCart(new RepositoryCallback<List<CartItem>>() {
-            @Override
-            public void onSuccess(List<CartItem> data) {
-                cart.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String errorMessage) {
-                cart.setValue(Resource.<List<CartItem>>error(errorMessage));
-            }
-        });
+        repository.getCart(new ResourceCallback<>(cart));
     }
 
     /** Xử lý phản hồi kết quả và cập nhật trạng thái thông điệp. */
@@ -99,6 +95,9 @@ public class CartViewModel extends ViewModel {
 
         @Override
         public void onError(String errorMessage) {
+            if (!SessionManager.isLoggedIn()) {
+                return;
+            }
             message.setValue(errorMessage);
             reloadQuietly();
         }

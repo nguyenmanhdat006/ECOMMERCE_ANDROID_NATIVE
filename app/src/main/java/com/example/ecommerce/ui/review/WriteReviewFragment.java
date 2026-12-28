@@ -52,6 +52,11 @@ public class WriteReviewFragment extends Fragment {
         binding.ratingStars.setStarSize(40);
         binding.ratingStars.setEditable(true, rating -> binding.ratingLabel.setText(RATING_LABELS[rating]));
 
+        for (int i = 0; i < binding.likes.getChildCount(); i++) {
+            com.google.android.material.chip.Chip chip =
+                    (com.google.android.material.chip.Chip) binding.likes.getChildAt(i);
+            chip.setOnClickListener(v -> toggleSuggestion(chip));
+        }
         binding.submitButton.setOnClickListener(v -> submit());
         viewModel.getSubmitResult().observe(getViewLifecycleOwner(), this::render);
     }
@@ -74,6 +79,28 @@ public class WriteReviewFragment extends Fragment {
             binding.ratingStars.setRating(rating);
             binding.ratingLabel.setText(RATING_LABELS[rating]);
             binding.commentInput.setText(args.getString(Constants.ARG_COMMENT));
+        }
+    }
+
+    private void toggleSuggestion(com.google.android.material.chip.Chip chip) {
+        String phrase = chip.getText() + ".";
+        android.text.Editable comment = binding.commentInput.getText();
+        String current = comment.toString();
+        if (chip.isChecked()) {
+            if (current.contains(phrase)) return;
+            String extra = (current.isEmpty() ? "" : " ") + phrase;
+            if (current.length() + extra.length() > 500) {
+                chip.setChecked(false);
+                return;
+            }
+            comment.append(extra);
+        } else {
+            int index = current.lastIndexOf(phrase);
+            if (index >= 0 && (index == 0 || current.charAt(index - 1) == ' ')) {
+                int end = index + phrase.length();
+                if (index == 0 && current.startsWith(" ", end)) end++;
+                comment.delete(Math.max(0, index - 1), end);
+            }
         }
     }
 

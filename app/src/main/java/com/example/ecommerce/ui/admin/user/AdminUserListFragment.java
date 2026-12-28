@@ -50,10 +50,13 @@ public class AdminUserListFragment extends Fragment {
         if (Constants.USE_MOCK_DATA) {
             binding.searchHeader.setVisibility(View.GONE);
         } else {
-            binding.toolbar.setAction(1, R.drawable.ic_add, getString(R.string.admin_user_add), v ->
+            binding.addButton.setVisibility(View.VISIBLE);
+            binding.addButton.setOnClickListener(v ->
                     NavHostFragment.findNavController(this).navigate(R.id.adminUserFormFragment));
         }
 
+        binding.toolbar.setTitle("Người dùng");
+        binding.roles.setOnCheckedStateChangeListener((group, ids) -> filterUsers());
         binding.searchHeader.setFilterVisible(false);
         binding.searchHeader.setHint(getText(R.string.admin_user_search_hint));
         binding.searchHeader.setOnQueryChangeListener(query -> filterUsers());
@@ -80,11 +83,9 @@ public class AdminUserListFragment extends Fragment {
                 break;
             case ERROR:
                 if (result.httpStatus == 401) {
-                    binding.toolbar.hideAction(1);
-                    AdminNav.showExpiredSession(this, binding.stateView, result.message);
-                } else {
-                    binding.stateView.showError(result.message, v -> viewModel.loadUsers());
+                    binding.addButton.setVisibility(View.GONE);
                 }
+                binding.stateView.showProtectedError(this, result, v -> viewModel.loadUsers());
                 break;
             case SUCCESS:
                 loadedUsers = result.data == null ? Collections.emptyList() : result.data;
@@ -100,11 +101,16 @@ public class AdminUserListFragment extends Fragment {
         String keyword = SearchText.normalize(binding.searchHeader.getQuery());
         List<User> matches = new ArrayList<>();
         for (User user : loadedUsers) {
+            boolean shipper = "SHIPPER".equalsIgnoreCase(user.role);
+            if (binding.filterAdmin.isChecked() && !user.isAdmin()) continue;
+            if (binding.filterShipper.isChecked() && !shipper) continue;
+            if (binding.filterCustomer.isChecked() && (user.isAdmin() || shipper)) continue;
             if (SearchText.matches(keyword, user.getFullName(), user.email, user.phoneNumber)) {
                 matches.add(user);
             }
         }
 
+        binding.toolbar.setTitle("Người dùng (" + matches.size() + ")");
         adapter.showUsers(matches);
         if (matches.isEmpty()) {
             binding.userList.setVisibility(View.GONE);

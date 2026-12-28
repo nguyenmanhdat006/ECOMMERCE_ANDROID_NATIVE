@@ -47,32 +47,12 @@ public class AdminOrderViewModel extends ViewModel {
 
     public void loadOrders() {
         orders.setValue(Resource.<List<Order>>loading());
-        adminRepository.getAllOrders(new RepositoryCallback<List<Order>>() {
-            @Override
-            public void onSuccess(List<Order> result) {
-                orders.setValue(Resource.success(result));
-            }
-
-            @Override
-            public void onError(String message) {
-                orders.setValue(Resource.<List<Order>>error(message));
-            }
-        });
+        adminRepository.getAllOrders(new ResourceCallback<>(orders));
     }
 
     public void loadOrder(String orderId) {
         order.setValue(Resource.<Order>loading());
-        orderRepository.getOrder(orderId, new RepositoryCallback<Order>() {
-            @Override
-            public void onSuccess(Order result) {
-                order.setValue(Resource.success(result));
-            }
-
-            @Override
-            public void onError(String message) {
-                order.setValue(Resource.<Order>error(message));
-            }
-        });
+        orderRepository.getOrder(orderId, new ResourceCallback<>(order));
     }
 
     // ==================== Thao tác ====================

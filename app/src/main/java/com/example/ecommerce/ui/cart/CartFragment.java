@@ -88,6 +88,11 @@ public class CartFragment extends Fragment {
         binding.bottomBar.setLabel(getString(R.string.total));
         binding.bottomBar.setPrimaryButton(getString(R.string.place_order), v -> goToCheckout());
 
+        SessionManager.expired().observe(getViewLifecycleOwner(), expired -> {
+            if (expired) {
+                showLoginPrompt();
+            }
+        });
         viewModel.getCart().observe(getViewLifecycleOwner(), this::render);
         viewModel.getMessage().observe(getViewLifecycleOwner(), message -> {
             if (message != null) {
@@ -112,6 +117,11 @@ public class CartFragment extends Fragment {
     // ---------------------------------------------------------------- hiển thị
 
     private void showLoginPrompt() {
+        currentItems = new ArrayList<>();
+        adapter.submit(currentItems);
+        if (Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+            binding.loginPrompt.showExpiredSession();
+        }
         showContent(false);
         binding.stateView.hide();
         binding.toolbar.setTitle(getString(R.string.cart_title));
@@ -135,7 +145,7 @@ public class CartFragment extends Fragment {
             case ERROR:
                 showContent(false);
                 binding.toolbar.setTitle(getString(R.string.cart_title));
-                binding.stateView.showError(result.message, v -> viewModel.load());
+                binding.stateView.showProtectedError(this, result, v -> viewModel.load());
                 break;
         }
     }

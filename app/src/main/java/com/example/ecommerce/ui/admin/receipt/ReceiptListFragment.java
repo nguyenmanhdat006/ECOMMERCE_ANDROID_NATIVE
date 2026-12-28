@@ -89,7 +89,7 @@ public class ReceiptListFragment extends Fragment {
                 break;
             case ERROR:
                 binding.receiptList.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.loadReceipts());
+                binding.stateView.showProtectedError(this, resource, v -> viewModel.loadReceipts());
                 break;
         }
     }

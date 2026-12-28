@@ -11,7 +11,13 @@ import android.widget.TextView;
 import androidx.annotation.DrawableRes;
 import androidx.annotation.Nullable;
 
+import androidx.fragment.app.Fragment;
+import androidx.navigation.NavOptions;
+import androidx.navigation.fragment.NavHostFragment;
+
 import com.example.ecommerce.R;
+import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.util.SessionManager;
 
 public class StateView extends FrameLayout {
 
@@ -48,6 +54,26 @@ public class StateView extends FrameLayout {
 
     public void showEmpty(String text, int iconRes) {
         show(text, iconRes, null);
+    }
+
+    /** Chỉ dùng ở màn yêu cầu đăng nhập. Lỗi mạng và lỗi máy chủ có thể tải lại. */
+    public void showProtectedError(Fragment fragment, Resource<?> error, OnClickListener retry) {
+        if (error.httpStatus == 401 || !SessionManager.isLoggedIn()) {
+            showLoginAgain(fragment);
+        } else {
+            showError(error.message, error.httpStatus == 403 ? null : retry);
+        }
+    }
+
+    public void showLoginAgain(Fragment fragment) {
+        showAction(getContext().getString(R.string.session_expired), R.drawable.ic_error,
+                getContext().getString(R.string.login_again), v -> {
+                    NavOptions options = new NavOptions.Builder()
+                            .setPopUpTo(R.id.homeFragment, false)
+                            .setLaunchSingleTop(true)
+                            .build();
+                    NavHostFragment.findNavController(fragment).navigate(R.id.loginFragment, null, options);
+                });
     }
 
     public void showError(String text, @Nullable OnClickListener onRetry) {

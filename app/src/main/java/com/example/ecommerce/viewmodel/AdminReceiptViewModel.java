@@ -61,32 +61,12 @@ public class AdminReceiptViewModel extends ViewModel {
 
     public void loadReceipts() {
         receipts.setValue(Resource.<List<Receipt>>loading());
-        repository.getReceipts(new RepositoryCallback<List<Receipt>>() {
-            @Override
-            public void onSuccess(List<Receipt> result) {
-                receipts.setValue(Resource.success(result));
-            }
-
-            @Override
-            public void onError(String message) {
-                receipts.setValue(Resource.<List<Receipt>>error(message));
-            }
-        });
+        repository.getReceipts(new ResourceCallback<>(receipts));
     }
 
     public void loadReceipt(String receiptId) {
         receipt.setValue(Resource.<Receipt>loading());
-        repository.getReceipt(receiptId, new RepositoryCallback<Receipt>() {
-            @Override
-            public void onSuccess(Receipt result) {
-                receipt.setValue(Resource.success(result));
-            }
-
-            @Override
-            public void onError(String message) {
-                receipt.setValue(Resource.<Receipt>error(message));
-            }
-        });
+        repository.getReceipt(receiptId, new ResourceCallback<>(receipt));
     }
 
     // ==================== Thao tác ====================

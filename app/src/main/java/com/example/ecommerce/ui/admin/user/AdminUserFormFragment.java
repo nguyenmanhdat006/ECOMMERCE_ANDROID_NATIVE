@@ -50,6 +50,7 @@ public class AdminUserFormFragment extends Fragment {
 
         boolean editing = userId != null;
         binding.toolbar.setTitle(getString(editing ? R.string.admin_user_edit : R.string.admin_user_add));
+        binding.identity.getRoot().setVisibility(editing ? View.VISIBLE : View.GONE);
         binding.accountNote.setVisibility(editing ? View.GONE : View.VISIBLE);
 
         // Vai trò chỉ được chọn trong hai giá trị mà backend chấp nhận.
@@ -78,11 +79,7 @@ public class AdminUserFormFragment extends Fragment {
                 binding.stateView.showLoading();
                 break;
             case ERROR:
-                if (result.httpStatus == 401) {
-                    AdminNav.showExpiredSession(this, binding.stateView, result.message);
-                } else {
-                    binding.stateView.showError(result.message, v -> viewModel.loadUser(userId));
-                }
+                binding.stateView.showProtectedError(this, result, v -> viewModel.loadUser(userId));
                 break;
             case SUCCESS:
                 if (result.data == null) {
@@ -100,6 +97,15 @@ public class AdminUserFormFragment extends Fragment {
         if (formFilled) {
             return;
         }
+        String name = user.getFullName();
+        if (name == null || name.trim().isEmpty()) name = user.email;
+        String display = name == null ? "" : name.trim();
+        int start = display.lastIndexOf(' ') + 1;
+        binding.identity.initial.setText(display.isEmpty() ? "?" :
+                display.substring(start, start + 1).toUpperCase(java.util.Locale.ROOT));
+        binding.identity.profileName.setText(display);
+        binding.identity.profileRole.setVisibility(View.VISIBLE);
+        binding.identity.profileRole.setText(user.isAdmin() ? "Quản trị viên" : "Khách hàng");
         binding.lastNameInput.setText(user.lastName);
         binding.firstNameInput.setText(user.firstName);
         binding.emailInput.setText(user.email);
@@ -139,7 +145,7 @@ public class AdminUserFormFragment extends Fragment {
         }
         if (result.httpStatus == 401) {
             binding.formContent.setVisibility(View.GONE);
-            AdminNav.showExpiredSession(this, binding.stateView, result.message);
+            binding.stateView.showLoginAgain(this);
             return;
         }
         boolean saving = result.status == Resource.Status.LOADING;

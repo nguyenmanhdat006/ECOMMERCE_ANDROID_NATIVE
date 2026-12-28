@@ -111,7 +111,7 @@ public class CategoryFormFragment extends Fragment {
                 binding.stateView.showLoading();
                 return false;
             case ERROR:
-                binding.stateView.showError(result.message, v -> loadItem());
+                binding.stateView.showProtectedError(this, result, v -> loadItem());
                 return false;
             default:
                 if (result.data == null) {

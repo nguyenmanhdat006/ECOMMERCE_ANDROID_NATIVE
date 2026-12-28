@@ -81,7 +81,7 @@ public class AdminDashboardFragment extends Fragment {
             case ERROR:
                 binding.swipeRefresh.setRefreshing(false);
                 binding.content.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.loadKpi());
+                binding.stateView.showProtectedError(this, resource, v -> viewModel.loadKpi());
                 break;
         }
     }

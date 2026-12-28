@@ -125,7 +125,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
                 break;
             case ERROR:
                 binding.scroll.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.loadReceipt(receiptId));
+                binding.stateView.showProtectedError(this, resource, v -> viewModel.loadReceipt(receiptId));
                 break;
         }
     }

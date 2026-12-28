@@ -55,7 +55,8 @@ public final class RetrofitClient {
         public Response intercept(Chain chain) throws IOException {
             Request request = chain.request();
             String token = SessionManager.getToken();
-            if (token != null) {
+            // Lỗi 401 khi nhập sai mật khẩu/mã xác minh thuộc luồng xác thực riêng.
+            if (token != null && !request.url().encodedPath().startsWith("/api/auth/")) {
                 request = request.newBuilder()
                         .addHeader("Authorization", "Bearer " + token)
                         .build();

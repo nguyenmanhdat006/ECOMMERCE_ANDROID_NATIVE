@@ -122,7 +122,7 @@ public class VariantPickerSheet extends BottomSheetDialogFragment {
                 }
                 break;
             case ERROR:
-                binding.stateView.showError(resource.message, v -> viewModel.refresh());
+                binding.stateView.showProtectedError(this, resource, v -> viewModel.refresh());
                 break;
         }
     }

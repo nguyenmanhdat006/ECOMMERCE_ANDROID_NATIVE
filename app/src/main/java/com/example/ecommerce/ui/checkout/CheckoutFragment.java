@@ -20,6 +20,7 @@ import com.example.ecommerce.model.Address;
 import com.example.ecommerce.model.Order;
 import com.example.ecommerce.ui.common.LineItemView;
 import com.example.ecommerce.util.CheckoutSession;
+import com.example.ecommerce.util.SessionManager;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Formatters;
 import com.example.ecommerce.util.Resource;
@@ -177,6 +178,10 @@ public class CheckoutFragment extends Fragment {
                 break;
             case ERROR:
                 viewModel.clearOrderResult();
+                if (Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+                    // MainActivity đã chuyển sang màn yêu cầu đăng nhập lại.
+                    return;
+                }
                 binding.bottomBar.setPrimaryButton("Đặt hàng", v -> placeOrder());
                 binding.bottomBar.setPrimaryEnabled(true);
                 Bundle failure = new Bundle();

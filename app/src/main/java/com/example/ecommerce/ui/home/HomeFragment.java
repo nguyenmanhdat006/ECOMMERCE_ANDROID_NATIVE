@@ -59,6 +59,12 @@ public class HomeFragment extends Fragment {
         productViewModel = provider.get(ProductListViewModel.class);
         cartViewModel = provider.get(CartViewModel.class);
 
+        SessionManager.expired().observe(getViewLifecycleOwner(), expired -> {
+            if (expired) {
+                showUserName();
+                binding.cartButton.setCount(0);
+            }
+        });
         setupProductList();
         setupCategoryList();
         setupButtons();

@@ -59,6 +59,19 @@ final class MockStore {
     // ---------------------------------------------------------------- Tài khoản
 
     /** Trả về thông tin đăng nhập, hoặc null nếu sai email, sai mật khẩu hoặc chưa kích hoạt. */
+    static User updateProfile(AuthModels.ProfileRequest request) {
+        String id = currentUserId();
+        for (MockUser entry : USERS) {
+            if (entry.user.id.equals(id)) {
+                entry.user.firstName = request.firstName;
+                entry.user.lastName = request.lastName;
+                entry.user.phoneNumber = request.phoneNumber;
+                return entry.user;
+            }
+        }
+        return null;
+    }
+
     static AuthModels.LoginResponse login(String email, String password) {
         seedIfNeeded();
         for (MockUser u : USERS) {

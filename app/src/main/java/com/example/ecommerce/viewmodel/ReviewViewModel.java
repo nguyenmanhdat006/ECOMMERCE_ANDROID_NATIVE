@@ -78,16 +78,6 @@ public class ReviewViewModel extends ViewModel {
     }
 
     private void fetch() {
-        repository.getProductReviews(productId, new RepositoryCallback<List<Review>>() {
-            @Override
-            public void onSuccess(List<Review> data) {
-                reviews.setValue(Resource.success(data));
-            }
-
-            @Override
-            public void onError(String errorMessage) {
-                reviews.setValue(Resource.<List<Review>>error(errorMessage));
-            }
-        });
+        repository.getProductReviews(productId, new ResourceCallback<>(reviews));
     }
 }

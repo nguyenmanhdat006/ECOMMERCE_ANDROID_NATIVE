@@ -25,6 +25,8 @@ public class AccountInfoFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentAccountInfoBinding.inflate(inflater, container, false);
+        binding.editButton.setOnClickListener(v ->
+                NavHostFragment.findNavController(this).navigate(R.id.editProfileFragment));
         return binding.getRoot();
     }
 
@@ -38,6 +40,9 @@ public class AccountInfoFragment extends Fragment {
         }
 
         String name = user.getFullName();
+        String display = name == null ? "" : name.trim();
+        int start = display.lastIndexOf(' ') + 1;
+        binding.initial.setText(display.isEmpty() ? "?" : display.substring(start, start + 1).toUpperCase(java.util.Locale.ROOT));
         binding.profileName.setText(name == null || name.trim().isEmpty()
                 ? getString(R.string.account_name_fallback) : name);
         binding.profileRole.setVisibility(user.isAdmin() ? View.VISIBLE : View.GONE);

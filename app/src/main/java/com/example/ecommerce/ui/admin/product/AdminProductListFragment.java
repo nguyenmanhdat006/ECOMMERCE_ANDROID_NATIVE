@@ -107,7 +107,7 @@ public class AdminProductListFragment extends Fragment {
             case ERROR:
                 if (adapter.getItemCount() == 0) {
                     binding.productList.setVisibility(View.GONE);
-                    binding.stateView.showError(resource.message, v -> viewModel.refresh());
+                    binding.stateView.showProtectedError(this, resource, v -> viewModel.refresh());
                 }
                 break;
         }

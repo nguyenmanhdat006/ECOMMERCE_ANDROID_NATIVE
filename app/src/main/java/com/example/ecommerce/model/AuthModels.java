@@ -32,6 +32,12 @@ public class AuthModels {
         public String phoneNumber;
     }
 
+    public static class ProfileRequest {
+        public String firstName;
+        public String lastName;
+        public String phoneNumber;
+    }
+
     /** Gửi lên khi nhập mã xác thực email (POST /api/auth/verify). */
     public static class VerifyRequest {
         public String userName;

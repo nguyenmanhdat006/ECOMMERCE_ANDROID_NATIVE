@@ -91,7 +91,7 @@ public class ReceiptDetailFragment extends Fragment {
                 break;
             case ERROR:
                 binding.scroll.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.loadReceipt(receiptId));
+                binding.stateView.showProtectedError(this, resource, v -> viewModel.loadReceipt(receiptId));
                 break;
         }
     }

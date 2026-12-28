@@ -37,6 +37,16 @@ public class LoginFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
+        binding.guest.setOnClickListener(v -> {
+            androidx.navigation.NavController nav = NavHostFragment.findNavController(this);
+            nav.navigate(R.id.homeFragment, null, new androidx.navigation.NavOptions.Builder()
+                    .setPopUpTo(R.id.homeFragment, false).setLaunchSingleTop(true).build());
+        });
+        binding.forgot.setOnClickListener(v ->
+                new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Quên mật khẩu?")
+                        .setMessage("Ứng dụng chưa hỗ trợ đặt lại mật khẩu. Hãy liên hệ quản trị viên và cung cấp email đăng ký để được hỗ trợ.")
+                        .setPositiveButton("Đã hiểu", null).show());
         binding.loginButton.setOnClickListener(v -> submit());
         binding.registerLink.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.registerFragment));
@@ -67,7 +77,7 @@ public class LoginFragment extends Fragment {
             valid = false;
         }
         if (valid) {
-            viewModel.login(email, password);
+            viewModel.login(email, password, binding.remember.isChecked());
         }
     }
 

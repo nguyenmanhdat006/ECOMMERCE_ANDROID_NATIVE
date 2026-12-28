@@ -87,7 +87,7 @@ public class AdminOrderDetailFragment extends Fragment {
                 break;
             case ERROR:
                 binding.scroll.setVisibility(View.GONE);
-                binding.stateView.showError(resource.message, v -> viewModel.loadOrder(orderId));
+                binding.stateView.showProtectedError(this, resource, v -> viewModel.loadOrder(orderId));
                 break;
         }
     }
