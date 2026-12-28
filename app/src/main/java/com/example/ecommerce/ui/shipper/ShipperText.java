@@ -72,6 +72,66 @@ final class ShipperText {
                 && today.get(Calendar.DAY_OF_YEAR) == other.get(Calendar.DAY_OF_YEAR);
     }
 
+    // Trong n ngày gần đây (tính cả hôm nay), vd 7 ngày
+    static boolean isWithinDays(String dateText, int days) {
+        Date time = parseDate(dateText);
+        if (time == null) {
+            return false;
+        }
+        Calendar start = Calendar.getInstance();
+        start.add(Calendar.DAY_OF_YEAR, -(days - 1));
+        start.set(Calendar.HOUR_OF_DAY, 0);
+        start.set(Calendar.MINUTE, 0);
+        start.set(Calendar.SECOND, 0);
+        start.set(Calendar.MILLISECOND, 0);
+        return !time.before(start.getTime());
+    }
+
+    static boolean isThisMonth(String dateText) {
+        Date time = parseDate(dateText);
+        if (time == null) {
+            return false;
+        }
+        Calendar today = Calendar.getInstance();
+        Calendar other = Calendar.getInstance();
+        other.setTime(time);
+        return today.get(Calendar.YEAR) == other.get(Calendar.YEAR)
+                && today.get(Calendar.MONTH) == other.get(Calendar.MONTH);
+    }
+
+    // Hôm nay chỉ hiện giờ "13:40"; ngày khác thêm ngày tháng "25/12 13:40"
+    static String timeOfDay(String dateText) {
+        Date time = parseDate(dateText);
+        if (time == null) {
+            return "";
+        }
+        if (isToday(dateText)) {
+            return new SimpleDateFormat("HH:mm", Locale.US).format(time);
+        }
+        return new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(time);
+    }
+
+    // Quận viết tắt, vd "Quận Tây Hồ, Hà Nội" → "Q. Tây Hồ"
+    static String district(ShipperOrder order) {
+        String address = shortAddress(order);
+        int comma = address.indexOf(",");
+        if (comma > 0) {
+            address = address.substring(0, comma);
+        }
+        return address.replace("Quận ", "Q. ").replace("Huyện ", "H. ").trim();
+    }
+
+    // "0911222333" → "0911 222 333" cho dễ đọc
+    static String phone(String number) {
+        if (number == null) {
+            return "";
+        }
+        if (number.length() != 10) {
+            return number;
+        }
+        return number.substring(0, 4) + " " + number.substring(4, 7) + " " + number.substring(7);
+    }
+
     // Ngày backend trả về có dạng 2026-12-28T09:48:22.184+00:00
     static Date parseDate(String dateText) {
         if (dateText == null) {

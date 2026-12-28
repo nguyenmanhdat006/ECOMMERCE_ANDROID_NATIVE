@@ -15,6 +15,7 @@ import java.util.List;
 // Dữ liệu chung cho các tab shipper (các tab lấy chung một ViewModel qua ShipperHomeFragment).
 // loadAll(): tải kho chờ lấy + đơn đang giao + đơn đã xong.
 // claim(): nhận đơn → claimResult: LOADING → SUCCESS hoặc ERROR.
+// deliver(): báo giao thành công / khách không nhận → deliverResult: LOADING → SUCCESS hoặc ERROR.
 public class ShipperViewModel extends ViewModel {
 
     private static final int PAGE_SIZE = 50;
@@ -25,6 +26,7 @@ public class ShipperViewModel extends ViewModel {
     private final MutableLiveData<List<ShipperOrder>> delivering = new MutableLiveData<>();
     private final MutableLiveData<List<ShipperOrder>> done = new MutableLiveData<>();
     private final MutableLiveData<Resource<String>> claimResult = new MutableLiveData<>();
+    private final MutableLiveData<Resource<String>> deliverResult = new MutableLiveData<>();
 
     // Mã các đơn vừa bị shipper khác nhận trước (thẻ hiện mờ cho tới khi tải lại)
     private final List<String> takenIds = new ArrayList<>();
@@ -45,6 +47,14 @@ public class ShipperViewModel extends ViewModel {
 
     public LiveData<Resource<String>> getClaimResult() {
         return claimResult;
+    }
+
+    public LiveData<Resource<String>> getDeliverResult() {
+        return deliverResult;
+    }
+
+    public void clearDeliverResult() {
+        deliverResult.setValue(null);
     }
 
     public boolean isTaken(ShipperOrder order) {
@@ -143,6 +153,34 @@ public class ShipperViewModel extends ViewModel {
                 } else {
                     onError(message);
                 }
+            }
+        });
+    }
+
+    // ==================== Báo kết quả giao ====================
+
+    // success = true: giao thành công; false: khách không nhận, note là lý do (bắt buộc)
+    public void deliver(ShipperOrder order, boolean success, String note) {
+        Resource<String> current = deliverResult.getValue();
+        if (current != null && current.status == Resource.Status.LOADING) {
+            return; // đang gửi, chặn bấm liên tục
+        }
+        deliverResult.setValue(Resource.loading());
+
+        repository.deliver(order.id, success, note, new RepositoryCallback<ShipperOrder>() {
+            @Override
+            public void onSuccess(ShipperOrder data) {
+                if (success) {
+                    deliverResult.setValue(Resource.success("Đã giao xong đơn " + order.orderNumber));
+                } else {
+                    deliverResult.setValue(Resource.success("Đã báo khách không nhận đơn " + order.orderNumber));
+                }
+                loadAll(); // đơn rời Đang giao, sang Đã xong
+            }
+
+            @Override
+            public void onError(String message) {
+                deliverResult.setValue(Resource.error(message));
             }
         });
     }

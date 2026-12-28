@@ -48,6 +48,7 @@ public class ShipperHomeFragment extends Fragment {
         }
 
         viewModel.getAvailable().observe(getViewLifecycleOwner(), resource -> showAvailableBadge(resource));
+        viewModel.getDelivering().observe(getViewLifecycleOwner(), orders -> showDeliveringBadge(orders));
     }
 
     @Override
@@ -78,8 +79,11 @@ public class ShipperHomeFragment extends Fragment {
         if (tabId == R.id.shipper_tab_account) {
             return new ShipperAccountFragment();
         }
-        if (tabId == R.id.shipper_tab_delivering || tabId == R.id.shipper_tab_done) {
-            return new ShipperComingFragment(); // làm ở bước A2, A3
+        if (tabId == R.id.shipper_tab_delivering) {
+            return new ShipperDeliveringFragment();
+        }
+        if (tabId == R.id.shipper_tab_done) {
+            return new ShipperDoneFragment();
         }
         return new ShipperAvailableFragment();
     }
@@ -93,5 +97,15 @@ public class ShipperHomeFragment extends Fragment {
         BadgeDrawable badge = binding.shipperNav.getOrCreateBadge(R.id.shipper_tab_available);
         badge.setNumber(count);
         badge.setVisible(count > 0);
+    }
+
+    // Số trên tab Đang giao = số đơn đang cầm đi giao
+    private void showDeliveringBadge(List<ShipperOrder> orders) {
+        if (orders == null) {
+            return;
+        }
+        BadgeDrawable badge = binding.shipperNav.getOrCreateBadge(R.id.shipper_tab_delivering);
+        badge.setNumber(orders.size());
+        badge.setVisible(!orders.isEmpty());
     }
 }
