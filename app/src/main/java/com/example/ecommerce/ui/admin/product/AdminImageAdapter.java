@@ -17,7 +17,7 @@ import com.example.ecommerce.util.ImageUrls;
 import java.util.ArrayList;
 import java.util.List;
 
-// Một ô ảnh trong màn Ảnh sản phẩm: ảnh, nhãn "Ảnh chính", nút Đặt làm chính và Xóa.
+
 public class AdminImageAdapter extends RecyclerView.Adapter<AdminImageAdapter.ViewHolder> {
 
     public interface Listener {
@@ -62,7 +62,7 @@ public class AdminImageAdapter extends RecyclerView.Adapter<AdminImageAdapter.Vi
                 .error(R.drawable.ic_image)
                 .into(b.image);
 
-        b.getRoot().setSelected(image.isPrimary()); // ảnh bìa có viền xanh
+        b.getRoot().setSelected(image.isPrimary());
         if (image.isPrimary()) {
             b.primaryTag.setVisibility(View.VISIBLE);
             b.setPrimaryButton.setText("Đang là ảnh bìa");
@@ -75,6 +75,7 @@ public class AdminImageAdapter extends RecyclerView.Adapter<AdminImageAdapter.Vi
             b.setPrimaryButton.setOnClickListener(v -> listener.onSetPrimary(image));
         }
         b.deleteButton.setOnClickListener(v -> listener.onDelete(image));
+        b.removeImageButton.setOnClickListener(v -> listener.onDelete(image));
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {

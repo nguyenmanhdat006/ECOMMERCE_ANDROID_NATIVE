@@ -14,7 +14,7 @@ import com.example.ecommerce.util.ImageUrls;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Adapter cho ViewPager2 trượt ảnh sản phẩm. */
+
 public class ImageSliderAdapter extends RecyclerView.Adapter<ImageSliderAdapter.ViewHolder> {
 
     private final List<String> urls = new ArrayList<>();

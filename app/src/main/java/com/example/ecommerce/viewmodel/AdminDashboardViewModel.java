@@ -8,8 +8,8 @@ import com.example.ecommerce.model.DashboardKpi;
 import com.example.ecommerce.repository.AdminDashboardRepository;
 import com.example.ecommerce.util.Resource;
 
-// Dữ liệu cho màn Dashboard (Admin).
-// Luồng: màn hình gọi loadKpi() → hộp kpi: LOADING → SUCCESS (kèm số liệu) hoặc ERROR (kèm câu lỗi).
+
+
 public class AdminDashboardViewModel extends ViewModel {
 
     private final AdminDashboardRepository repository = new AdminDashboardRepository();

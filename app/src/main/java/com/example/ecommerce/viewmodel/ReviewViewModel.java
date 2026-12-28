@@ -11,9 +11,9 @@ import com.example.ecommerce.util.Resource;
 
 import java.util.List;
 
-/**
- * Quản lý các tương tác gửi bài, chỉnh sửa, xóa bài đánh giá sản phẩm.
- */
+
+
+
 public class ReviewViewModel extends ViewModel {
 
     private final ReviewRepository repository = new ReviewRepository();
@@ -40,7 +40,7 @@ public class ReviewViewModel extends ViewModel {
         fetch();
     }
 
-    /** Tạo bài đánh giá mới hoặc cập nhật nội dung phản hồi cũ. */
+
     public void submit(String reviewId, Review.Request request, Runnable onSaved) {
         submitResult.setValue(Resource.<Review>loading());
         RepositoryCallback<Review> responseCb = new RepositoryCallback<Review>() {

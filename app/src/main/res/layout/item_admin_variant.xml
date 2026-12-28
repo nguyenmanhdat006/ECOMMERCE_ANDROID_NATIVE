@@ -1,69 +1,55 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Một dòng biến thể (Admin) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="10dp"
+    android:layout_marginBottom="8dp"
     android:background="@drawable/bg_card"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="14dp">
+    android:padding="10dp">
 
-    <!-- Chấm màu của biến thể (màu lấy theo tên, vd "Xanh navy") -->
-    <FrameLayout
-        android:layout_width="44dp"
-        android:layout_height="44dp"
-        android:layout_marginEnd="12dp"
-        android:background="@drawable/bg_tile_inner"
-        android:backgroundTint="@color/gray_fill">
-
-        <View
-            android:id="@+id/color_dot"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_swatch_dot" />
-    </FrameLayout>
+    <View
+        android:id="@+id/color_swatch"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:background="@drawable/bg_avatar" />
 
     <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:layout_marginStart="10dp"
         android:layout_weight="1"
         android:orientation="vertical">
 
         <TextView
             android:id="@+id/variant_name"
-            style="@style/TextAppearance.App.Heading"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            style="@style/TextAppearance.App.Body"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textStyle="bold" />
 
         <TextView
-            android:id="@+id/variant_sku"
+            android:id="@+id/variant_stock"
             style="@style/TextAppearance.App.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="2dp" />
+            android:layout_marginTop="2dp"
+            android:background="@drawable/bg_stock_ok"
+            android:paddingHorizontal="7dp"
+            android:paddingVertical="2dp"
+            android:textSize="10sp" />
     </LinearLayout>
 
     <TextView
-        android:id="@+id/variant_stock"
-    style="@style/TextAppearance.App.BodySecondary"
+        android:id="@+id/variant_price"
+        style="@style/TextAppearance.App.Body"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="8dp"
-        android:background="@drawable/bg_pill"
-        android:backgroundTint="@color/gray_fill"
-        android:paddingHorizontal="8dp"
-        android:paddingVertical="2dp"
+        android:layout_marginEnd="2dp"
+        android:textColor="@color/text_primary"
         android:textSize="12sp"
         android:textStyle="bold" />
-
-    <ImageView
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:importantForAccessibility="no"
-        android:src="@drawable/ic_chevron_right"
-        app:tint="@color/text_hint" />
 </LinearLayout>

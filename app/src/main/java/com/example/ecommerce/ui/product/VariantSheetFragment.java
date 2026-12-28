@@ -35,15 +35,15 @@ import com.google.android.material.chip.ChipGroup;
 import java.util.List;
 import java.util.function.Consumer;
 
-/**
- * Bottom sheet chọn biến thể (màu, size, số lượng). Mở từ Chi tiết sản phẩm bằng
- * {@code VariantSheetFragment.newInstance(mode).show(getChildFragmentManager(), tag)}; Fragment cha phải implement
- * {@link Listener}. Lựa chọn nằm trong ProductDetailViewModel của Fragment cha nên không mất khi đóng/mở lại sheet.
- *
- * - Mode.ADD: nút "Thêm vào giỏ" gọi POST /api/carts rồi đóng sheet.
- * - Mode.BUY: nút "Mua ngay" đóng sheet và báo cho Fragment cha chuyển sang Thanh toán.
- * - Chưa đăng nhập: đóng sheet và báo cho Fragment cha chuyển sang Đăng nhập.
- */
+
+
+
+
+
+
+
+
+
 public class VariantSheetFragment extends BottomSheetDialogFragment {
 
     public enum Mode { ADD, BUY }
@@ -127,7 +127,7 @@ public class VariantSheetFragment extends BottomSheetDialogFragment {
         }
         Product product = resource.data;
 
-        // 1. Đầu sheet: ảnh, giá, tồn kho. Giá chỉ có một mức vì backend không có giá riêng cho từng biến thể.
+
         List<String> images = product.getImageUrls();
         Glide.with(binding.sheetImage)
                 .load(ImageUrls.fix(images.isEmpty() ? product.getCoverUrl() : images.get(0)))
@@ -139,7 +139,7 @@ public class VariantSheetFragment extends BottomSheetDialogFragment {
         int stock = variant != null ? variant.getStockQuantity() : product.getTotalStock();
         binding.sheetStock.setText(stock > 0 ? getString(R.string.stock_left, stock) : getString(R.string.out_of_stock));
 
-        // 2, 3. Màu và size
+
         List<String> colors = product.getColors();
         List<String> sizes = product.getSizes();
         binding.colorSection.setVisibility(colors.isEmpty() ? View.GONE : View.VISIBLE);
@@ -149,21 +149,21 @@ public class VariantSheetFragment extends BottomSheetDialogFragment {
         fillOptions(binding.sizeGroup, sizes, selection.size, true,
                 value -> viewModel.isSizeAvailable(product, value), viewModel::selectSize);
 
-        // 4. Số lượng: tối thiểu 1, tối đa bằng tồn kho của biến thể
+
         boolean canBuy = variant != null && variant.getStockQuantity() > 0;
         binding.sheetStepper.setMax(Math.max(1, selection.getMaxQuantity()));
         binding.sheetStepper.setQuantity(selection.quantity);
         binding.sheetStepper.setEnabled(canBuy);
 
-        // 5. Nút xác nhận
+
         boolean soldOut = product.getVariants().isEmpty() || product.getTotalStock() <= 0;
         binding.sheetConfirm.setEnabled(!soldOut);
     }
 
-    /**
-     * Dựng lại hàng nút chọn. Nút hết hàng bị làm mờ và không bấm được; với size còn gạch ngang.
-     * Nút đang chọn luôn bấm được để bỏ chọn.
-     */
+
+
+
+
     private void fillOptions(ChipGroup group, List<String> values, @Nullable String selected, boolean strikeWhenDisabled,
                              java.util.function.Predicate<String> isAvailable, Consumer<String> onClick) {
         group.removeAllViews();
@@ -192,7 +192,7 @@ public class VariantSheetFragment extends BottomSheetDialogFragment {
         }
         ProductVariant variant = selection.variant;
         if (variant == null) {
-            toast(getString(R.string.pick_variant)); // chưa chọn đủ màu và size
+            toast(getString(R.string.pick_variant));
             return;
         }
         if (variant.getStockQuantity() <= 0) {

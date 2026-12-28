@@ -12,9 +12,9 @@ import androidx.core.content.ContextCompat;
 
 import com.example.ecommerce.R;
 
-/**
- * Thành phần hiển thị nhãn trạng thái đơn hàng (Đang xử lý, Đã thanh toán, Đã hủy...).
- */
+
+
+
 public class OrderStatusView extends AppCompatTextView {
 
     public OrderStatusView(Context context) {
@@ -41,12 +41,12 @@ public class OrderStatusView extends AppCompatTextView {
                 bg = R.color.warning_bg;
                 break;
             case "SHIPPING":
-                textRes = R.string.status_shipping;
+                textRes = R.string.status_waiting_shipper;
                 fg = R.color.primary;
                 bg = R.color.primary_light;
                 break;
             case "WAIT_DELIVER":
-                textRes = R.string.status_wait_deliver;
+                textRes = R.string.status_shipping;
                 fg = R.color.primary;
                 bg = R.color.primary_light;
                 break;
@@ -75,7 +75,7 @@ public class OrderStatusView extends AppCompatTextView {
         setCustom(label, fg, bg);
     }
 
-    /** Nhãn với chữ và màu tùy ý (trạng thái thanh toán, trạng thái phiếu nhập kho). */
+
     public void setCustom(String text, @ColorRes int fg, @ColorRes int bg) {
         setText(text);
         setTextColor(ContextCompat.getColor(getContext(), fg));

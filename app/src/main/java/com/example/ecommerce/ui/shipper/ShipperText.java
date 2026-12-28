@@ -8,13 +8,13 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 
-// Đổi dữ liệu đơn thành chữ để hiển thị, dùng chung cho các tab shipper
+
 final class ShipperText {
 
     private ShipperText() {
     }
 
-    // Backend lưu địa chỉ dạng "Tên - SĐT - số nhà, quận, tỉnh": chỉ lấy phần địa chỉ
+
     static String fullAddress(ShipperOrder order) {
         if (order.shippingAddress == null) {
             return "";
@@ -27,7 +27,7 @@ final class ShipperText {
         return text.substring(position + 3).trim();
     }
 
-    // Hai cụm cuối của địa chỉ, vd "Quận Cầu Giấy, Hà Nội"
+
     static String shortAddress(ShipperOrder order) {
         String address = fullAddress(order);
         String[] parts = address.split(",");
@@ -39,7 +39,7 @@ final class ShipperText {
         return district + ", " + city;
     }
 
-    // "Xác nhận 5 phút trước", tính từ lúc đơn chuyển sang chờ lấy
+
     static String confirmedAgo(ShipperOrder order) {
         Date time = parseDate(order.updatedAt);
         if (time == null) {
@@ -72,7 +72,7 @@ final class ShipperText {
                 && today.get(Calendar.DAY_OF_YEAR) == other.get(Calendar.DAY_OF_YEAR);
     }
 
-    // Trong n ngày gần đây (tính cả hôm nay), vd 7 ngày
+
     static boolean isWithinDays(String dateText, int days) {
         Date time = parseDate(dateText);
         if (time == null) {
@@ -99,7 +99,7 @@ final class ShipperText {
                 && today.get(Calendar.MONTH) == other.get(Calendar.MONTH);
     }
 
-    // Hôm nay chỉ hiện giờ "13:40"; ngày khác thêm ngày tháng "25/12 13:40"
+
     static String timeOfDay(String dateText) {
         Date time = parseDate(dateText);
         if (time == null) {
@@ -111,7 +111,7 @@ final class ShipperText {
         return new SimpleDateFormat("dd/MM HH:mm", Locale.US).format(time);
     }
 
-    // Quận viết tắt, vd "Quận Tây Hồ, Hà Nội" → "Q. Tây Hồ"
+
     static String district(ShipperOrder order) {
         String address = shortAddress(order);
         int comma = address.indexOf(",");
@@ -121,7 +121,7 @@ final class ShipperText {
         return address.replace("Quận ", "Q. ").replace("Huyện ", "H. ").trim();
     }
 
-    // "0911222333" → "0911 222 333" cho dễ đọc
+
     static String phone(String number) {
         if (number == null) {
             return "";
@@ -132,7 +132,7 @@ final class ShipperText {
         return number.substring(0, 4) + " " + number.substring(4, 7) + " " + number.substring(7);
     }
 
-    // Ngày backend trả về có dạng 2026-12-28T09:48:22.184+00:00
+
     static Date parseDate(String dateText) {
         if (dateText == null) {
             return null;
@@ -145,7 +145,7 @@ final class ShipperText {
         }
     }
 
-    // Chữ cái đầu của tên cuối, vd "Trần Văn Hải" → "H"
+
     static String initial(String name) {
         if (name == null || name.trim().isEmpty()) {
             return "?";

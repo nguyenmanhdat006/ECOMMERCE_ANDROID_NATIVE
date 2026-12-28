@@ -12,7 +12,7 @@ import com.example.ecommerce.util.Resource;
 
 import java.util.List;
 
-/** Giữ kết quả tải dữ liệu, lưu và xóa để Fragment cập nhật giao diện. */
+
 public class AdminCategoryViewModel extends ViewModel {
 
     private final AdminCategoryRepository repository = new AdminCategoryRepository();

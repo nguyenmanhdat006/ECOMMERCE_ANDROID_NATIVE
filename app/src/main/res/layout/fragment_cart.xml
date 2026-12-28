@@ -3,15 +3,16 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:orientation="vertical">
 
-    <!-- 1. Header "Giỏ hàng (N)": là tab chính nên không có nút quay lại -->
+
     <com.example.ecommerce.ui.common.AppToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/screen_padding"
-        android:paddingVertical="12dp"
+        android:paddingVertical="8dp"
         app:showBack="false" />
 
     <FrameLayout
@@ -28,49 +29,134 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingTop="4dp"
-                android:paddingBottom="16dp">
+                android:paddingTop="2dp"
+                android:paddingBottom="20dp">
 
-                <!-- 2. Danh sách dòng giỏ (vuốt trái hoặc bấm thùng rác để xóa) -->
+
+                <TextView
+                    android:id="@+id/promo_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginHorizontal="16dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="8dp"
+                    android:background="@drawable/bg_cart_notice"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="10dp"
+                    android:text="🎁 Siêu sale cuối năm đang diễn ra tới 31/12. Đặt sớm để giao trước Tết."
+                    android:textColor="@color/warning"
+                    android:textSize="12sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="36dp"
+                    android:layout_marginHorizontal="16dp"
+                    android:gravity="center_vertical">
+
+                    <androidx.appcompat.widget.AppCompatCheckBox
+                        android:id="@+id/select_all"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:button="@drawable/cart_checkbox_button"
+                        android:buttonTint="@null"
+                        app:buttonTint="@null"
+                        android:paddingStart="8dp"
+                        android:text="Chọn tất cả"
+                        android:textColor="@color/text_primary"
+                        android:textSize="12sp" />
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="1dp"
+                        android:layout_weight="1" />
+
+                    <TextView
+                        android:id="@+id/remove_selected"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:padding="8dp"
+                        android:text="Xóa đã chọn"
+                        android:textColor="@color/danger"
+                        android:textSize="11sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+
                 <androidx.recyclerview.widget.RecyclerView
                     android:id="@+id/cart_list"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:nestedScrollingEnabled="false" />
 
-                <!-- 3. Tạm tính -->
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="@dimen/screen_padding"
+                    android:layout_marginTop="4dp"
                     android:background="@drawable/bg_card"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
+                    android:orientation="vertical"
                     android:padding="16dp">
 
                     <TextView
-                        style="@style/TextAppearance.App.BodySecondary"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/subtotal" />
-
-                    <TextView
-                        android:id="@+id/subtotal_value"
                         style="@style/TextAppearance.App.Heading"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Tóm tắt đơn hàng"
+                        android:textSize="14sp" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="8dp"
+                        android:orientation="horizontal">
+                        <TextView android:id="@+id/summary_items_label" style="@style/TextAppearance.App.Caption" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tạm tính (0 sản phẩm)" />
+                        <TextView android:id="@+id/summary_items_value" style="@style/TextAppearance.App.Caption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/text_primary" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:orientation="horizontal">
+                        <TextView style="@style/TextAppearance.App.Caption" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Phí vận chuyển" />
+                        <TextView android:id="@+id/shipping_value" style="@style/TextAppearance.App.Caption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Miễn phí" android:textColor="@color/success" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:orientation="horizontal">
+                        <TextView style="@style/TextAppearance.App.Caption" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Thanh toán" />
+                        <TextView android:id="@+id/payment_method" style="@style/TextAppearance.App.Caption" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Khi nhận hàng (COD)" android:textColor="@color/text_primary" android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginVertical="9dp"
+                        android:background="@color/stroke" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+                        <TextView style="@style/TextAppearance.App.Heading" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Tổng cộng" />
+                        <TextView android:id="@+id/subtotal_value" style="@style/TextAppearance.App.Title" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/primary" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </androidx.core.widget.NestedScrollView>
 
-        <!-- 5. Trạng thái rỗng (có nút "Đi mua sắm"), đang tải, lỗi -->
+
         <com.example.ecommerce.ui.common.StateView
             android:id="@+id/state_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
 
-        <!-- Chưa đăng nhập: mời đăng nhập thay cho danh sách -->
+
         <com.example.ecommerce.ui.common.LoginPromptView
             android:id="@+id/login_prompt"
             android:layout_width="match_parent"
@@ -78,7 +164,7 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <!-- 4. Thanh hành động dưới: Tổng cộng + Mua hàng (nằm trên thanh điều hướng) -->
+
     <com.example.ecommerce.ui.common.BottomActionBar
         android:id="@+id/bottom_bar"
         android:layout_width="match_parent"

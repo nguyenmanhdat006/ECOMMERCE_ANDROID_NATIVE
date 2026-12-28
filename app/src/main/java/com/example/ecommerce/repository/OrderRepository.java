@@ -8,9 +8,9 @@ import com.example.ecommerce.util.Constants;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Xử lý dữ liệu liên quan đến đơn hàng mua sắm.
- */
+
+
+
 public class OrderRepository extends BaseRepository {
 
     private final ApiService api = Constants.USE_MOCK_DATA ? null : RetrofitClient.getApiService();
@@ -49,7 +49,20 @@ public class OrderRepository extends BaseRepository {
         enqueue(api.getOrder(orderId), callback);
     }
 
-    /** Lấy các dòng chưa đánh giá từ những đơn đã hoàn thành. */
+    public void cancelOrder(String orderId, RepositoryCallback<Void> callback) {
+        if (Constants.USE_MOCK_DATA) {
+            String error = MockStore.cancelPendingOrder(orderId);
+            if (error == null) {
+                MockDataSource.success(callback, (Void) null);
+            } else {
+                MockDataSource.error(callback, error);
+            }
+            return;
+        }
+        enqueue(api.cancelMyOrder(orderId), callback);
+    }
+
+
     public void getUnreviewedItems(RepositoryCallback<List<Order.OrderItem>> callback) {
         if (Constants.USE_MOCK_DATA) {
             MockDataSource.success(callback, MockStore.getUnreviewedItems());

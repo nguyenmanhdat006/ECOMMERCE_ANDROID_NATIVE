@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A3 Tab "Đã xong": chọn khoảng thời gian, thẻ xanh tổng kết, danh sách đơn đã giao / khách không nhận -->
+
 <androidx.swiperefreshlayout.widget.SwipeRefreshLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/swipe_refresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
-    <!-- Header + thẻ xanh + danh sách cuộn chung (tối đa vài chục đơn) -->
+
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent">
@@ -27,7 +27,7 @@
                 android:textSize="24sp"
                 android:textStyle="bold" />
 
-            <!-- Hôm nay / 7 ngày / Tháng này -->
+
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/period_group"
                 android:layout_width="match_parent"
@@ -64,7 +64,7 @@
                     android:text="Tháng này" />
             </com.google.android.material.chip.ChipGroup>
 
-            <!-- Thẻ xanh: tiền COD đã thu + số đơn thành công / không nhận -->
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -148,7 +148,7 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Danh sách đơn + "Xem thêm N đơn" -->
+
             <LinearLayout
                 android:id="@+id/list_card"
                 android:layout_width="match_parent"

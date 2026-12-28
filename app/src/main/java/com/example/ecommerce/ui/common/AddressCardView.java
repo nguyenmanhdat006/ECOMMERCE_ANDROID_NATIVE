@@ -11,9 +11,9 @@ import androidx.annotation.Nullable;
 
 import com.example.ecommerce.R;
 
-/**
- * Thành phần thẻ hiển thị chi tiết thông tin địa chỉ giao nhận.
- */
+
+
+
 public class AddressCardView extends LinearLayout {
 
     private final TextView name;

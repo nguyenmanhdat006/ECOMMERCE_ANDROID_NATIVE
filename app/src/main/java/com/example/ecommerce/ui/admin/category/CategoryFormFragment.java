@@ -20,7 +20,7 @@ import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminCategoryViewModel;
 
-/** Form dùng chung vì danh mục và loại con đều có tên, mã và mô tả. */
+
 public class CategoryFormFragment extends Fragment {
 
     private static final String STATE_FORM_FILLED = "formFilled";
@@ -52,7 +52,7 @@ public class CategoryFormFragment extends Fragment {
         String itemName = editingType ? "loại danh mục" : "danh mục";
         binding.toolbar.setTitle((editing ? "Sửa " : "Thêm ") + itemName);
 
-        // Loại danh mục thuộc danh mục cha đã chọn từ màn danh sách.
+
         binding.parentCategoryLayout.setVisibility(editingType ? View.VISIBLE : View.GONE);
         if (editingType) {
             binding.parentCategoryInput.setText(args.getString(Constants.ARG_CATEGORY_NAME, "—"));

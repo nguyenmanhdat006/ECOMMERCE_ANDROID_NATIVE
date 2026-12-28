@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
-// Thứ tự trong file: nhận danh sách → tạo chip → đổ dữ liệu vào chip → người dùng bấm.
-// Mỗi "chip" giờ là một ô vuông có icon, tên danh mục nằm dưới.
+
+
 public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHolder> {
 
     public interface OnCategoryClickListener {
@@ -75,7 +75,7 @@ public class CategoryAdapter extends RecyclerView.Adapter<CategoryAdapter.ViewHo
         listener.onCategoryClick(categoryId);
     }
 
-    // "Thời trang nam" → "Nam" cho vừa ô
+
     private String shortName(String name) {
         String prefix = "Thời trang ";
         if (name.startsWith(prefix) && name.length() > prefix.length()) {

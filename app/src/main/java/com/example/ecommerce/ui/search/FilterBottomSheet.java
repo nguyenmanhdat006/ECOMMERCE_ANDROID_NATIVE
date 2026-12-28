@@ -18,15 +18,15 @@ import com.google.gson.Gson;
 
 import java.util.List;
 
-/**
- * Bảng "Lọc sản phẩm" trượt từ dưới lên: khoảng giá, thương hiệu, đánh giá tối thiểu, chỉ hàng mới.
- *
- * Cách dùng: FilterBottomSheet.show(getChildFragmentManager(), filterHienTai).
- * Fragment cha phải implement FilterBottomSheet.Listener để nhận kết quả khi bấm "Áp dụng".
- */
+
+
+
+
+
+
 public class FilterBottomSheet extends BottomSheetDialogFragment {
 
-    /** Fragment cha implement để nhận bộ lọc người dùng vừa chọn. */
+
     public interface Listener {
         void onFilterApplied(ProductFilter filter);
     }
@@ -36,7 +36,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
 
     private SheetFilterBinding binding;
 
-    /** Mở bảng lọc, điền sẵn giá trị của bộ lọc hiện tại. */
+
     public static void show(FragmentManager fragmentManager, ProductFilter current) {
         FilterBottomSheet sheet = new FilterBottomSheet();
         Bundle args = new Bundle();
@@ -67,7 +67,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
 
     private static final float SLIDER_MAX = 2000000f;
 
-    // Kéo thanh giá thì điền số vào 2 ô Từ / Đến
+
     private void setupPriceSlider() {
         binding.priceSlider.addOnChangeListener((slider, value, fromUser) -> {
             if (!fromUser) {
@@ -89,7 +89,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         });
     }
 
-    // Đặt 2 đầu thanh kéo theo bộ lọc (số ngoài khoảng thì kẹp lại cho vừa)
+
     private void showPriceOnSlider(ProductFilter filter) {
         float min = 0;
         float max = SLIDER_MAX;
@@ -108,7 +108,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         binding.priceSlider.setValues(min, max);
     }
 
-    // Bấm chip thương hiệu thì điền tên vào ô; bấm lại để bỏ
+
     private void setupBrandChips() {
         binding.brandGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
@@ -120,9 +120,9 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         });
     }
 
-    // Ô thương hiệu trùng tên chip nào thì sáng chip đó
+
     private void showBrandChip(String brand) {
-        binding.brandGroup.clearCheck(); // bỏ chọn chip cũ (việc này làm trống ô, nên điền lại ở dưới)
+        binding.brandGroup.clearCheck();
         if (brand != null) {
             for (int i = 0; i < binding.brandGroup.getChildCount(); i++) {
                 Chip chip = (Chip) binding.brandGroup.getChildAt(i);
@@ -134,7 +134,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         binding.brandInput.setText(brand == null ? "" : brand);
     }
 
-    /** Điền các ô theo một bộ lọc. */
+
     private void fillFields(ProductFilter filter) {
         binding.minPriceInput.setText(filter.minPrice == null ? "" : String.valueOf(filter.minPrice.longValue()));
         binding.maxPriceInput.setText(filter.maxPrice == null ? "" : String.valueOf(filter.maxPrice.longValue()));
@@ -155,7 +155,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         }
     }
 
-    /** Đọc các ô nhập thành một bộ lọc và gửi cho Fragment cha. */
+
     private void apply() {
         ProductFilter result = new ProductFilter();
         result.minPrice = parseNumber(binding.minPriceInput.getText().toString());
@@ -179,7 +179,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         dismiss();
     }
 
-    /** "250000" -> 250000.0; ô trống hoặc không phải số -> null (không lọc). */
+
     private Double parseNumber(String text) {
         try {
             return Double.parseDouble(text.trim());

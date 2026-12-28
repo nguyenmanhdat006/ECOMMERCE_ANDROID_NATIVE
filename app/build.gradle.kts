@@ -15,11 +15,11 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        // 10.0.2.2 = máy host nhìn từ emulator; đổi sang IP máy tính khi chạy máy thật
+
         buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:8080/\"")
 
-        // true = dùng dữ liệu giả để dựng giao diện khi backend chưa chạy (xem repository/MockDataSource.java)
-        // false = gọi backend thật. Đổi xong bấm Sync Project.
+
+
         buildConfigField("boolean", "USE_MOCK_DATA", "false")
     }
 

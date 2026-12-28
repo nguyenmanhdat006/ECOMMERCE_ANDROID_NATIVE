@@ -14,7 +14,7 @@ import okhttp3.MediaType;
 import okhttp3.MultipartBody;
 import okhttp3.RequestBody;
 
-// Đổi ảnh người dùng chọn (Uri) thành các phần "files" của yêu cầu multipart để tải lên backend.
+
 public final class UploadFiles {
 
     private UploadFiles() {

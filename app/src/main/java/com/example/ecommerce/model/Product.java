@@ -5,9 +5,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Thông tin chi tiết sản phẩm kinh doanh.
- */
+
+
+
 public class Product {
     private String id;
     private String name;
@@ -47,14 +47,14 @@ public class Product {
         return productResources == null ? new ArrayList<>() : productResources;
     }
 
-    /**
-     * Kiểm tra có thông tin các phiên bản phân loại hay không.
-     */
+
+
+
     public boolean hasStockInfo() {
         return variants != null;
     }
 
-    /** Tính tổng lượng hàng tồn kho cho tất cả phiên bản phân loại. */
+
     public int getTotalStock() {
         int sumStock = 0;
         for (ProductVariant variantItem : getVariants()) {
@@ -63,7 +63,7 @@ public class Product {
         return sumStock;
     }
 
-    /** Lấy danh sách toàn bộ liên kết hình ảnh minh họa sản phẩm. */
+
     public List<String> getImageUrls() {
         List<String> mediaList = new ArrayList<>();
         for (ProductResource resItem : getProductResources()) {
@@ -82,7 +82,7 @@ public class Product {
         return mediaList;
     }
 
-    /** Lấy ảnh đại diện chính của sản phẩm. */
+
     public String getCoverUrl() {
         if (thumbnail != null && !thumbnail.isEmpty()) {
             return thumbnail;
@@ -91,7 +91,7 @@ public class Product {
         return allImages.isEmpty() ? null : allImages.get(0);
     }
 
-    /** Trích xuất danh sách tất cả các kích cỡ có sẵn. */
+
     public List<String> getSizes() {
         Set<String> uniqueSizes = new LinkedHashSet<>();
         for (ProductVariant itemVariant : getVariants()) {
@@ -102,7 +102,7 @@ public class Product {
         return new ArrayList<>(uniqueSizes);
     }
 
-    /** Trích xuất danh sách tất cả các màu sắc có sẵn. */
+
     public List<String> getColors() {
         Set<String> uniqueColors = new LinkedHashSet<>();
         for (ProductVariant itemVariant : getVariants()) {

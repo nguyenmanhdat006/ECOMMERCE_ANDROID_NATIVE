@@ -3,11 +3,11 @@ package com.example.ecommerce.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Phiếu nhập kho (xem docs/API_CONTRACT.md mục 11).
- * status: PENDING (chờ duyệt), APPROVED (đã duyệt, đã cộng kho), CANCELLED (đã hủy).
- * Lưu ý: phiếu nhập viết "CANCELLED" (hai chữ L), khác với đơn hàng viết "CANCELED".
- */
+
+
+
+
+
 public class Receipt {
 
     public static final String PENDING = "PENDING";
@@ -23,7 +23,7 @@ public class Receipt {
     public String notes;
     public List<Item> items = new ArrayList<>();
 
-    /** Một dòng của phiếu: nhập bao nhiêu cái của biến thể nào, giá vốn bao nhiêu. */
+
     public static class Item {
         public String id;
         public String productId;
@@ -35,13 +35,13 @@ public class Receipt {
         public double unitCost;
         public double totalCost;
 
-        // "Trắng, M"
+
         public String variantText() {
             return color + ", " + size;
         }
     }
 
-    /** Dữ liệu gửi lên khi tạo phiếu (POST) hoặc sửa phiếu (PUT). */
+
     public static class Request {
         public String receiptNumber;
         public String supplierName;
@@ -50,7 +50,7 @@ public class Receipt {
         public List<RequestItem> items = new ArrayList<>();
     }
 
-    /** Một dòng gửi lên: chỉ cần id biến thể, số lượng và giá vốn. */
+
     public static class RequestItem {
         public String productVariantId;
         public int quantity;
@@ -63,7 +63,7 @@ public class Receipt {
         }
     }
 
-    // Đổi danh sách dòng đang nhập (hoặc đang xem) thành dữ liệu gửi lên backend
+
     public static Request buildRequest(String receiptNumber, String supplierName, String notes,
                                        String status, List<Item> lines) {
         Request request = new Request();
@@ -77,7 +77,7 @@ public class Receipt {
         return request;
     }
 
-    // Tên hiển thị của trạng thái phiếu
+
     public static String statusLabel(String code) {
         if (PENDING.equals(code)) {
             return "Chờ duyệt";

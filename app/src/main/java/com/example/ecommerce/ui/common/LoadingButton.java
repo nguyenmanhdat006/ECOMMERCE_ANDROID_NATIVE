@@ -11,9 +11,9 @@ import androidx.annotation.Nullable;
 import com.example.ecommerce.R;
 import com.google.android.material.button.MaterialButton;
 
-/**
- * Nút bấm hành động tích hợp trạng thái chờ tiến trình (ProgressBar).
- */
+
+
+
 public class LoadingButton extends FrameLayout {
 
     private final MaterialButton button;

@@ -34,7 +34,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 import java.util.List;
 
-// Thứ tự: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
 public class HomeFragment extends Fragment {
 
     private static final int LOAD_MORE_DISTANCE = 400;
@@ -118,7 +118,7 @@ public class HomeFragment extends Fragment {
         binding.seeAllCategories.setOnClickListener(v -> openScreen(R.id.categoryFragment));
         binding.banner.bannerButton.setOnClickListener(v -> scrollToProducts());
     }
-    // Kéo để tải lại, cuộn để tải thêm
+
     private void setupRefreshAndLoadMore() {
         binding.swipeRefresh.setOnRefreshListener(() -> productViewModel.refresh());
 
@@ -227,7 +227,7 @@ public class HomeFragment extends Fragment {
         binding.avatar.setText(firstLetterOfLastWord(name));
     }
 
-    // "Nguyễn Lan" → "L"
+
     private String firstLetterOfLastWord(String name) {
         if (name == null || name.trim().isEmpty()) {
             return "?";

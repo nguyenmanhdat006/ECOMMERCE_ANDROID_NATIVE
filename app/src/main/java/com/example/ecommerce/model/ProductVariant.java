@@ -1,6 +1,6 @@
 package com.example.ecommerce.model;
 
-/** Biến thể của sản phẩm: một cặp màu + size cùng tồn kho. */
+
 public class ProductVariant {
     private String id;
     private String color;

@@ -13,7 +13,7 @@ import com.example.ecommerce.util.Resource;
 
 import java.util.List;
 
-/** Gọi repository và giữ trạng thái để các màn người dùng cập nhật giao diện. */
+
 public class AdminUserViewModel extends ViewModel {
 
     private final AdminUserRepository repository = new AdminUserRepository();

@@ -16,7 +16,7 @@ import com.example.ecommerce.util.Formatters;
 import java.util.ArrayList;
 import java.util.List;
 
-// Một thẻ đơn chờ lấy. Thẻ có 3 kiểu: bình thường, đang gửi yêu cầu nhận, đã bị người khác nhận (mờ)
+
 public class ShipperAvailableAdapter extends RecyclerView.Adapter<ShipperAvailableAdapter.ViewHolder> {
 
     public interface Listener {

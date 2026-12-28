@@ -11,9 +11,9 @@ import com.example.ecommerce.util.Resource;
 
 import java.util.List;
 
-/**
- * Quản lý trạng thái và thao tác xem, thêm, chỉnh sửa, xóa địa chỉ giao hàng.
- */
+
+
+
 public class AddressViewModel extends ViewModel {
 
     private final AddressRepository repository = new AddressRepository();
@@ -37,7 +37,7 @@ public class AddressViewModel extends ViewModel {
         fetch();
     }
 
-    /** Lưu thông tin địa chỉ giao nhận (Thêm mới hoặc Cập nhật). */
+
     public void save(Address address) {
         saveResult.setValue(Resource.<Address>loading());
         repository.save(address, new ResourceCallback<>(saveResult));

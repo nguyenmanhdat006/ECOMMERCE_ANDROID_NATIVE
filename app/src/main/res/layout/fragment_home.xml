@@ -25,7 +25,7 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <!-- Ảnh đại diện: chữ cái đầu của tên -->
+
                 <TextView
                     android:id="@+id/avatar"
                     android:layout_width="48dp"
@@ -65,7 +65,7 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- Ô tìm kiếm giả: chỉ để bấm, gõ chữ thật ở màn Tìm kiếm -->
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -124,7 +124,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp" />
 
-            <!-- 3 chấm dưới banner (mới có 1 banner) -->
+
             <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -151,7 +151,7 @@
                     android:background="@drawable/dot_inactive" />
             </LinearLayout>
 
-            <!-- Tiêu đề hàng chip danh mục + liên kết mở màn Danh mục -->
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

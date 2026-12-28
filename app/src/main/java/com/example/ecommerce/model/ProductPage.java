@@ -3,7 +3,7 @@ package com.example.ecommerce.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Kết quả phân trang của GET /api/products/search. */
+
 public class ProductPage {
     private int totalItems;
     private int totalPages;

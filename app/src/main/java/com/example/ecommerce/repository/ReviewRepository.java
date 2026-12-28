@@ -7,9 +7,9 @@ import com.example.ecommerce.util.Constants;
 
 import java.util.List;
 
-/**
- * Xử lý dữ liệu đánh giá sản phẩm.
- */
+
+
+
 public class ReviewRepository extends BaseRepository {
 
     private final ApiService api = Constants.USE_MOCK_DATA ? null : RetrofitClient.getApiService();
@@ -22,7 +22,7 @@ public class ReviewRepository extends BaseRepository {
         enqueue(api.getProductReviews(productId), callback);
     }
 
-    /** Tạo bài đánh giá mới. */
+
     public void createReview(Review.Request request, RepositoryCallback<Review> callback) {
         if (Constants.USE_MOCK_DATA) {
             String[] errContainer = new String[1];

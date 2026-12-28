@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.ecommerce.repository.RepositoryCallback;
 import com.example.ecommerce.util.Resource;
 
-/** Giữ mã HTTP khi chuyển kết quả từ Repository sang LiveData của màn hình. */
+
 class ResourceCallback<T> implements RepositoryCallback<T> {
     private final MutableLiveData<Resource<T>> result;
 

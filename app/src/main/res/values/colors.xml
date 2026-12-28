@@ -30,6 +30,9 @@
     <color name="tile_teal">#E3F4F6</color>
     <color name="purple">#7C3AED</color>
     <color name="teal">#0E7C86</color>
+    <color name="dashboard_pending">#F2B600</color>
+    <color name="dashboard_other">#AEB9D1</color>
+    <color name="medal_bronze">#E7C7A5</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 </resources>

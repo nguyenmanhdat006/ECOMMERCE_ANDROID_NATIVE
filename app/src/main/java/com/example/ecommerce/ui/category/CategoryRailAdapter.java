@@ -17,7 +17,7 @@ import com.example.ecommerce.ui.common.CategoryStyle;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Cột danh mục bên trái màn Danh mục. Bấm một ô thì báo cho Fragment vị trí được chọn. */
+
 public class CategoryRailAdapter extends RecyclerView.Adapter<CategoryRailAdapter.ViewHolder> {
 
     public interface OnSelectListener {

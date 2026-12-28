@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- B2 Dashboard (Admin): 2 thẻ số liệu, top sản phẩm bán chạy, top khách mua nhiều -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:orientation="vertical">
 
     <com.example.ecommerce.ui.common.AppToolbar
@@ -11,10 +11,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/screen_padding"
-        android:paddingVertical="12dp"
+        android:paddingVertical="8dp"
+        app:showBack="true"
         app:title="Dashboard" />
 
-    <!-- Lớp 1: nội dung (kéo xuống để tải lại). Lớp 2: StateView khi đang tải lần đầu hoặc lỗi -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -28,89 +28,87 @@
             <ScrollView
                 android:id="@+id/content"
                 android:layout_width="match_parent"
-                android:layout_height="match_parent">
+                android:layout_height="match_parent"
+                android:clipToPadding="false">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:paddingHorizontal="@dimen/screen_padding"
-                    android:paddingBottom="24dp">
+                    android:paddingBottom="20dp">
 
-                    <!-- Hàng 2 thẻ số liệu -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
                         android:baselineAligned="false"
                         android:orientation="horizontal">
 
                         <LinearLayout
-                            android:id="@+id/card_processing"
-                            style="@style/Widget.App.AdminMenuCard"
-                            android:layout_height="match_parent"
-                            android:layout_marginEnd="6dp">
-
-                            <TextView
-                                style="@style/TextAppearance.App.BodySecondary"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Đơn đang xử lý" />
-
-                            <TextView
-                                android:id="@+id/processing_orders"
-                                style="@style/TextAppearance.App.Title"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:textColor="@color/primary"
-                                android:text="0" />
+                            android:id="@+id/card_revenue"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="5dp"
+                            android:layout_weight="1.15"
+                            android:background="@drawable/bg_dashboard_revenue"
+                            android:orientation="vertical"
+                            android:padding="16dp">
 
                             <TextView
                                 style="@style/TextAppearance.App.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="Bấm để xem đơn" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            style="@style/Widget.App.AdminMenuCard"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="6dp"
-                            android:clickable="false"
-                            android:focusable="false"
-                            android:foreground="@null">
-
-                            <TextView
-                                style="@style/TextAppearance.App.BodySecondary"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Tổng doanh thu" />
+                                android:text="Doanh thu (đơn hoàn thành)"
+                                android:textColor="#E8EEFF"
+                                android:textSize="11sp" />
 
                             <TextView
                                 android:id="@+id/revenue"
-                                style="@style/TextAppearance.App.Heading"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="8dp"
-                                android:textColor="@color/success"
-                                android:text="0 ₫" />
+                                android:layout_marginTop="4dp"
+                                android:text="0 ₫"
+                                android:textColor="@color/white"
+                                android:textSize="16sp"
+                                android:textStyle="bold" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/card_processing"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="5dp"
+                            android:layout_weight="0.85"
+                            android:background="@drawable/bg_card"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:foreground="?attr/selectableItemBackground"
+                            android:orientation="vertical"
+                            android:padding="16dp">
 
                             <TextView
                                 style="@style/TextAppearance.App.Caption"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:layout_marginTop="4dp"
-                                android:text="Các đơn đã hoàn thành" />
+                                android:text="Đơn đang xử lý"
+                                android:textSize="11sp" />
+
+                            <TextView
+                                android:id="@+id/processing_orders"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="3dp"
+                                android:text="0"
+                                android:textColor="@color/warning"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Top sản phẩm bán chạy: các dòng được thêm bằng code vào top_products -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="16dp"
                         android:background="@drawable/bg_card"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -119,7 +117,47 @@
                             style="@style/TextAppearance.App.Heading"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Sản phẩm bán chạy" />
+                            android:text="Đơn hàng theo trạng thái"
+                            android:textSize="13sp" />
+
+                        <LinearLayout
+                            android:id="@+id/status_bar"
+                            android:layout_width="match_parent"
+                            android:layout_height="10dp"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_status_bar_track"
+                            android:clipToOutline="true"
+                            android:orientation="horizontal" />
+
+                        <LinearLayout
+                            android:id="@+id/status_legend_row_one"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal" />
+
+                        <LinearLayout
+                            android:id="@+id/status_legend_row_two"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="7dp"
+                            android:orientation="horizontal" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="16dp"
+                        android:background="@drawable/bg_card"
+                        android:orientation="vertical"
+                        android:padding="16dp">
+
+                        <TextView
+                            style="@style/TextAppearance.App.Heading"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="Top sản phẩm bán chạy"
+                            android:textSize="13sp" />
 
                         <LinearLayout
                             android:id="@+id/top_products"
@@ -128,11 +166,10 @@
                             android:orientation="vertical" />
                     </LinearLayout>
 
-                    <!-- Top khách mua nhiều nhất -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
+                        android:layout_marginTop="16dp"
                         android:background="@drawable/bg_card"
                         android:orientation="vertical"
                         android:padding="16dp">
@@ -141,7 +178,8 @@
                             style="@style/TextAppearance.App.Heading"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Khách mua nhiều nhất" />
+                            android:text="Khách mua nhiều nhất"
+                            android:textSize="13sp" />
 
                         <LinearLayout
                             android:id="@+id/top_customers"
@@ -155,8 +193,9 @@
                         style="@style/TextAppearance.App.Caption"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:gravity="center" />
+                        android:layout_marginTop="8dp"
+                        android:gravity="end"
+                        android:textSize="10sp" />
                 </LinearLayout>
             </ScrollView>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

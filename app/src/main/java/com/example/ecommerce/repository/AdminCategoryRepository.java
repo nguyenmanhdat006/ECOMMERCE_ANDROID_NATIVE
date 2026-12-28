@@ -7,7 +7,7 @@ import com.example.ecommerce.service.RetrofitClient;
 
 import java.util.List;
 
-/** Gọi API danh mục và loại danh mục trong khu vực quản trị. */
+
 public class AdminCategoryRepository extends BaseRepository {
 
     private final ApiService api = RetrofitClient.getApiService();
@@ -31,7 +31,7 @@ public class AdminCategoryRepository extends BaseRepository {
             return;
         }
 
-        // PUT danh mục nhận cả danh sách loại con. Đọc lại trước khi gửi để giữ các loại hiện có.
+
         getCategory(id, new RepositoryCallback<Category>() {
             @Override
             public void onSuccess(Category category) {

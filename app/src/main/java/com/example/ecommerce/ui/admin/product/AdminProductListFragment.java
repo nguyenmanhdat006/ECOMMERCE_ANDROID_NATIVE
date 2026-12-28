@@ -12,31 +12,35 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+import android.widget.TextView;
+import android.widget.LinearLayout;
 
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminProductListBinding;
-import com.example.ecommerce.model.Category;
 import com.example.ecommerce.model.Product;
+import com.example.ecommerce.model.Category;
 import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.ProductListViewModel;
-import com.google.android.material.chip.Chip;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.ArrayList;
 
-// B4.1 Danh sách sản phẩm (Admin): tìm kiếm, cuộn tải thêm, bấm một dòng để sửa, nút + để thêm.
-// Dùng lại ProductListViewModel của Trang chủ.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
+
 public class AdminProductListFragment extends Fragment {
 
     private FragmentAdminProductListBinding binding;
     private ProductListViewModel viewModel;
-    private static final int LOW_STOCK = 5;       // tồn kho từ 5 trở xuống coi là sắp hết
-    private List<Product> loadedProducts = new ArrayList<>();
-    private boolean onlyLowStock = false;
     private AdminProductAdapter adapter;
+    private List<Product> allProducts = new ArrayList<>();
+    private List<Category> categories = new ArrayList<>();
+    private boolean lowStockOnly;
+    private String selectedCategoryId;
+    private int totalProductCount;
+    private int visibleProductCount;
 
     @Nullable
     @Override
@@ -53,8 +57,9 @@ public class AdminProductListFragment extends Fragment {
         setupToolbar();
         setupSearch();
         setupList();
+        setupFilters();
         observeData();
-        AdminNav.onDataChanged(this, R.id.adminProductsFragment, () -> viewModel.refresh()); // vừa thêm, sửa, xóa ở màn sau
+        AdminNav.onDataChanged(this, R.id.adminProductsFragment, () -> viewModel.refresh());
 
         viewModel.start(null, null);
     }
@@ -66,7 +71,8 @@ public class AdminProductListFragment extends Fragment {
     }
 
     private void setupToolbar() {
-        binding.addButton.setOnClickListener(v -> openForm(null));
+        binding.toolbar.hideAction(1);
+        binding.addProductButton.setOnClickListener(v -> openForm(null));
     }
 
     private void setupSearch() {
@@ -81,7 +87,7 @@ public class AdminProductListFragment extends Fragment {
         binding.productList.setLayoutManager(layoutManager);
         binding.productList.setAdapter(adapter);
 
-        // Cuộn gần tới cuối thì tải thêm
+
         binding.productList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -94,11 +100,21 @@ public class AdminProductListFragment extends Fragment {
         });
     }
 
+    private void setupFilters() {
+        viewModel.getCategories().observe(getViewLifecycleOwner(), result -> {
+            categories = result == null ? new ArrayList<>() : result;
+            buildFilterChips();
+        });
+    }
+
     private void observeData() {
         viewModel.getProducts().observe(getViewLifecycleOwner(), resource -> showProducts(resource));
-        viewModel.getCategories().observe(getViewLifecycleOwner(), categories -> showFilterChips(categories));
         viewModel.getLoadingMore().observe(getViewLifecycleOwner(),
                 loading -> binding.loadMoreProgress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.GONE));
+        viewModel.getTotalItems().observe(getViewLifecycleOwner(), total -> {
+            totalProductCount = total == null ? 0 : total;
+            updateTitle();
+        });
     }
 
     private void showProducts(Resource<List<Product>> resource) {
@@ -115,80 +131,118 @@ public class AdminProductListFragment extends Fragment {
             case ERROR:
                 if (adapter.getItemCount() == 0) {
                     binding.productList.setVisibility(View.GONE);
-                    binding.stateView.showProtectedError(this, resource, v -> viewModel.refresh());
+                    binding.stateView.showError(resource.message, v -> viewModel.refresh());
                 }
                 break;
         }
     }
 
     private void showProductsSuccess(List<Product> products) {
-        if (products == null || products.isEmpty()) {
+        allProducts = products == null ? new ArrayList<>() : new ArrayList<>(products);
+        buildFilterChips();
+        showFilteredProducts();
+    }
+
+    private void showFilteredProducts() {
+        List<Product> visibleProducts = new ArrayList<>();
+        for (Product product : allProducts) {
+            if (!lowStockOnly || (product.hasStockInfo() && product.getTotalStock() <= 5)) {
+                visibleProducts.add(product);
+            }
+        }
+        visibleProductCount = visibleProducts.size();
+        updateTitle();
+        if (visibleProducts.isEmpty()) {
             binding.productList.setVisibility(View.GONE);
-            binding.stateView.showEmpty("Không có sản phẩm nào");
+            binding.stateView.showEmpty(lowStockOnly ? "Không có sản phẩm sắp hết hàng." : "Không có sản phẩm nào.");
             return;
         }
         binding.stateView.hide();
         binding.productList.setVisibility(View.VISIBLE);
-        loadedProducts = products;
-        showFilteredProducts();
-
-        int total = Math.max(viewModel.getTotalItems(), products.size());
-        binding.toolbar.setTitle("Sản phẩm (" + total + ")");
+        adapter.submitList(visibleProducts);
     }
 
-    // Chip "Sắp hết hàng" lọc ngay trên danh sách đã tải; chip danh mục thì gọi lại API qua setCategory
-    private void showFilteredProducts() {
-        if (!onlyLowStock) {
-            adapter.submitList(loadedProducts);
-            return;
-        }
-        List<Product> lowStock = new ArrayList<>();
-        for (Product product : loadedProducts) {
-            if (product.hasStockInfo() && product.getTotalStock() <= LOW_STOCK) {
-                lowStock.add(product);
-            }
-        }
-        adapter.submitList(lowStock);
-    }
-
-    private void showFilterChips(List<Category> categories) {
+    private void buildFilterChips() {
+        if (binding == null) return;
         binding.filterChips.removeAllViews();
-        String selectedCategory = viewModel.getFilter().categoryId;
-
-        Chip all = makeChip("Tất cả", !onlyLowStock && selectedCategory == null);
-        all.setOnClickListener(v -> {
-            onlyLowStock = false;
-            viewModel.setCategory(null);
+        addFilterChip("Tất cả", !lowStockOnly && selectedCategoryId == null, () -> {
+            boolean hadCategoryFilter = selectedCategoryId != null;
+            boolean wasLowStockOnly = lowStockOnly;
+            lowStockOnly = false;
+            selectedCategoryId = null;
+            if (hadCategoryFilter) {
+                viewModel.setCategory(null);
+            } else if (wasLowStockOnly) {
+                showFilteredProducts();
+            }
+            buildFilterChips();
         });
-        binding.filterChips.addView(all);
 
-        Chip lowStock = makeChip("Sắp hết hàng", onlyLowStock);
-        lowStock.setOnClickListener(v -> {
-            onlyLowStock = true;
+        int lowStockCount = 0;
+        for (Product product : allProducts) {
+            if (product.hasStockInfo() && product.getTotalStock() <= 5) lowStockCount++;
+        }
+        addFilterChip("Sắp hết hàng " + lowStockCount, lowStockOnly, () -> {
+            lowStockOnly = true;
+            selectedCategoryId = null;
             viewModel.setCategory(null);
-            showFilteredProducts();
+            viewModel.loadAllForPicker();
+            buildFilterChips();
         });
-        binding.filterChips.addView(lowStock);
 
         for (Category category : categories) {
-            Chip chip = makeChip(category.getName(), !onlyLowStock && category.getId().equals(selectedCategory));
-            chip.setOnClickListener(v -> {
-                onlyLowStock = false;
-                viewModel.setCategory(category.getId());
+            if (category == null || category.getId() == null || category.getName() == null
+                    || category.getName().trim().isEmpty()) continue;
+            String categoryId = category.getId();
+            addFilterChip(categoryLabel(category), categoryId.equals(selectedCategoryId), () -> {
+                lowStockOnly = false;
+                selectedCategoryId = categoryId;
+                viewModel.setCategory(categoryId);
+                buildFilterChips();
             });
-            binding.filterChips.addView(chip);
         }
     }
 
-    private Chip makeChip(String text, boolean checked) {
-        Chip chip = (Chip) LayoutInflater.from(requireContext())
-                .inflate(R.layout.item_filter_chip, binding.filterChips, false);
-        chip.setText(text);
-        chip.setChecked(checked);
-        return chip;
+    private String categoryLabel(Category category) {
+        String code = category.getCode() == null ? "" : category.getCode().toUpperCase(java.util.Locale.ROOT);
+        String name = category.getName();
+        String normalizedName = name.toLowerCase(java.util.Locale.ROOT);
+        if (code.contains("WOMEN") || normalizedName.contains("nữ")) return "Nữ";
+        if (code.equals("MEN") || normalizedName.contains("nam")) return "Nam";
+        return name;
     }
 
-    // productId = null nghĩa là thêm sản phẩm mới
+    private void addFilterChip(String label, boolean selected, Runnable onClick) {
+        TextView chip = new TextView(requireContext());
+        chip.setText(label);
+        chip.setTextSize(11);
+        chip.setSingleLine(true);
+        chip.setGravity(android.view.Gravity.CENTER);
+        chip.setPadding(dp(12), dp(7), dp(12), dp(7));
+        chip.setBackgroundResource(selected ? R.drawable.bg_admin_filter_selected : R.drawable.bg_admin_filter);
+        chip.setTextColor(requireContext().getColor(selected ? R.color.white : R.color.text_primary));
+        chip.setClickable(true);
+        chip.setFocusable(true);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        params.rightMargin = dp(6);
+        chip.setLayoutParams(params);
+        chip.setOnClickListener(v -> onClick.run());
+        binding.filterChips.addView(chip);
+    }
+
+    private void updateTitle() {
+        if (binding == null) return;
+        int count = lowStockOnly ? visibleProductCount : totalProductCount;
+        if (count <= 0) count = allProducts.size();
+        binding.toolbar.setTitle("Sản phẩm (" + count + ")");
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
+    }
+
+
     private void openForm(@Nullable String productId) {
         Bundle args = new Bundle();
         if (productId != null) {

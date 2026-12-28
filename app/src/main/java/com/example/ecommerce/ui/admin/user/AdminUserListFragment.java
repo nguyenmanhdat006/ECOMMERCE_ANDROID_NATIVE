@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** B7.1 Danh sách người dùng. */
+
 public class AdminUserListFragment extends Fragment {
 
     private FragmentAdminUserListBinding binding;
@@ -66,7 +66,7 @@ public class AdminUserListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Tải lại khi quay về để hiện người dùng mới hoặc trạng thái vừa thay đổi.
+
         if (Constants.USE_MOCK_DATA) {
             binding.stateView.showEmpty(getString(R.string.admin_user_requires_backend));
         } else {
@@ -96,7 +96,7 @@ public class AdminUserListFragment extends Fragment {
 
     private void filterUsers() {
         if (loadedUsers == null) {
-            return; // Đang tải hoặc đang hiển thị lỗi API.
+            return;
         }
         String keyword = SearchText.normalize(binding.searchHeader.getQuery());
         List<User> matches = new ArrayList<>();

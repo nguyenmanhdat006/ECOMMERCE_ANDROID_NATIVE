@@ -23,8 +23,8 @@ import com.example.ecommerce.viewmodel.ShipperViewModel;
 
 import java.util.List;
 
-// A1 Tab "Chờ nhận": kho đơn đã đóng gói, chưa có shipper nào nhận.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
 public class ShipperAvailableFragment extends Fragment implements ShipperAvailableAdapter.Listener {
 
     private FragmentShipperAvailableBinding binding;
@@ -41,7 +41,7 @@ public class ShipperAvailableFragment extends Fragment implements ShipperAvailab
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
-        // Lấy ViewModel của màn khung (cha) để dùng chung với các tab khác
+
         viewModel = new ViewModelProvider(requireParentFragment()).get(ShipperViewModel.class);
 
         showShipperName();
@@ -60,7 +60,7 @@ public class ShipperAvailableFragment extends Fragment implements ShipperAvailab
         binding = null;
     }
 
-    // ---------------------------------------------------------------- chuẩn bị giao diện
+
 
     private void showShipperName() {
         User user = SessionManager.getUser();
@@ -92,7 +92,7 @@ public class ShipperAvailableFragment extends Fragment implements ShipperAvailab
         viewModel.getClaimResult().observe(getViewLifecycleOwner(), result -> showClaimResult(result));
     }
 
-    // ---------------------------------------------------------------- nhận dữ liệu
+
 
     private void showAvailable(Resource<List<ShipperOrder>> resource) {
         if (resource == null) {
@@ -128,7 +128,7 @@ public class ShipperAvailableFragment extends Fragment implements ShipperAvailab
         adapter.submit(orders);
     }
 
-    // 3 ô số liệu ở phần đầu
+
     private void showStats() {
         List<ShipperOrder> delivering = viewModel.getDelivering().getValue();
         List<ShipperOrder> done = viewModel.getDone().getValue();
@@ -162,7 +162,7 @@ public class ShipperAvailableFragment extends Fragment implements ShipperAvailab
         if (result == null) {
             return;
         }
-        adapter.notifyDataSetChanged(); // vẽ lại chữ trên nút Nhận đơn
+        adapter.notifyDataSetChanged();
         if (result.status == Resource.Status.SUCCESS) {
             binding.conflictBar.setVisibility(View.GONE);
             Toast.makeText(requireContext(), "Đã nhận đơn " + result.data + ". Xem ở tab Đang giao.",
@@ -175,7 +175,7 @@ public class ShipperAvailableFragment extends Fragment implements ShipperAvailab
         }
     }
 
-    // ---------------------------------------------------------------- người dùng bấm (Adapter gọi về)
+
 
     @Override
     public void onClaim(ShipperOrder order) {

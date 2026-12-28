@@ -15,10 +15,10 @@ import okhttp3.logging.HttpLoggingInterceptor;
 import retrofit2.Retrofit;
 import retrofit2.converter.gson.GsonConverterFactory;
 
-/**
- * Tạo Retrofit một lần và dùng chung toàn app (singleton), thay cho dependency injection.
- * Mỗi yêu cầu gửi đi sẽ tự gắn token đăng nhập (nếu có) vào header Authorization.
- */
+
+
+
+
 public final class RetrofitClient {
 
     private static ApiService apiService;
@@ -33,7 +33,7 @@ public final class RetrofitClient {
                     .addInterceptor(new TokenInterceptor());
 
             if (BuildConfig.DEBUG) {
-                // Ghi log yêu cầu vào Logcat để dễ debug
+
                 HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
                 logging.setLevel(HttpLoggingInterceptor.Level.BASIC);
                 client.addInterceptor(logging);
@@ -49,13 +49,13 @@ public final class RetrofitClient {
         return apiService;
     }
 
-    /** Tự thêm "Authorization: Bearer token" vào mọi yêu cầu khi đã đăng nhập. */
+
     private static class TokenInterceptor implements Interceptor {
         @Override
         public Response intercept(Chain chain) throws IOException {
             Request request = chain.request();
             String token = SessionManager.getToken();
-            // Lỗi 401 khi nhập sai mật khẩu/mã xác minh thuộc luồng xác thực riêng.
+
             if (token != null && !request.url().encodedPath().startsWith("/api/auth/")) {
                 request = request.newBuilder()
                         .addHeader("Authorization", "Bearer " + token)

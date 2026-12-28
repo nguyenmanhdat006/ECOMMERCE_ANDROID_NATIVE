@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- Hàng đầu: nút quay lại + ô tìm kiếm + nút lọc -->
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -33,7 +33,7 @@
             android:layout_weight="1" />
     </LinearLayout>
 
-    <!-- Chip danh mục đang lọc (bấm để bỏ) -->
+
     <TextView
         android:id="@+id/category_chip"
         style="@style/TextAppearance.App.Body"
@@ -49,7 +49,7 @@
         android:textSize="13sp"
         android:visibility="gone" />
 
-    <!-- Hàng thứ hai: "16 kết quả cho “áo”" + nút sắp xếp + nút Lọc -->
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

@@ -21,14 +21,14 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
-// A3 Tab "Đã xong": đơn đã giao thành công (PAID) hoặc khách không nhận (REFUND).
-// Lọc theo Hôm nay / 7 ngày / Tháng này ngay trên máy, không gọi lại API.
+
+
 public class ShipperDoneFragment extends Fragment {
 
     private static final int PERIOD_TODAY = 0;
     private static final int PERIOD_WEEK = 1;
     private static final int PERIOD_MONTH = 2;
-    private static final int FIRST_ROWS = 4; // hiện 4 đơn đầu, còn lại bấm "Xem thêm"
+    private static final int FIRST_ROWS = 4;
 
     private FragmentShipperDoneBinding binding;
     private ShipperViewModel viewModel;
@@ -88,7 +88,7 @@ public class ShipperDoneFragment extends Fragment {
         render();
     }
 
-    // Lọc theo khoảng thời gian → tính thẻ xanh → hiện danh sách
+
     private void render() {
         List<ShipperOrder> orders = ordersInPeriod();
         showSummary(orders);
@@ -112,7 +112,7 @@ public class ShipperDoneFragment extends Fragment {
         }
     }
 
-    // Đơn trong khoảng đang chọn, mới nhất lên trước
+
     private List<ShipperOrder> ordersInPeriod() {
         List<ShipperOrder> result = new ArrayList<>();
         List<ShipperOrder> done = viewModel.getDone().getValue();
@@ -146,7 +146,7 @@ public class ShipperDoneFragment extends Fragment {
         return time.getTime();
     }
 
-    // Thẻ xanh: COD đã thu = tổng tiền các đơn COD giao thành công
+
     private void showSummary(List<ShipperOrder> orders) {
         int successCount = 0;
         int failCount = 0;

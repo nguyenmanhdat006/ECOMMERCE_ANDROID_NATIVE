@@ -23,18 +23,18 @@ import com.example.ecommerce.util.Formatters;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminReceiptViewModel;
 
-// B6.1 Chi tiết phiếu nhập: các dòng, tổng tiền, trạng thái.
-// B6.3 Duyệt hoặc hủy phiếu (có hỏi xác nhận); duyệt thì backend cộng số lượng vào tồn kho.
-// B6.4 Xóa phiếu (chỉ khi đang chờ duyệt hoặc đã hủy).
-// Nút Sửa mở form B6.2 (chỉ sửa được phiếu đang chờ duyệt).
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
+
+
+
 public class ReceiptDetailFragment extends Fragment {
 
     private FragmentReceiptDetailBinding binding;
     private AdminReceiptViewModel viewModel;
     private String receiptId;
-    private Receipt currentReceipt;         // phiếu đang hiển thị
-    private boolean isDeleting = false;     // thao tác đang chạy là xóa phiếu (xong thì thoát màn hình)
+    private Receipt currentReceipt;
+    private boolean isDeleting = false;
 
     @Nullable
     @Override
@@ -52,7 +52,7 @@ public class ReceiptDetailFragment extends Fragment {
         setupButtons();
         viewModel.getReceipt().observe(getViewLifecycleOwner(), resource -> showReceiptResource(resource));
         viewModel.getActionResult().observe(getViewLifecycleOwner(), result -> showActionResult(result));
-        // Vừa sửa phiếu ở form: tải lại phiếu và báo cho danh sách cập nhật theo
+
         AdminNav.onDataChanged(this, R.id.adminReceiptDetailFragment, () -> {
             viewModel.loadReceipt(receiptId);
             AdminNav.markChanged(this);
@@ -74,7 +74,7 @@ public class ReceiptDetailFragment extends Fragment {
         binding.deleteButton.setOnClickListener(v -> confirmDelete());
     }
 
-    // ---------------------------------------------------------------- hiển thị phiếu
+
 
     private void showReceiptResource(Resource<Receipt> resource) {
         switch (resource.status) {
@@ -109,8 +109,8 @@ public class ReceiptDetailFragment extends Fragment {
 
         showLines(receipt);
 
-        // Nút nào được hiện phụ thuộc vào trạng thái phiếu:
-        //   Chờ duyệt: Duyệt, Sửa, Hủy, Xóa   |   Đã duyệt: không có nút   |   Đã hủy: chỉ Xóa
+
+
         boolean isPending = Receipt.PENDING.equals(receipt.status);
         boolean canDelete = isPending || Receipt.CANCELLED.equals(receipt.status);
         binding.approveButton.setVisibility(isPending ? View.VISIBLE : View.GONE);
@@ -119,7 +119,7 @@ public class ReceiptDetailFragment extends Fragment {
         binding.deleteButton.setVisibility(canDelete ? View.VISIBLE : View.GONE);
     }
 
-    // Liệt kê các dòng nhập: tên, biến thể, "số lượng x giá vốn", thành tiền
+
     private void showLines(Receipt receipt) {
         binding.linesContainer.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(requireContext());
@@ -134,7 +134,7 @@ public class ReceiptDetailFragment extends Fragment {
         }
     }
 
-    // ---------------------------------------------------------------- B6.3 duyệt, hủy phiếu
+
 
     private void confirmApprove() {
         ConfirmDialog.show(requireContext(), "Duyệt phiếu nhập?",
@@ -148,7 +148,7 @@ public class ReceiptDetailFragment extends Fragment {
                 "Hủy phiếu", true, () -> viewModel.changeStatus(currentReceipt, Receipt.CANCELLED));
     }
 
-    // ---------------------------------------------------------------- B6.4 xóa phiếu
+
 
     private void confirmDelete() {
         ConfirmDialog.show(requireContext(), "Xóa phiếu nhập?", "Phiếu nhập này sẽ bị xóa vĩnh viễn.",
@@ -158,7 +158,7 @@ public class ReceiptDetailFragment extends Fragment {
                 });
     }
 
-    // ---------------------------------------------------------------- B6.2 sửa phiếu
+
 
     private void openForm() {
         Bundle args = new Bundle();
@@ -166,7 +166,7 @@ public class ReceiptDetailFragment extends Fragment {
         NavHostFragment.findNavController(this).navigate(R.id.adminReceiptFormFragment, args);
     }
 
-    // ---------------------------------------------------------------- kết quả thao tác
+
 
     private void showActionResult(@Nullable Resource<String> result) {
         if (result == null) {
@@ -180,10 +180,10 @@ public class ReceiptDetailFragment extends Fragment {
                 viewModel.clearActionResult();
                 Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
                 if (isDeleting) {
-                    AdminNav.backWithChange(this); // xóa xong: về danh sách và tải lại
+                    AdminNav.backWithChange(this);
                 } else {
                     setButtonsEnabled(true);
-                    AdminNav.markChanged(this);    // danh sách cập nhật khi quay lại
+                    AdminNav.markChanged(this);
                     viewModel.loadReceipt(receiptId);
                 }
                 break;

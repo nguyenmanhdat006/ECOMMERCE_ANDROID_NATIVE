@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A2 Tab "Đang giao": đơn shipper đang cầm đi giao + 2 nút báo kết quả ở đáy -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- Tiêu đề "Đang giao (1)" + mã đơn (bấm để đổi đơn khi có nhiều đơn) -->
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -53,7 +53,7 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Con trực tiếp của SwipeRefreshLayout phải là view cuộn được -->
+
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
@@ -72,7 +72,7 @@
                     android:paddingHorizontal="@dimen/screen_padding"
                     android:paddingBottom="16dp">
 
-                    <!-- Bản đồ minh hoạ + nhãn quận -->
+
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="150dp">
@@ -102,7 +102,7 @@
                             android:textStyle="bold" />
                     </FrameLayout>
 
-                    <!-- Thẻ khách hàng: tên, số điện thoại, địa chỉ, Gọi khách / Chỉ đường -->
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -156,7 +156,7 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp" />
 
-                        <!-- Ghi chú của khách lúc đặt hàng (có thì mới hiện) -->
+
                         <TextView
                             android:id="@+id/customer_note"
                             style="@style/TextAppearance.App.BodySecondary"
@@ -201,7 +201,7 @@
                         </LinearLayout>
                     </LinearLayout>
 
-                    <!-- Thẻ hàng cần giao + số tiền phải thu -->
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -216,7 +216,7 @@
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content" />
 
-                        <!-- Mỗi món là một dòng item_shipper_goods.xml, thêm bằng code -->
+
                         <LinearLayout
                             android:id="@+id/goods_list"
                             android:layout_width="match_parent"
@@ -276,7 +276,7 @@
             android:layout_height="match_parent" />
     </FrameLayout>
 
-    <!-- 2 nút báo kết quả, cố định ở đáy -->
+
     <LinearLayout
         android:id="@+id/action_bar"
         android:layout_width="match_parent"

@@ -24,7 +24,7 @@
             android:paddingHorizontal="@dimen/screen_padding"
             android:paddingBottom="24dp">
 
-            <!-- 1. Địa chỉ giao hàng -->
+
             <TextView
                 style="@style/TextAppearance.App.Heading"
                 android:layout_width="wrap_content"
@@ -41,7 +41,7 @@
                 android:focusable="true"
                 android:visibility="gone" />
 
-            <!-- Hiện khi chưa có địa chỉ nào -->
+
             <TextView
                 android:id="@+id/address_empty"
                 style="@style/TextAppearance.App.Heading"
@@ -68,7 +68,7 @@
                 android:textSize="13sp"
                 android:visibility="gone" />
 
-            <!-- 2. Sản phẩm -->
+
             <TextView
                 android:id="@+id/items_title"
                 style="@style/TextAppearance.App.Heading"
@@ -85,7 +85,7 @@
                 android:orientation="vertical"
                 android:padding="12dp" />
 
-            <!-- 3. Phương thức thanh toán -->
+
             <TextView
                 style="@style/TextAppearance.App.Heading"
                 android:layout_width="wrap_content"
@@ -101,7 +101,7 @@
                 android:orientation="vertical"
                 android:padding="4dp">
 
-                <!-- 1. COD -->
+
                 <LinearLayout
                     android:id="@+id/payment_cod_layout"
                     android:layout_width="match_parent"
@@ -147,7 +147,7 @@
                     android:layout_height="1dp"
                     android:background="@color/stroke" />
 
-                <!-- 2. VNPay -->
+
                 <LinearLayout
                     android:id="@+id/payment_vnpay_layout"
                     android:layout_width="match_parent"
@@ -200,7 +200,7 @@
                     android:maxLines="3" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- 4. Tóm tắt -->
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

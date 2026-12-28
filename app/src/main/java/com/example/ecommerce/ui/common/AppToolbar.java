@@ -18,13 +18,13 @@ import androidx.annotation.Nullable;
 
 import com.example.ecommerce.R;
 
-/**
- * C2 - Header chuẩn: nút back, tiêu đề (có thể kèm phụ đề) và tối đa 2 nút hành động bên phải.
- *
- * Dùng trong XML:
- * <com.example.ecommerce.ui.common.AppToolbar app:title="Giỏ hàng" app:showBack="true" ... />
- * Mặc định nút back gọi nút Back của hệ thống; đổi bằng setOnBackClickListener().
- */
+
+
+
+
+
+
+
 public class AppToolbar extends LinearLayout {
 
     private final ImageButton backButton;
@@ -79,7 +79,7 @@ public class AppToolbar extends LinearLayout {
         backButton.setOnClickListener(listener != null ? listener : v -> goBack());
     }
 
-    /** index 1 hoặc 2: nút hành động bên phải (1 nằm bên trái nút 2). */
+
     public void setAction(int index, @DrawableRes int icon, @Nullable String description,
                           @Nullable OnClickListener listener) {
         ImageButton button = index == 1 ? action1 : action2;
@@ -89,7 +89,7 @@ public class AppToolbar extends LinearLayout {
         button.setVisibility(VISIBLE);
     }
 
-    /** Đổi biểu tượng của nút hành động (ví dụ tim rỗng -> tim đầy). */
+
     public void setActionIcon(int index, @DrawableRes int icon) {
         (index == 1 ? action1 : action2).setImageResource(icon);
     }

@@ -14,7 +14,7 @@ import com.example.ecommerce.util.Formatters;
 import java.util.ArrayList;
 import java.util.List;
 
-// Một phiếu nhập trong danh sách: số phiếu, trạng thái, nhà cung cấp, ngày, số dòng, tổng tiền.
+
 public class ReceiptAdapter extends RecyclerView.Adapter<ReceiptAdapter.ViewHolder> {
 
     public interface OnReceiptClickListener {
@@ -48,12 +48,21 @@ public class ReceiptAdapter extends RecyclerView.Adapter<ReceiptAdapter.ViewHold
         showStatus(holder, receipt.status);
         holder.binding.supplierName.setText(receipt.supplierName);
         holder.binding.receiptDate.setText("Ngày nhập " + Formatters.date(receipt.receiptDate));
-        holder.binding.itemCount.setText(receipt.items.size() + " dòng");
+        int totalQuantity = 0;
+        int lineCount = receipt.items == null ? 0 : receipt.items.size();
+        if (receipt.items != null) {
+            for (Receipt.Item item : receipt.items) {
+                if (item != null) {
+                    totalQuantity += item.quantity;
+                }
+            }
+        }
+        holder.binding.itemCount.setText(lineCount + " dòng  ·  " + totalQuantity + " sản phẩm");
         holder.binding.receiptTotal.setText(Formatters.vnd(receipt.totalAmount));
         holder.itemView.setOnClickListener(v -> listener.onReceiptClick(receipt));
     }
 
-    // Nhãn màu theo trạng thái phiếu: chờ duyệt (vàng), đã duyệt (xanh), đã hủy (đỏ)
+
     static void showStatus(ViewHolder holder, String status) {
         setStatusBadge(holder.binding.receiptStatus, status);
     }

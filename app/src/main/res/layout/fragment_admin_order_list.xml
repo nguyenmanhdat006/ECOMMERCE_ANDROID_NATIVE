@@ -3,6 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:orientation="vertical">
 
     <com.example.ecommerce.ui.common.AppToolbar
@@ -10,11 +11,12 @@
         android:layout_height="wrap_content"
         android:paddingHorizontal="@dimen/screen_padding"
         android:paddingVertical="12dp"
-        app:title="Quản lý đơn hàng" />
+        app:title="Đơn hàng" />
 
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
         android:scrollbars="none">
 
         <LinearLayout
@@ -23,7 +25,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:paddingHorizontal="@dimen/screen_padding"
-            android:paddingBottom="12dp" />
+            android:paddingBottom="8dp" />
     </HorizontalScrollView>
 
     <FrameLayout
@@ -36,11 +38,21 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:clipToPadding="false"
+            android:paddingTop="2dp"
             android:paddingBottom="16dp" />
 
         <com.example.ecommerce.ui.common.StateView
             android:id="@+id/state_view"
             android:layout_width="match_parent"
             android:layout_height="match_parent" />
+
+        <ProgressBar
+            android:id="@+id/load_more_progress"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone" />
     </FrameLayout>
 </LinearLayout>

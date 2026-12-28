@@ -12,10 +12,10 @@ import com.example.ecommerce.util.Resource;
 import java.util.ArrayList;
 import java.util.List;
 
-// Dữ liệu chung cho các tab shipper (các tab lấy chung một ViewModel qua ShipperHomeFragment).
-// loadAll(): tải kho chờ lấy + đơn đang giao + đơn đã xong.
-// claim(): nhận đơn → claimResult: LOADING → SUCCESS hoặc ERROR.
-// deliver(): báo giao thành công / khách không nhận → deliverResult: LOADING → SUCCESS hoặc ERROR.
+
+
+
+
 public class ShipperViewModel extends ViewModel {
 
     private static final int PAGE_SIZE = 50;
@@ -28,9 +28,9 @@ public class ShipperViewModel extends ViewModel {
     private final MutableLiveData<Resource<String>> claimResult = new MutableLiveData<>();
     private final MutableLiveData<Resource<String>> deliverResult = new MutableLiveData<>();
 
-    // Mã các đơn vừa bị shipper khác nhận trước (thẻ hiện mờ cho tới khi tải lại)
+
     private final List<String> takenIds = new ArrayList<>();
-    // Mã đơn đang gửi yêu cầu nhận (null = không có)
+
     private String claimingId = null;
 
     public LiveData<Resource<List<ShipperOrder>>> getAvailable() {
@@ -69,7 +69,7 @@ public class ShipperViewModel extends ViewModel {
         claimResult.setValue(null);
     }
 
-    // ==================== Tải dữ liệu ====================
+
 
     public void loadAll() {
         takenIds.clear();
@@ -102,7 +102,7 @@ public class ShipperViewModel extends ViewModel {
 
             @Override
             public void onError(String message) {
-                // Chỉ dùng cho số liệu, lỗi chính đã hiện ở danh sách chờ lấy
+
             }
         });
     }
@@ -116,16 +116,16 @@ public class ShipperViewModel extends ViewModel {
 
             @Override
             public void onError(String message) {
-                // Chỉ dùng cho số liệu, lỗi chính đã hiện ở danh sách chờ lấy
+
             }
         });
     }
 
-    // ==================== Nhận đơn ====================
+
 
     public void claim(ShipperOrder order) {
         if (claimingId != null) {
-            return; // đang nhận một đơn khác, chặn bấm liên tục
+            return;
         }
         claimingId = order.id;
         claimResult.setValue(Resource.loading());
@@ -135,7 +135,7 @@ public class ShipperViewModel extends ViewModel {
             public void onSuccess(ShipperOrder data) {
                 claimingId = null;
                 claimResult.setValue(Resource.success(order.orderNumber));
-                loadAll(); // đơn rời kho chờ lấy, sang Đang giao
+                loadAll();
             }
 
             @Override
@@ -147,7 +147,7 @@ public class ShipperViewModel extends ViewModel {
             @Override
             public void onHttpError(int statusCode, String message) {
                 if (statusCode == 409) {
-                    // Bị shipper khác nhận trước
+
                     takenIds.add(order.id);
                     onError("Đơn " + order.orderNumber + " đã có shipper khác nhận trước.");
                 } else {
@@ -157,13 +157,13 @@ public class ShipperViewModel extends ViewModel {
         });
     }
 
-    // ==================== Báo kết quả giao ====================
 
-    // success = true: giao thành công; false: khách không nhận, note là lý do (bắt buộc)
+
+
     public void deliver(ShipperOrder order, boolean success, String note) {
         Resource<String> current = deliverResult.getValue();
         if (current != null && current.status == Resource.Status.LOADING) {
-            return; // đang gửi, chặn bấm liên tục
+            return;
         }
         deliverResult.setValue(Resource.loading());
 
@@ -175,7 +175,7 @@ public class ShipperViewModel extends ViewModel {
                 } else {
                     deliverResult.setValue(Resource.success("Đã báo khách không nhận đơn " + order.orderNumber));
                 }
-                loadAll(); // đơn rời Đang giao, sang Đã xong
+                loadAll();
             }
 
             @Override

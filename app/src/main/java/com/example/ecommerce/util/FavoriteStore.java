@@ -6,9 +6,9 @@ import android.content.SharedPreferences;
 import java.util.HashSet;
 import java.util.Set;
 
-/**
- * Quản lý danh sách sản phẩm yêu thích được lưu cục bộ trên thiết bị.
- */
+
+
+
 public final class FavoriteStore {
 
     private static final String PREFS = "favorites";
@@ -25,7 +25,7 @@ public final class FavoriteStore {
         return prefs(context).getStringSet(KEY_IDS, new HashSet<>()).contains(productId);
     }
 
-    /** Chuyển đổi trạng thái lưu sản phẩm yêu thích. */
+
     public static boolean toggle(Context context, String productId) {
         Set<String> favSet = new HashSet<>(prefs(context).getStringSet(KEY_IDS, new HashSet<>()));
         boolean isAddedFav = !favSet.remove(productId);

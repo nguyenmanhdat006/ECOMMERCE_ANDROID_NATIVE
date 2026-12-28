@@ -21,8 +21,8 @@ import com.google.android.material.badge.BadgeDrawable;
 
 import java.util.List;
 
-// A0 Khung shipper: thanh 4 tab riêng ở dưới, mỗi tab là một Fragment con.
-// ViewModel tạo ở đây để các tab con dùng chung.
+
+
 public class ShipperHomeFragment extends Fragment {
 
     private FragmentShipperHomeBinding binding;
@@ -57,7 +57,7 @@ public class ShipperHomeFragment extends Fragment {
         binding = null;
     }
 
-    // Ẩn mọi tab rồi hiện tab được chọn (tab chưa có thì tạo mới)
+
     private void showTab(int tabId) {
         FragmentManager manager = getChildFragmentManager();
         FragmentTransaction transaction = manager.beginTransaction();
@@ -88,7 +88,7 @@ public class ShipperHomeFragment extends Fragment {
         return new ShipperAvailableFragment();
     }
 
-    // Số đỏ trên tab Chờ nhận = số đơn đang chờ lấy
+
     private void showAvailableBadge(Resource<List<ShipperOrder>> resource) {
         if (resource == null || resource.status != Resource.Status.SUCCESS) {
             return;
@@ -99,7 +99,7 @@ public class ShipperHomeFragment extends Fragment {
         badge.setVisible(count > 0);
     }
 
-    // Số trên tab Đang giao = số đơn đang cầm đi giao
+
     private void showDeliveringBadge(List<ShipperOrder> orders) {
         if (orders == null) {
             return;

@@ -32,7 +32,7 @@
                 android:paddingTop="8dp"
                 android:paddingBottom="24dp">
 
-                <!-- Chỉ hiện danh mục cha khi thêm hoặc sửa loại danh mục. -->
+
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/parent_category_layout"
                     style="@style/Widget.App.TextInput"

@@ -18,7 +18,7 @@
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Nội dung khi đã đăng nhập -->
+
         <ScrollView
             android:id="@+id/content"
             android:layout_width="match_parent"
@@ -32,7 +32,7 @@
                 android:paddingHorizontal="@dimen/screen_padding"
                 android:paddingBottom="24dp">
 
-                <!-- Bấm thẻ để xem chi tiết tài khoản -->
+
                 <LinearLayout
                     android:id="@+id/profile_card"
                     android:layout_width="match_parent"
@@ -61,7 +61,7 @@
                     android:layout_marginTop="14dp"
                     android:text="Chỉnh sửa thông tin" />
 
-                <!-- Menu -->
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -103,7 +103,7 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- Lời nhắc đăng nhập khi chưa có tài khoản -->
+
         <com.example.ecommerce.ui.common.LoginPromptView
             android:id="@+id/login_prompt"
             android:layout_width="match_parent"

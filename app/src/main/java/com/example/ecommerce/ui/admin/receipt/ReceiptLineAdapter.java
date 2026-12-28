@@ -13,16 +13,16 @@ import com.example.ecommerce.model.Receipt;
 
 import java.util.List;
 
-// Các dòng trong form phiếu nhập. Mỗi dòng có 2 ô nhập (số lượng, giá vốn).
-// Người dùng gõ tới đâu, số liệu được ghi thẳng vào đối tượng Receipt.Item của dòng đó.
+
+
 public class ReceiptLineAdapter extends RecyclerView.Adapter<ReceiptLineAdapter.ViewHolder> {
 
     public interface Listener {
-        void onLineChanged();               // số lượng hoặc giá vốn vừa đổi → tính lại tổng tiền
-        void onRemoveLine(int position);    // bấm nút xóa dòng
+        void onLineChanged();
+        void onRemoveLine(int position);
     }
 
-    private final List<Receipt.Item> lines;  // danh sách này nằm trong ViewModel, adapter chỉ hiển thị
+    private final List<Receipt.Item> lines;
     private final Listener listener;
 
     public ReceiptLineAdapter(List<Receipt.Item> lines, Listener listener) {
@@ -43,7 +43,7 @@ public class ReceiptLineAdapter extends RecyclerView.Adapter<ReceiptLineAdapter.
         holder.binding.lineName.setText(item.productName);
         holder.binding.lineVariant.setText(item.variantText());
 
-        // Gỡ ô nhập cũ khỏi dòng trước (dòng được tái sử dụng), điền số mới rồi mới gắn lại bộ lắng nghe
+
         holder.removeWatchers();
         holder.binding.quantityInput.setText(item.quantity > 0 ? String.valueOf(item.quantity) : "");
         holder.binding.costInput.setText(item.unitCost > 0 ? numberText(item.unitCost) : "");
@@ -78,7 +78,7 @@ public class ReceiptLineAdapter extends RecyclerView.Adapter<ReceiptLineAdapter.
         return lines.size();
     }
 
-    // 90000.0 → "90000" (bỏ phần thập phân thừa)
+
     private String numberText(double value) {
         if (value == Math.floor(value)) {
             return String.valueOf((long) value);
@@ -90,7 +90,7 @@ public class ReceiptLineAdapter extends RecyclerView.Adapter<ReceiptLineAdapter.
         try {
             return Integer.parseInt(text.trim());
         } catch (NumberFormatException e) {
-            return 0; // ô trống hoặc không phải số thì coi là 0
+            return 0;
         }
     }
 
@@ -102,7 +102,7 @@ public class ReceiptLineAdapter extends RecyclerView.Adapter<ReceiptLineAdapter.
         }
     }
 
-    // Bộ lắng nghe ô nhập chỉ quan tâm "chữ vừa đổi thành gì"
+
     abstract static class SimpleTextWatcher implements TextWatcher {
         abstract void onChanged(String text);
 

@@ -23,7 +23,7 @@ import com.example.ecommerce.viewmodel.OrderViewModel;
 import java.util.Collections;
 import java.util.List;
 
-/** Màn hình "Chờ đánh giá": các sản phẩm đã mua (đơn hoàn thành) mà chưa được đánh giá. */
+
 public class UnreviewedFragment extends Fragment {
 
     private FragmentUnreviewedBinding binding;
@@ -49,7 +49,7 @@ public class UnreviewedFragment extends Fragment {
         viewModel.getUnreviewed().observe(getViewLifecycleOwner(), this::render);
     }
 
-    /** Tải lại mỗi khi quay về: sản phẩm vừa đánh giá xong phải biến mất khỏi danh sách. */
+
     @Override
     public void onResume() {
         super.onResume();

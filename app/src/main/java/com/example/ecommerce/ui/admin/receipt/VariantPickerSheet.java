@@ -26,10 +26,10 @@ import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import java.util.List;
 
-// Hộp chọn một biến thể (sản phẩm + màu + size) để thêm vào phiếu nhập.
-// Mở từ màn Fragment cha bằng: new VariantPickerSheet().show(getChildFragmentManager(), "picker")
-// Fragment cha phải implements VariantPickerSheet.Listener để nhận biến thể được chọn.
-// Danh sách sản phẩm lấy bằng ProductListViewModel (có tìm theo tên, cuộn xuống tải thêm).
+
+
+
+
 public class VariantPickerSheet extends BottomSheetDialogFragment {
 
     public interface Listener {
@@ -58,7 +58,7 @@ public class VariantPickerSheet extends BottomSheetDialogFragment {
         viewModel.loadAllForPicker();
     }
 
-    // Hộp chọn cao khoảng 85% màn hình và mở sẵn ở trạng thái đầy đủ
+
     @Override
     public void onStart() {
         super.onStart();
@@ -83,7 +83,7 @@ public class VariantPickerSheet extends BottomSheetDialogFragment {
     }
 
     private void setupSearch() {
-        binding.searchHeader.setFilterVisible(false); // không cần nút lọc
+        binding.searchHeader.setFilterVisible(false);
         binding.searchHeader.setOnQueryChangeListener(query -> viewModel.setKeyword(query));
     }
 
@@ -93,7 +93,7 @@ public class VariantPickerSheet extends BottomSheetDialogFragment {
         binding.variantList.setLayoutManager(layoutManager);
         binding.variantList.setAdapter(adapter);
 
-        // Cuộn gần cuối danh sách thì tải thêm sản phẩm
+
         binding.variantList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -127,7 +127,7 @@ public class VariantPickerSheet extends BottomSheetDialogFragment {
         }
     }
 
-    // Báo biến thể được chọn cho màn cha rồi đóng hộp
+
     private void pick(Product product, ProductVariant variant) {
         Fragment parent = getParentFragment();
         if (parent instanceof Listener) {

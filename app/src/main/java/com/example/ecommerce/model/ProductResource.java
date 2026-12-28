@@ -2,7 +2,7 @@ package com.example.ecommerce.model;
 
 import com.google.gson.annotations.SerializedName;
 
-/** Một ảnh của sản phẩm. */
+
 public class ProductResource {
     private String id;
     private String name;

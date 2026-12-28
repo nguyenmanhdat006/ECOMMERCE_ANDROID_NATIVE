@@ -14,15 +14,22 @@ import com.example.ecommerce.util.Formatters;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Danh sách thẻ đơn hàng: mã đơn, trạng thái, sản phẩm đầu tiên, tổng tiền. */
+
 public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> {
 
     public interface OnOrderClickListener {
         void onOrderClick(Order order);
+
+        void onRebuyClick(Order order, String productId);
+
+        void onReviewClick(Order order);
+
+        void onCancelClick(Order order);
     }
 
     private final List<Order> orders = new ArrayList<>();
     private final OnOrderClickListener listener;
+    private boolean cancelEnabled = true;
 
     public OrderAdapter(OnOrderClickListener listener) {
         this.listener = listener;
@@ -45,15 +52,21 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
         final Order order = orders.get(position);
         holder.binding.orderNumber.setText(order.orderNumber);
         holder.binding.orderStatus.setStatus(order.status);
-        holder.binding.orderDate.setText(Formatters.date(order.orderDate));
+
+        int count = order.orderItems.size();
+        boolean isDelivering = "WAIT_DELIVER".equals(order.status);
+        boolean isCompleted = "PAID".equals(order.status);
+        holder.binding.orderDate.setText(Formatters.date(order.orderDate) + " · " + count + " sản phẩm");
         holder.binding.orderTotal.setText(Formatters.vnd(order.totalAmount));
 
-        // Chỉ hiện sản phẩm đầu tiên; các sản phẩm còn lại ghi gọn "và N sản phẩm khác"
-        int count = order.orderItems.size();
+
         if (count > 0) {
             Order.OrderItem first = order.orderItems.get(0);
+            String subtitle = "Số lượng: " + first.quantity;
             holder.binding.firstItem.bind(first.thumbnail, first.productName,
-                    "Số lượng: " + first.quantity, Formatters.vnd(first.unitPrice));
+                    subtitle, Formatters.vnd(first.totalPrice));
+            holder.binding.firstItem.showOrderPriceAndReviewStars(
+                    Formatters.vnd(first.totalPrice), first.reviewed ? first.reviewRating : 0, !isDelivering);
         }
         if (count > 1) {
             holder.binding.moreItems.setVisibility(View.VISIBLE);
@@ -61,9 +74,51 @@ public class OrderAdapter extends RecyclerView.Adapter<OrderAdapter.ViewHolder> 
         } else {
             holder.binding.moreItems.setVisibility(View.GONE);
         }
-        holder.binding.itemCount.setText(count + " sản phẩm");
 
+
+        holder.binding.shipperBanner.setVisibility(isDelivering ? View.VISIBLE : View.GONE);
+        String shipperName = order.shipperName == null ? "" : order.shipperName.trim();
+        holder.binding.shipperBannerText.setText(shipperName.isEmpty()
+                ? "🚚 Shipper đang giao tới bạn"
+                : "🚚 Shipper " + shipperName + " đang giao tới bạn");
+
+
+        holder.binding.itemCountLabel.setVisibility(isDelivering ? View.VISIBLE : View.GONE);
+        holder.binding.orderTotal.setVisibility(isDelivering ? View.VISIBLE : View.GONE);
+        holder.binding.actionTrack.setVisibility(isDelivering ? View.VISIBLE : View.GONE);
+
+        boolean hasUnreviewedItem = false;
+        if (order.orderItems != null) {
+            for (Order.OrderItem item : order.orderItems) {
+                if (item != null && !item.reviewed) {
+                    hasUnreviewedItem = true;
+                    break;
+                }
+            }
+        }
+        holder.binding.actionRebuy.setVisibility(isCompleted ? View.VISIBLE : View.GONE);
+        holder.binding.actionReview.setVisibility(isCompleted && hasUnreviewedItem ? View.VISIBLE : View.GONE);
+
+
+        boolean hasBottomRow = isDelivering || isCompleted;
+        holder.binding.bottomRow.setVisibility(hasBottomRow ? View.VISIBLE : View.GONE);
+        boolean isPending = "PENDING".equals(order.status);
+        holder.binding.cancelRow.setVisibility(isPending ? View.VISIBLE : View.GONE);
+        holder.binding.actionCancel.setEnabled(cancelEnabled);
+
+        holder.binding.actionTrack.setOnClickListener(v -> listener.onOrderClick(order));
+        holder.binding.actionRebuy.setOnClickListener(v -> {
+            String pId = (order.orderItems != null && !order.orderItems.isEmpty()) ? order.orderItems.get(0).productId : null;
+            listener.onRebuyClick(order, pId);
+        });
+        holder.binding.actionReview.setOnClickListener(v -> listener.onReviewClick(order));
+        holder.binding.actionCancel.setOnClickListener(v -> listener.onCancelClick(order));
         holder.binding.getRoot().setOnClickListener(v -> listener.onOrderClick(order));
+    }
+
+    public void setCancelEnabled(boolean enabled) {
+        cancelEnabled = enabled;
+        notifyDataSetChanged();
     }
 
     @Override

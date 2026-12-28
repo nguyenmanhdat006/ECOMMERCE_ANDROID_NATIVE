@@ -18,9 +18,9 @@ import androidx.annotation.Nullable;
 
 import com.example.ecommerce.R;
 
-/**
- * Giao diện gợi ý người dùng đăng nhập tài khoản để truy cập tính năng.
- */
+
+
+
 public class LoginPromptView extends LinearLayout {
 
     private final TextView message;

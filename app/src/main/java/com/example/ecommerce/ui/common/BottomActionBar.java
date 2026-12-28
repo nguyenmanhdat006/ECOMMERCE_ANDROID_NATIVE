@@ -14,10 +14,10 @@ import androidx.annotation.Nullable;
 import com.example.ecommerce.R;
 import com.google.android.material.button.MaterialButton;
 
-/**
- * C10 - Thanh hành động cố định ở đáy màn hình: bên trái là nhãn + giá, bên phải là nút chính
- * (và tuỳ chọn một nút phụ). Dùng cho Chi tiết sản phẩm ("Mua ngay"), Giỏ hàng, Thanh toán.
- */
+
+
+
+
 public class BottomActionBar extends LinearLayout {
 
     private final View info;
@@ -64,7 +64,7 @@ public class BottomActionBar extends LinearLayout {
         primary.setAlpha(enabled ? 1f : 0.5f);
     }
 
-    /** Truyền text null để ẩn nút phụ. */
+
     public void setSecondaryButton(@Nullable CharSequence text, @Nullable OnClickListener listener) {
         if (text == null) {
             secondary.setVisibility(View.GONE);
@@ -76,7 +76,7 @@ public class BottomActionBar extends LinearLayout {
         secondary.setVisibility(View.VISIBLE);
     }
 
-    /** Nút phụ dạng chỉ có biểu tượng (ví dụ giỏ hàng) để tiết kiệm chỗ trên màn hình hẹp. */
+
     public void setSecondaryIconButton(@DrawableRes int icon, @Nullable CharSequence description,
                                        @Nullable OnClickListener listener) {
         secondary.setText("");
@@ -88,7 +88,7 @@ public class BottomActionBar extends LinearLayout {
         secondary.setVisibility(View.VISIBLE);
     }
 
-    /** Nút phụ có cả biểu tượng lẫn chữ (ví dụ giỏ hàng + "Thêm vào giỏ"). */
+
     public void setSecondaryButton(CharSequence text, @DrawableRes int icon, @Nullable OnClickListener listener) {
         secondary.setText(text);
         secondary.setIconResource(icon);
@@ -103,10 +103,10 @@ public class BottomActionBar extends LinearLayout {
         secondary.setAlpha(enabled ? 1f : 0.5f);
     }
 
-    /**
-     * true: ẩn nhãn + giá bên trái, hai nút chia đều chiều ngang (Chi tiết sản phẩm).
-     * false: bố cục mặc định (nhãn + giá bên trái, nút bên phải).
-     */
+
+
+
+
     public void setButtonsOnly(boolean buttonsOnly) {
         info.setVisibility(buttonsOnly ? View.GONE : View.VISIBLE);
         for (View button : new View[]{secondary, primary}) {

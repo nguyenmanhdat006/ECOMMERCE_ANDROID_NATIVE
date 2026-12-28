@@ -23,7 +23,7 @@ import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminUserViewModel;
 
-/** B7.2 Dùng cùng một form để tạo hoặc sửa người dùng. */
+
 public class AdminUserFormFragment extends Fragment {
 
     private static final String STATE_FORM_FILLED = "formFilled";
@@ -53,7 +53,7 @@ public class AdminUserFormFragment extends Fragment {
         binding.identity.getRoot().setVisibility(editing ? View.VISIBLE : View.GONE);
         binding.accountNote.setVisibility(editing ? View.GONE : View.VISIBLE);
 
-        // Vai trò chỉ được chọn trong hai giá trị mà backend chấp nhận.
+
         String[] roles = {"USER", "ADMIN"};
         binding.roleInput.setAdapter(new ArrayAdapter<>(requireContext(),
                 android.R.layout.simple_dropdown_item_1line, roles));

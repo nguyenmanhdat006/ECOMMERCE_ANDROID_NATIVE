@@ -2,9 +2,9 @@ package com.example.ecommerce.util;
 
 import androidx.annotation.Nullable;
 
-/**
- * Kết quả của một lần tải dữ liệu: đang tải, thành công hoặc lỗi (kèm thông báo để hiển thị).
- */
+
+
+
 public class Resource<T> {
 
     public enum Status { LOADING, SUCCESS, ERROR }
