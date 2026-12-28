@@ -6,6 +6,7 @@ import android.view.ViewGroup;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.example.ecommerce.ui.common.CategoryStyle;
 import com.example.ecommerce.databinding.ItemCategoryCardBinding;
 import com.example.ecommerce.model.Category;
 
@@ -42,6 +43,7 @@ public class CategoryCardAdapter extends RecyclerView.Adapter<CategoryCardAdapte
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         final Category category = categories.get(position);
         holder.binding.categoryName.setText(category.getName());
+        CategoryStyle.showIcon(holder.binding.categoryIcon, category.getName());
 
         // Ghép tên các loại con thành một dòng: "Áo thun, Áo polo, Áo sơ mi"
         StringBuilder types = new StringBuilder();

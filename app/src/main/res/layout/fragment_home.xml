@@ -25,15 +25,18 @@
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
-                <com.google.android.material.imageview.ShapeableImageView
+                <!-- Ảnh đại diện: chữ cái đầu của tên -->
+                <TextView
+                    android:id="@+id/avatar"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
-                    android:background="@color/primary_light"
-                    android:importantForAccessibility="no"
-                    android:padding="12dp"
-                    android:src="@drawable/ic_person"
-                    app:tint="@color/primary"
-                    app:shapeAppearanceOverlay="@style/ShapeAppearance.App.Circle" />
+                    android:background="@drawable/bg_avatar"
+                    android:backgroundTint="@color/primary"
+                    android:gravity="center"
+                    android:text="K"
+                    android:textColor="@color/white"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -106,12 +109,46 @@
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_marginStart="12dp"
-                    android:background="@drawable/bg_search"
+                    android:background="@drawable/bg_filter_button"
                     android:contentDescription="@string/sort_name"
                     android:padding="13dp"
                     android:scaleType="fitCenter"
                     android:src="@drawable/ic_filter"
-                    app:tint="@color/primary" />
+                    app:tint="@color/white" />
+            </LinearLayout>
+
+            <include
+                android:id="@+id/banner"
+                layout="@layout/view_promo_banner"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp" />
+
+            <!-- 3 chấm dưới banner (mới có 1 banner) -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:layout_width="18dp"
+                    android:layout_height="6dp"
+                    android:background="@drawable/dot_active" />
+
+                <View
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/dot_inactive" />
+
+                <View
+                    android:layout_width="6dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="4dp"
+                    android:background="@drawable/dot_inactive" />
             </LinearLayout>
 
             <!-- Tiêu đề hàng chip danh mục + liên kết mở màn Danh mục -->
@@ -148,12 +185,6 @@
                 android:clipToPadding="false"
                 android:orientation="horizontal" />
 
-            <include
-                android:id="@+id/banner"
-                layout="@layout/view_promo_banner"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp" />
 
             <TextView
                 android:id="@+id/section_title"

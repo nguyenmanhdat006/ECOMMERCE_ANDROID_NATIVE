@@ -31,7 +31,7 @@
             android:background="@drawable/bg_tag_blue"
             android:paddingHorizontal="8dp"
             android:paddingVertical="3dp"
-            android:text="Ảnh chính"
+            android:text="Ảnh bìa"
             android:textColor="@color/white"
             android:textStyle="bold" />
     </FrameLayout>
