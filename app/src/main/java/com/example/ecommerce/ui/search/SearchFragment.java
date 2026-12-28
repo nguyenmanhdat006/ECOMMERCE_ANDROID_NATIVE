@@ -26,10 +26,6 @@ import com.example.ecommerce.viewmodel.ReviewChangesViewModel;
 
 import java.util.List;
 
-/**
- * Màn hình Tìm kiếm: gõ từ khóa, sắp xếp, lọc nâng cao, hoặc xem sản phẩm của một danh mục.
- * Nhận (không bắt buộc) từ khóa và danh mục qua arguments.
- */
 public class SearchFragment extends Fragment implements FilterBottomSheet.Listener {
 
     private FragmentSearchBinding binding;
