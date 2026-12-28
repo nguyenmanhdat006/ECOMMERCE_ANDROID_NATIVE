@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.account;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -27,7 +28,7 @@ public class AccountInfoFragment extends Fragment {
         binding = FragmentAccountInfoBinding.inflate(inflater, container, false);
         binding.editButton.setOnClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.editProfileFragment));
-        return binding.getRoot();
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override
@@ -35,7 +36,9 @@ public class AccountInfoFragment extends Fragment {
         super.onResume();
         User user = SessionManager.getUser();
         if (!SessionManager.isLoggedIn() || user == null) {
-            NavHostFragment.findNavController(this).popBackStack();
+            if (!Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+                NavHostFragment.findNavController(this).popBackStack();
+            }
             return;
         }
 

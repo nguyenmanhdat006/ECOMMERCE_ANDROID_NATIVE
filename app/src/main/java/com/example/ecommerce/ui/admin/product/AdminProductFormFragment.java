@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.admin.product;
 
+import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -45,7 +46,7 @@ public class AdminProductFormFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentAdminProductFormBinding.inflate(inflater, container, false);
-        return binding.getRoot();
+        return StateView.protect(this, binding.getRoot());
     }
 
     @Override

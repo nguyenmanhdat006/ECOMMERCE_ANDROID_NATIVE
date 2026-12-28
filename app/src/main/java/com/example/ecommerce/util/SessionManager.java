@@ -68,12 +68,6 @@ public final class SessionManager {
         return GSON.fromJson(userJson, User.class);
     }
 
-    /** Đã đăng nhập bằng tài khoản quản trị chưa. */
-    public static boolean isAdmin() {
-        User user = getUser();
-        return user != null && user.isAdmin();
-    }
-
     public static LiveData<Boolean> expired() {
         return sessionExpired;
     }
@@ -89,6 +83,12 @@ public final class SessionManager {
         prefs.edit().clear().putBoolean(KEY_EXPIRED, true).apply();
         CheckoutSession.clear();
         sessionExpired.setValue(true);
+    }
+
+    /** Đã đăng nhập bằng tài khoản quản trị chưa. */
+    public static boolean isAdmin() {
+        User user = getUser();
+        return user != null && user.isAdmin();
     }
 
     public static void logout() {

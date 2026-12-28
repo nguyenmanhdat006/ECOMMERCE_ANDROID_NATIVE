@@ -56,7 +56,14 @@ public class UnreviewedFragment extends Fragment {
         if (SessionManager.isLoggedIn()) {
             viewModel.loadUnreviewed();
         } else {
-            showSignIn(getString(R.string.review_login_required));
+            if (Boolean.TRUE.equals(SessionManager.expired().getValue())) {
+                binding.itemList.setVisibility(View.GONE);
+                binding.reviewNote.setVisibility(View.GONE);
+                adapter.submit(Collections.emptyList());
+                binding.stateView.showLoginAgain(this);
+            } else {
+                showSignIn(getString(R.string.review_login_required));
+            }
         }
     }
 

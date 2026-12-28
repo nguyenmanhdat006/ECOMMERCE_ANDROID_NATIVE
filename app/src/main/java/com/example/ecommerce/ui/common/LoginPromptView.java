@@ -5,6 +5,12 @@ import android.util.AttributeSet;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import androidx.fragment.app.Fragment;
+
+import com.example.ecommerce.util.SessionManager;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 

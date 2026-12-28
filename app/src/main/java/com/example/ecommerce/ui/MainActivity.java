@@ -9,13 +9,10 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.navigation.NavController;
-import androidx.navigation.NavDestination;
-import androidx.navigation.NavOptions;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
 import com.example.ecommerce.R;
-import com.example.ecommerce.util.SessionManager;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 public class MainActivity extends AppCompatActivity {
@@ -50,42 +47,6 @@ public class MainActivity extends AppCompatActivity {
             boolean isTab = id == R.id.homeFragment || id == R.id.cartFragment
                     || id == R.id.ordersFragment || id == R.id.accountFragment;
             bottomNav.setVisibility(isTab ? View.VISIBLE : View.GONE);
-            // Kiểm tra cả ngăn xếp đã lưu khi đổi tab hoặc nhấn Quay lại.
-            if (Boolean.TRUE.equals(SessionManager.expired().getValue())) {
-                root.post(() -> {
-                    if (getLifecycle().getCurrentState().isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
-                            && Boolean.TRUE.equals(SessionManager.expired().getValue())) {
-                        showLoginIfRequired(controller);
-                    }
-                });
-            }
         });
-
-        // Các tab có sẵn LoginPromptView. Màn riêng tư phía trong cần bỏ dữ liệu phiên cũ.
-        SessionManager.expired().observe(this, expired -> {
-            if (expired) {
-                showLoginIfRequired(navController);
-            }
-        });
-    }
-
-    private void showLoginIfRequired(NavController controller) {
-        NavDestination screen = controller.getCurrentDestination();
-        if (screen == null) {
-            return;
-        }
-        int id = screen.getId();
-        if (id == R.id.homeFragment || id == R.id.cartFragment || id == R.id.ordersFragment
-                || id == R.id.accountFragment || id == R.id.loginFragment || id == R.id.registerFragment
-                || id == R.id.verifyFragment || id == R.id.sessionExpiredFragment
-                || id == R.id.categoryFragment || id == R.id.searchFragment
-                || id == R.id.productDetailFragment || id == R.id.reviewListFragment) {
-            return;
-        }
-        NavOptions options = new NavOptions.Builder()
-                .setPopUpTo(R.id.homeFragment, false)
-                .setLaunchSingleTop(true)
-                .build();
-        controller.navigate(R.id.sessionExpiredFragment, null, options);
     }
 }

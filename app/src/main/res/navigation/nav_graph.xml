@@ -55,10 +55,7 @@
         android:label="Viết đánh giá" />
 
     <!-- Đăng nhập, đăng ký -->
-    <fragment
-        android:id="@+id/sessionExpiredFragment"
-        android:name="com.example.ecommerce.ui.auth.SessionExpiredFragment"
-        android:label="@string/login_again" />
+
     <fragment
         android:id="@+id/loginFragment"
         android:name="com.example.ecommerce.ui.auth.LoginFragment"

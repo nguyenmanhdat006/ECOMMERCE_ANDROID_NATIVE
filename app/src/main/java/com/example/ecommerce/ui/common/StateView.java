@@ -1,5 +1,6 @@
 package com.example.ecommerce.ui.common;
 
+import android.view.ViewGroup;
 import android.content.Context;
 import android.util.AttributeSet;
 import android.view.LayoutInflater;
@@ -57,6 +58,22 @@ public class StateView extends FrameLayout {
     }
 
     /** Chỉ dùng ở màn yêu cầu đăng nhập. Lỗi mạng và lỗi máy chủ có thể tải lại. */
+    /** Giữ nguyên Fragment khi hết phiên, ẩn nội dung riêng tư của form đang mở. */
+    public static View protect(Fragment fragment, View content) {
+        FrameLayout container = new FrameLayout(content.getContext());
+        container.addView(content);
+        SessionManager.expired().observe(fragment.getViewLifecycleOwner(), expired -> {
+            if (!Boolean.TRUE.equals(expired)) return;
+            content.setVisibility(GONE);
+            if (container.getChildCount() > 1) return;
+            StateView state = new StateView(content.getContext(), null);
+            state.showLoginAgain(fragment);
+            container.addView(state, ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.MATCH_PARENT);
+        });
+        return container;
+    }
+
     public void showProtectedError(Fragment fragment, Resource<?> error, OnClickListener retry) {
         if (error.httpStatus == 401 || !SessionManager.isLoggedIn()) {
             showLoginAgain(fragment);
