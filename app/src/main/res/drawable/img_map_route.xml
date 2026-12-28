@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bản đồ minh hoạ ở tab Đang giao (không phải bản đồ thật) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="360dp"
+    android:height="150dp"
+    android:viewportWidth="360"
+    android:viewportHeight="150">
+    <path android:fillColor="#E8EEF8" android:pathData="M0,0h360v150h-360z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M0,34h360v10h-360z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M0,100h360v10h-360z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M74,0h10v150h-10z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M220,0h10v150h-10z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M290,0l12,0l-60,150l-12,0z" />
+    <path android:fillColor="#D6E8D5" android:pathData="M100,54h112v38h-112z" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M40,105H79V39H225L244,70"
+        android:strokeWidth="3.5"
+        android:strokeColor="#2F5BEA"
+        android:strokeLineCap="round" />
+    <path android:fillColor="#1B1F3B" android:pathData="M40,105m-7,0a7,7 0,1 0,14 0a7,7 0,1 0,-14 0" />
+    <path android:fillColor="#FFFFFF" android:pathData="M40,105m-3,0a3,3 0,1 0,6 0a3,3 0,1 0,-6 0" />
+    <path android:fillColor="#E5383B" android:pathData="M258,52c-9,0 -16,7 -16,16c0,12 16,28 16,28s16,-16 16,-28c0,-9 -7,-16 -16,-16z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M258,68m-5,0a5,5 0,1 0,10 0a5,5 0,1 0,-10 0" />
+</vector>

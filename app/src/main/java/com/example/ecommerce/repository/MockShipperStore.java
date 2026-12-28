@@ -12,6 +12,7 @@ import java.util.TimeZone;
 /**
  * DỮ LIỆU GIẢ cho shipper (USE_MOCK_DATA = true). Đăng nhập: shipper@example.com / Test@12345.
  * Có 3 đơn chờ lấy; đơn SE-20261225-008 giả như đã bị shipper khác nhận (bấm Nhận sẽ báo 409).
+ * Có sẵn 4 đơn đã xong (3 hôm nay, 1 cách đây 3 ngày) để tab Đã xong có dữ liệu.
  */
 final class MockShipperStore {
 
@@ -43,6 +44,45 @@ final class MockShipperStore {
         addItem(third, "Áo thun basic", "Trắng", "L", 2, 398000);
         addItem(third, "Mũ lưỡi trai", "Đen", "Free size", 1, 410000);
         ORDERS.add(third);
+
+        // Đơn đã xong: 3 hôm nay, 1 cách đây 3 ngày
+        ShipperOrder done1 = newOrder("mock-done-1", "SE-20261225-010", 50, "Hoàng Nam", "0901222333",
+                "15 Quảng An, Quận Tây Hồ, Hà Nội");
+        addItem(done1, "Áo polo pique", "Xanh navy", "L", 2, 698000);
+        markDone(done1, true, null, 40);
+        ORDERS.add(done1);
+
+        ShipperOrder done2 = newOrder("mock-done-2", "SE-20261225-006", 200, "Bùi Trang", "0904555666",
+                "3 Hàng Bài, Quận Hoàn Kiếm, Hà Nội");
+        addItem(done2, "Đầm suông tay lỡ", "Be", "M", 1, 890000);
+        done2.paymentMethod = "VNPAY"; // đã trả online, shipper không thu tiền
+        markDone(done2, true, null, 180);
+        ORDERS.add(done2);
+
+        ShipperOrder done3 = newOrder("mock-done-3", "SE-20261225-004", 260, "Ngô Hà", "0906777888",
+                "40 Lò Đúc, Quận Hai Bà Trưng, Hà Nội");
+        addItem(done3, "Áo thun basic", "Trắng", "L", 2, 808000);
+        markDone(done3, false, "Khách không nghe máy", 240);
+        ORDERS.add(done3);
+
+        ShipperOrder done4 = newOrder("mock-done-4", "SE-20261222-003", 3 * 24 * 60, "Phạm Hoa", "0908999000",
+                "88 Nguyễn Trãi, Quận Thanh Xuân, Hà Nội");
+        addItem(done4, "Áo sơ mi oxford tay dài", "Trắng", "M", 1, 459000);
+        markDone(done4, true, null, 3 * 24 * 60 - 30);
+        ORDERS.add(done4);
+    }
+
+    // Biến một đơn mẫu thành đơn đã giao xong (success) hoặc khách không nhận
+    private static void markDone(ShipperOrder order, boolean success, String note, int minutesAgo) {
+        if (success) {
+            order.status = "PAID";
+            order.paymentStatus = "PAID";
+        } else {
+            order.status = "REFUND";
+            order.deliveryNote = note;
+        }
+        order.amountToCollect = 0;
+        order.updatedAt = timeAgo(minutesAgo);
     }
 
     static List<ShipperOrder> available() {
