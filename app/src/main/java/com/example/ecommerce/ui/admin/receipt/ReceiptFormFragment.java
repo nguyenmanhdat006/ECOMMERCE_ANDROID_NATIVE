@@ -28,10 +28,10 @@ import java.util.Date;
 import java.util.List;
 import java.util.Locale;
 
-// B6.2 Tạo hoặc sửa phiếu nhập (Admin): số phiếu, nhà cung cấp, ghi chú và các dòng nhập
-// (mỗi dòng chọn một biến thể bằng VariantPickerSheet, rồi nhập số lượng và giá vốn).
-// Có receiptId truyền sang → màn Sửa (điền sẵn phiếu cũ); không có → màn Tạo mới.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm → lưu.
+
+
+
+
 public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.Listener {
 
     private static final String TAG_PICKER = "variant_picker";
@@ -39,7 +39,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
     private FragmentReceiptFormBinding binding;
     private AdminReceiptViewModel viewModel;
     private ReceiptLineAdapter lineAdapter;
-    private String receiptId; // null = tạo mới
+    private String receiptId;
 
     @Nullable
     @Override
@@ -72,9 +72,9 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         binding = null;
     }
 
-    // ---------------------------------------------------------------- chuẩn bị màn hình
 
-    // Danh sách dòng lấy từ ViewModel nên xoay màn hình không mất
+
+
     private void setupLines() {
         lineAdapter = new ReceiptLineAdapter(viewModel.getFormLines(), new ReceiptLineAdapter.Listener() {
             @Override
@@ -93,7 +93,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         binding.lineList.setAdapter(lineAdapter);
     }
 
-    // Tạo mới: đặt sẵn số phiếu gợi ý (sửa được). Chỉ đặt lần đầu mở, xoay màn hình không đặt lại.
+
     private void startCreating(@Nullable Bundle savedInstanceState) {
         binding.toolbar.setTitle("Tạo phiếu nhập");
         binding.saveButton.setText("Tạo phiếu");
@@ -104,7 +104,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         refreshLines();
     }
 
-    // Sửa: tải phiếu cũ rồi điền vào form (chỉ điền một lần)
+
     private void startEditing() {
         binding.toolbar.setTitle("Sửa phiếu nhập");
         binding.saveButton.setText("Lưu thay đổi");
@@ -130,7 +130,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         }
     }
 
-    // Điền phiếu cũ vào form. Backend chỉ cho sửa phiếu đang chờ duyệt.
+
     private void fillForm(Receipt receipt) {
         if (viewModel.isFormFilled()) {
             return;
@@ -147,7 +147,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
 
         viewModel.getFormLines().clear();
         for (Receipt.Item old : receipt.items) {
-            viewModel.getFormLines().add(copyLine(old)); // sao chép để sửa không ảnh hưởng phiếu đang xem
+            viewModel.getFormLines().add(copyLine(old));
         }
         lineAdapter.notifyDataSetChanged();
         refreshLines();
@@ -165,7 +165,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         return copy;
     }
 
-    // ---------------------------------------------------------------- các dòng nhập
+
 
     private void openPicker() {
         if (getChildFragmentManager().findFragmentByTag(TAG_PICKER) == null) {
@@ -173,7 +173,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         }
     }
 
-    // Người dùng chọn một biến thể trong hộp chọn → thêm thành một dòng mới
+
     @Override
     public void onVariantPicked(Product product, ProductVariant variant) {
         for (Receipt.Item line : viewModel.getFormLines()) {
@@ -195,14 +195,14 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         refreshLines();
     }
 
-    // Hiện hoặc ẩn dòng nhắc "chưa có sản phẩm" và tính lại tổng tiền
+
     private void refreshLines() {
         boolean isEmpty = viewModel.getFormLines().isEmpty();
         binding.linesEmpty.setVisibility(isEmpty ? View.VISIBLE : View.GONE);
         updateTotal();
     }
 
-    // Tổng tiền = cộng (số lượng x giá vốn) của mọi dòng
+
     private void updateTotal() {
         double total = 0;
         for (Receipt.Item line : viewModel.getFormLines()) {
@@ -211,14 +211,14 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         binding.totalText.setText(Formatters.vnd(total));
     }
 
-    // ---------------------------------------------------------------- lưu phiếu
+
 
     private void save() {
         String number = binding.numberInput.getText().toString().trim();
         String supplier = binding.supplierInput.getText().toString().trim();
         String notes = binding.notesInput.getText().toString().trim();
 
-        // Các ô bắt buộc: báo lỗi ngay dưới ô còn trống
+
         boolean valid = true;
         valid &= requireNotEmpty(binding.numberLayout, number);
         valid &= requireNotEmpty(binding.supplierLayout, supplier);
@@ -229,13 +229,13 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
             return;
         }
 
-        // Phiếu mới hoặc phiếu sửa đều giữ trạng thái "chờ duyệt"; duyệt/hủy làm ở màn chi tiết
+
         Receipt.Request request = Receipt.buildRequest(number, supplier, notes.isEmpty() ? null : notes,
                 Receipt.PENDING, viewModel.getFormLines());
         viewModel.saveReceipt(receiptId, request);
     }
 
-    // Phiếu phải có ít nhất một dòng, mỗi dòng số lượng lớn hơn 0
+
     private boolean areLinesValid() {
         List<Receipt.Item> lines = viewModel.getFormLines();
         if (lines.isEmpty()) {
@@ -252,7 +252,7 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
         return true;
     }
 
-    // Báo lỗi cho một ô nếu để trống. Trả về true nếu ô hợp lệ.
+
     private boolean requireNotEmpty(TextInputLayout layout, String value) {
         if (value.isEmpty()) {
             layout.setError("Không được để trống");
@@ -274,12 +274,12 @@ public class ReceiptFormFragment extends Fragment implements VariantPickerSheet.
                 binding.saveButton.setLoading(false);
                 viewModel.clearActionResult();
                 Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
-                AdminNav.backWithChange(this); // lưu xong: về màn trước và báo tải lại
+                AdminNav.backWithChange(this);
                 break;
             case ERROR:
                 binding.saveButton.setLoading(false);
                 viewModel.clearActionResult();
-                Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show(); // ví dụ "Số phiếu đã tồn tại"
+                Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
                 break;
         }
     }

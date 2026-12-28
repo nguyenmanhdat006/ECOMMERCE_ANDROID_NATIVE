@@ -3,10 +3,10 @@ package com.example.ecommerce.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Đơn hàng phía shipper (ShipperOrderResponse của backend).
- * status: SHIPPING = chờ lấy, WAIT_DELIVER = đang giao, PAID = giao thành công, REFUND = khách không nhận.
- */
+
+
+
+
 public class ShipperOrder {
     public String id;
     public String orderNumber;
@@ -16,10 +16,10 @@ public class ShipperOrder {
     public String paymentStatus;
     public String paymentMethod;
     public double totalAmount;
-    public double amountToCollect; // số tiền shipper phải thu của khách
+    public double amountToCollect;
     public String shippingAddress;
     public String notes;
-    public String deliveryNote;    // lý do giao thất bại
+    public String deliveryNote;
     public String customerName;
     public String customerPhone;
     public int itemCount;
@@ -34,7 +34,7 @@ public class ShipperOrder {
         public String thumbnail;
     }
 
-    /** Gửi lên khi báo kết quả giao. */
+
     public static class DeliveryResult {
         public boolean success;
         public String note;

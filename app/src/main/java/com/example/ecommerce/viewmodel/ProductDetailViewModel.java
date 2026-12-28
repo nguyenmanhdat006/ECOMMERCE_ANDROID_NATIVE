@@ -13,12 +13,12 @@ import com.example.ecommerce.util.Resource;
 
 import retrofit2.Call;
 
-/**
- * Quản lý thông tin chi tiết sản phẩm và các thuộc tính mua sắm (Màu, Size, Số lượng).
- */
+
+
+
 public class ProductDetailViewModel extends ViewModel {
 
-    /** Đơn vị trạng thái lựa chọn của người mua. */
+
     public static class Selection {
         @Nullable public final String size;
         @Nullable public final String color;
@@ -48,7 +48,7 @@ public class ProductDetailViewModel extends ViewModel {
 
     public LiveData<Selection> getSelection() { return selection; }
 
-    /** Tải thông tin chi tiết của sản phẩm theo mã định danh. */
+
     public void load(String productId) {
         Resource<Product> current = product.getValue();
         if (productId.equals(loadedId) && current != null && current.status == Resource.Status.SUCCESS) {
@@ -79,7 +79,7 @@ public class ProductDetailViewModel extends ViewModel {
         });
     }
 
-    /** Xử lý việc chọn hoặc bỏ chọn kích thước sản phẩm. */
+
     public void selectSize(String size) {
         Product targetProduct = currentProduct();
         Selection currSelection = selection.getValue();
@@ -94,7 +94,7 @@ public class ProductDetailViewModel extends ViewModel {
         selection.setValue(build(targetProduct, updatedSize, color, 1));
     }
 
-    /** Xử lý việc chọn hoặc bỏ chọn màu sắc sản phẩm. */
+
     public void selectColor(String color) {
         Product targetProduct = currentProduct();
         Selection currSelection = selection.getValue();
@@ -118,7 +118,7 @@ public class ProductDetailViewModel extends ViewModel {
         selection.setValue(new Selection(currSelection.size, currSelection.color, validQty, currSelection.variant));
     }
 
-    /** Kiểm tra xem kích cỡ còn sẵn hàng hay không. */
+
     public boolean isSizeAvailable(Product prod, String sizeVal) {
         Selection currSel = selection.getValue();
         String colorVal = currSel == null ? null : currSel.color;
@@ -131,7 +131,7 @@ public class ProductDetailViewModel extends ViewModel {
         return false;
     }
 
-    /** Kiểm tra xem màu sắc còn sẵn hàng hay không. */
+
     public boolean isColorAvailable(Product prod, String colorVal) {
         Selection currSel = selection.getValue();
         String sizeVal = currSel == null ? null : currSel.size;

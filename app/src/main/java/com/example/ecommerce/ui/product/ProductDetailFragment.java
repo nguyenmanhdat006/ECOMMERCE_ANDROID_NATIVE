@@ -45,16 +45,16 @@ import com.google.android.material.tabs.TabLayoutMediator;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Chi tiết sản phẩm: ảnh trượt + header nổi (back, giỏ), giá/tên/thương hiệu/điểm, hàng "Phân loại",
- * mô tả thu gọn, đánh giá nổi bật, thanh "Thêm vào giỏ" + "Mua ngay".
- * Chọn màu, size, số lượng ngay trên trang. Bấm nút ở đáy khi chưa chọn đủ thì mở {@link VariantSheetFragment}.
- * Nhận id sản phẩm qua Bundle (khóa Constants.ARG_PRODUCT_ID).
- */
+
+
+
+
+
+
 public class ProductDetailFragment extends Fragment implements VariantSheetFragment.Listener {
 
     private static final String TAG_SHEET = "variant_sheet";
-    /** Câu BaseRepository trả về khi API báo 404. */
+
     private static final String NOT_FOUND = "Không tìm thấy dữ liệu.";
     private static final int DESCRIPTION_LINES = 3;
     private static final int PREVIEW_REVIEWS = 2;
@@ -117,7 +117,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         });
     }
 
-    /** Mỗi lần quay lại màn hình: cập nhật đánh giá (có thể vừa viết) và số lượng trong giỏ. */
+
     @Override
     public void onResume() {
         super.onResume();
@@ -135,7 +135,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         binding = null;
     }
 
-    // ---------------------------------------------------------------- trạng thái (khối 7)
+
 
     private void renderProduct(Resource<Product> resource) {
         switch (resource.status) {
@@ -167,7 +167,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         binding.bottomBar.setVisibility(v);
     }
 
-    // ---------------------------------------------------------------- khối 1, 2, 4
+
 
     private void bindProduct(Product p) {
         updateFavoriteIcon();
@@ -193,7 +193,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         }
     }
 
-    /** "★ 4.6 (128 đánh giá)"; chưa có điểm lẫn đánh giá thì hiện "Chưa có đánh giá" (không có sao). */
+
     private void renderRating() {
         if (binding == null || product == null) {
             return;
@@ -216,7 +216,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
                 : Formatters.rating(rating));
     }
 
-    /** Mô tả thu gọn 3 dòng; chỉ hiện "Xem thêm" khi nội dung thật sự bị cắt. */
+
     private void applyDescriptionState() {
         TextView text = binding.description;
         text.setMaxLines(descriptionExpanded ? Integer.MAX_VALUE : DESCRIPTION_LINES);
@@ -241,7 +241,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         });
     }
 
-    // ---------------------------------------------------------------- khối 3 và 6
+
 
     private void renderSelection(@Nullable Selection s) {
         if (binding == null || product == null || s == null) {
@@ -261,7 +261,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         binding.bottomBar.setSecondaryEnabled(!soldOut);
     }
 
-    // Hàng chấm màu. Bấm một chấm thì gọi viewModel.selectColor (bấm lại để bỏ chọn)
+
     private void showColors(Selection s) {
         List<String> colors = product.getColors();
         if (colors.isEmpty()) {
@@ -293,7 +293,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         }
     }
 
-    // Hàng ô size. Size hết hàng bị gạch ngang và không bấm được
+
     private void showSizes(Selection s) {
         List<String> sizes = product.getSizes();
         if (sizes.isEmpty()) {
@@ -321,7 +321,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         }
     }
 
-    // Dòng tồn kho dưới hàng size
+
     private void showStock(Selection s, boolean soldOut) {
         String text;
         int colorId;
@@ -342,7 +342,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         binding.stockText.setTextColor(ContextCompat.getColor(requireContext(), colorId));
     }
 
-    // Đã chọn đủ màu và size thì thêm luôn vào giỏ; chưa đủ thì mở bảng chọn để chọn nốt
+
     private void onAddToCartClicked() {
         Selection s = viewModel.getSelection().getValue();
         if (s == null || s.variant == null) {
@@ -391,9 +391,9 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         VariantSheetFragment.newInstance(mode).show(getChildFragmentManager(), TAG_SHEET);
     }
 
-    // ---------------------------------------------------------------- khối 5: đánh giá nổi bật
 
-    /** Chỉ cập nhật khi tải xong; đang tải hoặc lỗi thì giữ nguyên cái đang hiện. */
+
+
     private void renderReviewResult(@Nullable Resource<List<Review>> result) {
         if (result == null || result.status != Resource.Status.SUCCESS) {
             return;
@@ -444,7 +444,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         NavHostFragment.findNavController(this).navigate(R.id.reviewListFragment, args);
     }
 
-    // ---------------------------------------------------------------- yêu thích, chia sẻ
+
 
     private void toggleFavorite() {
         if (product == null) {
@@ -474,7 +474,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         startActivity(Intent.createChooser(intent, getString(R.string.share_product)));
     }
 
-    // ---------------------------------------------------------------- VariantSheetFragment.Listener
+
 
     @Override
     public void onAddedToCart() {
@@ -486,7 +486,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
                 .show();
     }
 
-    /** "Mua ngay": bỏ qua giỏ hàng, sang thẳng Thanh toán với biến thể và số lượng đã chọn. */
+
     @Override
     public void onBuyNow() {
         Selection s = viewModel.getSelection().getValue();
@@ -497,10 +497,10 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
         item.variantId = s.variant.getId();
         item.productName = product.getName();
         item.imageUrl = product.getCoverUrl();
-        item.variantText = s.color + ", " + s.size; // cùng thứ tự "màu, size" như giỏ hàng
+        item.variantText = s.color + ", " + s.size;
         item.price = product.getPrice();
         item.quantity = s.quantity;
-        item.cartItemId = null; // không đi qua giỏ hàng
+        item.cartItemId = null;
 
         List<CheckoutSession.Item> items = new ArrayList<>();
         items.add(item);
@@ -510,7 +510,7 @@ public class ProductDetailFragment extends Fragment implements VariantSheetFragm
 
     @Override
     public void onLoginRequired() {
-        AuthGuard.requireLogin(this); // chưa đăng nhập: báo và mở màn Đăng nhập
+        AuthGuard.requireLogin(this);
     }
 
     private void selectBottomTab(int tabId) {

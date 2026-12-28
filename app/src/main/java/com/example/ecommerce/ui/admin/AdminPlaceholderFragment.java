@@ -13,8 +13,8 @@ import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminPlaceholderBinding;
 import com.example.ecommerce.util.Constants;
 
-// Màn chờ cho chức năng quản trị chưa làm: hiện tên màn và người phụ trách.
-// Tên và người phụ trách khai báo sẵn trong nav_graph.xml (thẻ argument).
+
+
 public class AdminPlaceholderFragment extends Fragment {
 
     private FragmentAdminPlaceholderBinding binding;

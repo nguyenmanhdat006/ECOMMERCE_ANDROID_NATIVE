@@ -44,7 +44,7 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         viewModel = new ViewModelProvider(this).get(ProductListViewModel.class);
 
-        // Đọc điều kiện ban đầu do màn hình trước truyền sang (có thể không có)
+
         Bundle args = getArguments();
         String keyword = (args == null) ? null : args.getString(Constants.ARG_KEYWORD);
         String categoryId = (args == null) ? null : args.getString(Constants.ARG_CATEGORY_ID);
@@ -68,7 +68,7 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         if (keyword != null) {
             binding.searchHeader.setQuery(keyword);
         } else if (categoryId == null) {
-            binding.searchHeader.focusInput(); // mở từ ô tìm ở Trang chủ: bật bàn phím luôn
+            binding.searchHeader.focusInput();
         }
         binding.searchHeader.setOnQueryChangeListener(query -> viewModel.setKeyword(query));
         binding.searchHeader.setOnFilterClickListener(v ->
@@ -76,11 +76,11 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         binding.filterSummary.setOnClickListener(v ->
                 FilterBottomSheet.show(getChildFragmentManager(), viewModel.getFilter()));
 
-        // Nút sắp xếp
+
         binding.sortButton.setText(sortLabel());
         binding.sortButton.setOnClickListener(v -> showSortMenu());
 
-        // Chip danh mục đang lọc: bấm vào để bỏ lọc danh mục
+
         if (categoryName != null && viewModel.getFilter().categoryId != null) {
             binding.categoryChip.setText(categoryName + "  ✕");
             binding.categoryChip.setVisibility(View.VISIBLE);
@@ -97,7 +97,7 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         binding.productList.setLayoutManager(layoutManager);
         binding.productList.setAdapter(adapter);
 
-        // Cuộn gần tới cuối thì tải thêm
+
         binding.productList.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
@@ -134,14 +134,14 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         }
     }
 
-    /** Khi người dùng bấm "Áp dụng" trong bảng lọc. */
+
     @Override
     public void onFilterApplied(ProductFilter filter) {
         viewModel.applyAdvancedFilter(filter);
         showFilterSummary();
     }
 
-    // "Lọc" hoặc "Lọc · 3"; đang có bộ lọc thì nút màu xanh
+
     private void showFilterSummary() {
         int count = viewModel.getFilter().countActive();
         if (count == 0) {
@@ -152,9 +152,9 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         binding.filterSummary.setSelected(count > 0);
     }
 
-    // "16 kết quả cho “áo”"
+
     private void showResultCount(int loadedCount) {
-        int total = viewModel.getTotalItems();
+        int total = viewModel.getTotalItemCount();
         if (total < loadedCount) {
             total = loadedCount;
         }
@@ -186,7 +186,7 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         popup.show();
     }
 
-    /** Tên cách sắp xếp đang dùng để hiện trên nút. */
+
     private String sortLabel() {
         ProductFilter filter = viewModel.getFilter();
         if ("price".equals(filter.sortBy)) {

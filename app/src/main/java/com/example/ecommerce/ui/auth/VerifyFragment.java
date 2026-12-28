@@ -187,7 +187,7 @@ public class VerifyFragment extends Fragment {
                 startCountdown();
                 binding.errorText.setVisibility(View.GONE);
 
-                // Mã cũ không còn dùng được sau khi gửi lại mã.
+
                 binding.codeInput.setText("");
 
                 String message = "Đã gửi mã mới. Kiểm tra email và Spam.";
@@ -257,7 +257,7 @@ public class VerifyFragment extends Fragment {
         resending = false;
     }
 
-    /** Một ô nhập chung để dán cả mã, mỗi chữ số được vẽ trong một khung riêng. */
+
     public static class CodeInput extends AppCompatEditText {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final float dp = getResources().getDisplayMetrics().density;

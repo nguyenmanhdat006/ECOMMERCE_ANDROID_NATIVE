@@ -13,7 +13,7 @@
         app:showBack="false"
         app:title="Đơn hàng của tôi" />
 
-    <!-- Các tab lọc theo trạng thái, cuộn ngang -->
+
     <HorizontalScrollView
         android:id="@+id/tabs_scroll"
         android:layout_width="match_parent"

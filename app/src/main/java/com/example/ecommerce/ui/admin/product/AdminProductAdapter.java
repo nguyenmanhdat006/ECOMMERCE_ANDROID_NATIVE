@@ -1,12 +1,9 @@
 package com.example.ecommerce.ui.admin.product;
 
-import android.content.Context;
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
@@ -18,7 +15,7 @@ import com.example.ecommerce.model.Product;
 import com.example.ecommerce.util.Formatters;
 import com.example.ecommerce.util.ImageUrls;
 
-// Một dòng sản phẩm trong danh sách quản trị: ảnh nhỏ, tên, thương hiệu, giá và tồn kho.
+
 public class AdminProductAdapter extends ListAdapter<Product, AdminProductAdapter.ViewHolder> {
 
     public interface OnProductClickListener {
@@ -43,9 +40,9 @@ public class AdminProductAdapter extends ListAdapter<Product, AdminProductAdapte
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Product product = getItem(position);
         holder.binding.productName.setText(product.getName());
-        holder.binding.productInfo.setText(product.getBrand());
+        holder.binding.productMeta.setText(metaText(product));
         holder.binding.productPrice.setText(Formatters.vnd(product.getPrice()));
-        showStock(holder.binding, product);
+        bindStock(holder, product);
         Glide.with(holder.binding.productImage)
                 .load(ImageUrls.fix(product.getCoverUrl()))
                 .placeholder(R.drawable.ic_image)
@@ -54,33 +51,38 @@ public class AdminProductAdapter extends ListAdapter<Product, AdminProductAdapte
         holder.itemView.setOnClickListener(v -> listener.onProductClick(product));
     }
 
-    // Nhãn tồn kho: "Kho 27" (xanh), "Sắp hết · 3" (đỏ), "Hết hàng" (xám)
-    private void showStock(ItemAdminProductBinding binding, Product product) {
+    private String metaText(Product product) {
+        String brand = product.getBrand();
+        String type = product.getCategoryTypeName();
+        String label = brand == null || brand.trim().isEmpty() ? type : brand;
+        int variantCount = product.getVariants().size();
+        if (variantCount > 0) {
+            return (label == null || label.trim().isEmpty() ? "" : label + " · ")
+                    + variantCount + " biến thể";
+        }
+        return label == null ? "" : label;
+    }
+
+    private void bindStock(ViewHolder holder, Product product) {
         if (!product.hasStockInfo()) {
-            binding.productStock.setVisibility(View.GONE);
+            holder.binding.stockBadge.setVisibility(android.view.View.GONE);
             return;
         }
-        binding.productStock.setVisibility(View.VISIBLE);
-
-        Context context = binding.getRoot().getContext();
         int stock = product.getTotalStock();
-        int textColor;
-        int backgroundColor;
-        if (stock == 0) {
-            binding.productStock.setText("Hết hàng");
-            textColor = R.color.text_secondary;
-            backgroundColor = R.color.gray_fill;
+        holder.binding.stockBadge.setVisibility(android.view.View.VISIBLE);
+        if (stock <= 0) {
+            holder.binding.stockBadge.setText("Hết hàng");
+            holder.binding.stockBadge.setBackgroundResource(R.drawable.bg_stock_empty);
+            holder.binding.stockBadge.setTextColor(holder.itemView.getContext().getColor(R.color.text_secondary));
         } else if (stock <= 5) {
-            binding.productStock.setText("Sắp hết · " + stock);
-            textColor = R.color.danger;
-            backgroundColor = R.color.danger_bg;
+            holder.binding.stockBadge.setText("Sắp hết · " + stock);
+            holder.binding.stockBadge.setBackgroundResource(R.drawable.bg_stock_low);
+            holder.binding.stockBadge.setTextColor(holder.itemView.getContext().getColor(R.color.warning));
         } else {
-            binding.productStock.setText("Kho " + stock);
-            textColor = R.color.success;
-            backgroundColor = R.color.success_bg;
+            holder.binding.stockBadge.setText("Kho " + stock);
+            holder.binding.stockBadge.setBackgroundResource(R.drawable.bg_stock_ok);
+            holder.binding.stockBadge.setTextColor(holder.itemView.getContext().getColor(R.color.success));
         }
-        binding.productStock.setTextColor(ContextCompat.getColor(context, textColor));
-        binding.productStock.setBackgroundTintList(ContextCompat.getColorStateList(context, backgroundColor));
     }
 
     static class ViewHolder extends RecyclerView.ViewHolder {
@@ -101,7 +103,11 @@ public class AdminProductAdapter extends ListAdapter<Product, AdminProductAdapte
         @Override
         public boolean areContentsTheSame(@NonNull Product oldItem, @NonNull Product newItem) {
             return oldItem.getName().equals(newItem.getName())
-                    && oldItem.getPrice() == newItem.getPrice();
+                    && oldItem.getPrice() == newItem.getPrice()
+                    && oldItem.getTotalStock() == newItem.getTotalStock()
+                    && oldItem.getVariants().size() == newItem.getVariants().size()
+                    && java.util.Objects.equals(oldItem.getBrand(), newItem.getBrand())
+                    && java.util.Objects.equals(oldItem.getCategoryTypeName(), newItem.getCategoryTypeName());
         }
     };
 }

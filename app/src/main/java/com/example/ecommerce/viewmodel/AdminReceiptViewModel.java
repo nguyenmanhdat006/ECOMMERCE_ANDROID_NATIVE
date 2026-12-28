@@ -8,12 +8,13 @@ import com.example.ecommerce.model.Receipt;
 import com.example.ecommerce.repository.AdminReceiptRepository;
 import com.example.ecommerce.repository.RepositoryCallback;
 import com.example.ecommerce.util.Resource;
+import com.example.ecommerce.util.Constants;
 
 import java.util.ArrayList;
 import java.util.List;
 
-// Dữ liệu cho các màn quản lý phiếu nhập kho (Admin): danh sách, chi tiết, form tạo/sửa.
-// Luồng thao tác: màn hình gọi save.../delete... → actionResult: LOADING → SUCCESS hoặc ERROR.
+
+
 public class AdminReceiptViewModel extends ViewModel {
 
     private final AdminReceiptRepository repository = new AdminReceiptRepository();
@@ -21,12 +22,17 @@ public class AdminReceiptViewModel extends ViewModel {
     private final MutableLiveData<Resource<List<Receipt>>> receipts = new MutableLiveData<>();
     private final MutableLiveData<Resource<Receipt>> receipt = new MutableLiveData<>();
 
-    // Kết quả thao tác Lưu, Duyệt, Hủy, Xóa...: SUCCESS kèm câu thông báo, ERROR kèm câu lỗi
-    private final MutableLiveData<Resource<String>> actionResult = new MutableLiveData<>();
 
-    // Các dòng đang nhập ở form tạo/sửa phiếu. Để trong ViewModel nên xoay màn hình không mất.
+    private final MutableLiveData<Resource<String>> actionResult = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> loadingMore = new MutableLiveData<>(false);
+
+
     private final List<Receipt.Item> formLines = new ArrayList<>();
-    private boolean isFormFilled = false; // đã điền sẵn dữ liệu phiếu cũ vào form chưa (khi sửa)
+    private boolean isFormFilled = false;
+    private final List<Receipt> loadedReceipts = new ArrayList<>();
+    private int currentPage = 0;
+    private boolean hasNextPage = false;
+    private boolean isLoading = false;
 
     public LiveData<Resource<List<Receipt>>> getReceipts() {
         return receipts;
@@ -38,6 +44,10 @@ public class AdminReceiptViewModel extends ViewModel {
 
     public LiveData<Resource<String>> getActionResult() {
         return actionResult;
+    }
+
+    public LiveData<Boolean> getLoadingMore() {
+        return loadingMore;
     }
 
     public List<Receipt.Item> getFormLines() {
@@ -52,26 +62,75 @@ public class AdminReceiptViewModel extends ViewModel {
         isFormFilled = filled;
     }
 
-    // Màn hình xử lý xong kết quả thì xóa đi, để xoay màn hình không báo lại lần nữa
+
     public void clearActionResult() {
         actionResult.setValue(null);
     }
 
-    // ==================== Tải dữ liệu ====================
+
 
     public void loadReceipts() {
+        loadedReceipts.clear();
+        currentPage = 0;
+        hasNextPage = false;
         receipts.setValue(Resource.<List<Receipt>>loading());
-        repository.getReceipts(new ResourceCallback<>(receipts));
+        fetchReceiptsPage(0);
+    }
+
+    public void loadMoreReceipts() {
+        if (isLoading || !hasNextPage) {
+            return;
+        }
+        loadingMore.setValue(true);
+        fetchReceiptsPage(currentPage + 1);
+    }
+
+    private void fetchReceiptsPage(final int pageToLoad) {
+        isLoading = true;
+        repository.getReceipts(pageToLoad, Constants.PAGE_SIZE, new RepositoryCallback<List<Receipt>>() {
+            @Override
+            public void onSuccess(List<Receipt> result) {
+                currentPage = pageToLoad;
+                isLoading = false;
+                loadingMore.setValue(false);
+                if (result != null) {
+                    loadedReceipts.addAll(result);
+                    hasNextPage = result.size() >= Constants.PAGE_SIZE;
+                } else {
+                    hasNextPage = false;
+                }
+                receipts.setValue(Resource.success(new ArrayList<>(loadedReceipts)));
+            }
+
+            @Override
+            public void onError(String message) {
+                isLoading = false;
+                loadingMore.setValue(false);
+                if (loadedReceipts.isEmpty()) {
+                    receipts.setValue(Resource.<List<Receipt>>error(message));
+                }
+            }
+        });
     }
 
     public void loadReceipt(String receiptId) {
         receipt.setValue(Resource.<Receipt>loading());
-        repository.getReceipt(receiptId, new ResourceCallback<>(receipt));
+        repository.getReceipt(receiptId, new RepositoryCallback<Receipt>() {
+            @Override
+            public void onSuccess(Receipt result) {
+                receipt.setValue(Resource.success(result));
+            }
+
+            @Override
+            public void onError(String message) {
+                receipt.setValue(Resource.<Receipt>error(message));
+            }
+        });
     }
 
-    // ==================== Thao tác ====================
 
-    // receiptId = null: tạo phiếu mới. Có receiptId: sửa phiếu đang chờ duyệt.
+
+
     public void saveReceipt(String receiptId, Receipt.Request request) {
         startAction();
         if (receiptId == null) {
@@ -81,8 +140,8 @@ public class AdminReceiptViewModel extends ViewModel {
         }
     }
 
-    // Duyệt (APPROVED) hoặc hủy (CANCELLED) một phiếu đang chờ duyệt.
-    // Backend nhận cả phiếu cùng trạng thái mới nên ta gửi lại đủ thông tin phiếu hiện tại.
+
+
     public void changeStatus(Receipt current, String newStatus) {
         startAction();
         Receipt.Request request = Receipt.buildRequest(current.receiptNumber, current.supplierName,

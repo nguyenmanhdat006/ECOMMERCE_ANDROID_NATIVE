@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Một đơn chờ lấy: mã đơn + thời gian, địa chỉ, khách + số món, tiền cần thu, nút Nhận đơn -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/card"
     android:layout_width="match_parent"

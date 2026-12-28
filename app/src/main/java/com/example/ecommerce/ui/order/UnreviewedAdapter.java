@@ -13,7 +13,7 @@ import com.example.ecommerce.util.Formatters;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Danh sách sản phẩm đã mua nhưng chưa đánh giá, mỗi dòng có nút "Đánh giá". */
+
 public class UnreviewedAdapter extends RecyclerView.Adapter<UnreviewedAdapter.ViewHolder> {
 
     public interface OnReviewClickListener {

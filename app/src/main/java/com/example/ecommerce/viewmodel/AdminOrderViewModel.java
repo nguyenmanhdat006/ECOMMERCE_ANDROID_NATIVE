@@ -8,13 +8,15 @@ import com.example.ecommerce.model.Order;
 import com.example.ecommerce.repository.AdminOrderRepository;
 import com.example.ecommerce.repository.OrderRepository;
 import com.example.ecommerce.repository.RepositoryCallback;
+import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 
+import java.util.ArrayList;
 import java.util.List;
 
-// Dữ liệu cho các màn quản lý đơn hàng (Admin): danh sách mọi đơn, chi tiết một đơn,
-// và các thao tác đổi trạng thái, đổi trạng thái thanh toán, xóa đơn.
-// Luồng thao tác: màn hình gọi change.../delete... → actionResult: LOADING → SUCCESS hoặc ERROR.
+
+
+
 public class AdminOrderViewModel extends ViewModel {
 
     private final AdminOrderRepository adminRepository = new AdminOrderRepository();
@@ -23,7 +25,7 @@ public class AdminOrderViewModel extends ViewModel {
     private final MutableLiveData<Resource<List<Order>>> orders = new MutableLiveData<>();
     private final MutableLiveData<Resource<Order>> order = new MutableLiveData<>();
 
-    // Kết quả thao tác đổi trạng thái, xóa...: SUCCESS kèm câu thông báo, ERROR kèm câu lỗi
+
     private final MutableLiveData<Resource<String>> actionResult = new MutableLiveData<>();
 
     public LiveData<Resource<List<Order>>> getOrders() {
@@ -38,26 +40,84 @@ public class AdminOrderViewModel extends ViewModel {
         return actionResult;
     }
 
-    // Màn hình xử lý xong kết quả thì xóa đi, để xoay màn hình không báo lại lần nữa
+
     public void clearActionResult() {
         actionResult.setValue(null);
     }
 
-    // ==================== Tải dữ liệu ====================
+    private final List<Order> loadedOrders = new ArrayList<>();
+    private int currentPage = 0;
+    private boolean hasNextPage = false;
+    private boolean isLoading = false;
+    private final MutableLiveData<Boolean> loadingMore = new MutableLiveData<>(false);
+
+    public LiveData<Boolean> getLoadingMore() {
+        return loadingMore;
+    }
+
+
 
     public void loadOrders() {
+        loadedOrders.clear();
+        hasNextPage = false;
         orders.setValue(Resource.<List<Order>>loading());
-        adminRepository.getAllOrders(new ResourceCallback<>(orders));
+        fetchOrdersPage(0);
+    }
+
+    public void loadMoreOrders() {
+        if (isLoading || !hasNextPage) {
+            return;
+        }
+        loadingMore.setValue(true);
+        fetchOrdersPage(currentPage + 1);
+    }
+
+    private void fetchOrdersPage(final int pageToLoad) {
+        isLoading = true;
+        adminRepository.getAllOrders(pageToLoad, Constants.PAGE_SIZE, new RepositoryCallback<List<Order>>() {
+            @Override
+            public void onSuccess(List<Order> result) {
+                currentPage = pageToLoad;
+                isLoading = false;
+                loadingMore.setValue(false);
+                if (result != null) {
+                    loadedOrders.addAll(result);
+                    hasNextPage = result.size() >= Constants.PAGE_SIZE;
+                } else {
+                    hasNextPage = false;
+                }
+                orders.setValue(Resource.success(new ArrayList<>(loadedOrders)));
+            }
+
+            @Override
+            public void onError(String message) {
+                isLoading = false;
+                loadingMore.setValue(false);
+                if (loadedOrders.isEmpty()) {
+                    orders.setValue(Resource.<List<Order>>error(message));
+                }
+            }
+        });
     }
 
     public void loadOrder(String orderId) {
         order.setValue(Resource.<Order>loading());
-        orderRepository.getOrder(orderId, new ResourceCallback<>(order));
+        orderRepository.getOrder(orderId, new RepositoryCallback<Order>() {
+            @Override
+            public void onSuccess(Order result) {
+                order.setValue(Resource.success(result));
+            }
+
+            @Override
+            public void onError(String message) {
+                order.setValue(Resource.<Order>error(message));
+            }
+        });
     }
 
-    // ==================== Thao tác ====================
 
-    // Đổi trạng thái đơn. Backend chỉ chấp nhận chuyển theo luồng hợp lệ (xem OrderFlow).
+
+
     public void changeStatus(String orderId, String newStatus) {
         startAction();
         adminRepository.updateStatus(orderId, newStatus, actionCallback("Đã đổi trạng thái đơn hàng"));
@@ -77,7 +137,7 @@ public class AdminOrderViewModel extends ViewModel {
         actionResult.setValue(Resource.<String>loading());
     }
 
-    // Kết quả chung của mọi thao tác: thành công thì báo câu thông báo, lỗi thì báo câu lỗi
+
     private RepositoryCallback<Void> actionCallback(final String successMessage) {
         return new RepositoryCallback<Void>() {
             @Override

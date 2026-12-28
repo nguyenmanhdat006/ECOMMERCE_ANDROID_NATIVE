@@ -367,7 +367,7 @@ td{padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}
 <tr><td>4</td><td>Danh sách sản phẩm</td><td><span class="tag">C8</span></td><td>Nút Đánh giá chỉ hiện khi đơn đã hoàn thành (PAID) và dòng chưa đánh giá (<code>isReviewed=false</code>).</td></tr>
 <tr><td>5</td><td>Thanh toán và tổng</td><td>–</td><td>Chỉ đọc.</td></tr>
 </table>
-<div class="note"><b>Lưu ý:</b> Backend chỉ cho Admin đổi trạng thái đơn, nên khách chưa thể tự hủy đơn. Giai đoạn đầu không có nút "Hủy đơn" (muốn có cần bổ sung API ở backend). Vì vậy cũng chưa cần dialog xác nhận ở màn này.</div>
+<div class="note"><b>Lưu ý:</b> Khách có thể hủy đơn đang chờ xác nhận. Nút hủy chỉ hiện khi đơn còn ở trạng thái <code>PENDING</code> và cần hộp thoại xác nhận.</div>
 </div></div></section>
 <section class="scr" id="unreviewed"><div class="sh"><h2>17. Đơn chưa đánh giá</h2><span class="grp">Đơn hàng</span></div>
 <div class="meta"><b>API:</b> <code>GET /api/orders/unreviewed</code></div><div class="meta"><b>Điều hướng:</b> Nút Đánh giá → Viết đánh giá.</div>

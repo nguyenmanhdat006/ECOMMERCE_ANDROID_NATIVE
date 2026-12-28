@@ -1,81 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- B4.2 Thêm, sửa sản phẩm và B4.3 Xóa sản phẩm (Admin) -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@color/background"
     android:orientation="vertical">
 
-    <!-- Thanh đầu + nút thùng rác bên phải (chỉ hiện khi sửa) -->
-    <FrameLayout
+    <com.example.ecommerce.ui.common.AppToolbar
+        android:id="@+id/toolbar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
-
-        <com.example.ecommerce.ui.common.AppToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/screen_padding"
-            android:paddingVertical="8dp" />
-
-        <ImageButton
-            android:id="@+id/delete_button"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_gravity="end|center_vertical"
-            android:layout_marginEnd="12dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="Xóa sản phẩm"
-            android:padding="10dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_delete"
-            app:tint="@color/danger" />
-    </FrameLayout>
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/screen_padding"
+        android:paddingVertical="8dp" />
 
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="false">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="@dimen/screen_padding"
-            android:paddingBottom="24dp">
+            android:paddingHorizontal="16dp"
+            android:paddingTop="2dp"
+            android:paddingBottom="16dp">
 
-            <!-- Dãy ảnh nhỏ + ô "+ Ảnh" (chỉ hiện khi sửa); bấm để mở màn Ảnh sản phẩm -->
             <HorizontalScrollView
-                android:id="@+id/image_strip_scroll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:clipToPadding="false"
+                android:overScrollMode="never"
                 android:scrollbars="none">
 
                 <LinearLayout
+                    android:id="@+id/image_preview_row"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <LinearLayout
-                        android:id="@+id/image_strip"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal" />
-
-                    <TextView
-                        android:id="@+id/images_button"
-                        android:layout_width="72dp"
-                        android:layout_height="72dp"
-                        android:background="@drawable/bg_add_image_tile"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:text="+ Ảnh"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp"
-                        android:textStyle="bold" />
-                </LinearLayout>
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
             </HorizontalScrollView>
 
             <com.google.android.material.textfield.TextInputLayout
@@ -83,7 +49,7 @@
                 style="@style/Widget.App.TextInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="4dp"
                 android:hint="Tên sản phẩm">
 
                 <com.google.android.material.textfield.TextInputEditText
@@ -93,122 +59,116 @@
                     android:inputType="textCapSentences" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Danh mục | Loại -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/category_layout"
-                style="@style/Widget.App.TextInput.Dropdown"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:layout_height="wrap_content"
-                
-                android:hint="Danh mục">
-
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/category_input"
-                    android:layout_width="match_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/category_layout"
+                    style="@style/Widget.App.TextInput.Dropdown"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="none" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:hint="Danh mục">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/type_layout"
-                style="@style/Widget.App.TextInput.Dropdown"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:layout_height="wrap_content"
-                
-                android:hint="Loại">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/category_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView
-                    android:id="@+id/type_input"
-                    android:layout_width="match_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/type_layout"
+                    style="@style/Widget.App.TextInput.Dropdown"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="none" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:hint="Loại">
+
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                        android:id="@+id/type_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="none" />
+                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
 
-
-            <!-- Thương hiệu | Giá bán -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
+                android:baselineAligned="false"
                 android:orientation="horizontal">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/brand_layout"
-                style="@style/Widget.App.TextInput"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_marginEnd="6dp"
-                android:layout_height="wrap_content"
-                
-                android:hint="Thương hiệu">
-
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/brand_input"
-                    android:layout_width="match_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/brand_layout"
+                    style="@style/Widget.App.TextInput"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="textCapWords" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:hint="Thương hiệu">
 
-            <com.google.android.material.textfield.TextInputLayout
-                android:id="@+id/price_layout"
-                style="@style/Widget.App.TextInput"
-                android:layout_width="0dp"
-                android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:layout_height="wrap_content"
-                
-                android:hint="Giá (₫)">
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/brand_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="textCapWords" />
+                </com.google.android.material.textfield.TextInputLayout>
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/price_input"
-                    android:layout_width="match_parent"
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/price_layout"
+                    style="@style/Widget.App.TextInput"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:inputType="number" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:hint="Giá bán"
+                    app:suffixText="₫">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/price_input"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number" />
+                </com.google.android.material.textfield.TextInputLayout>
             </LinearLayout>
-
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/description_layout"
                 style="@style/Widget.App.TextInput"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:hint="Mô tả">
 
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/description_input"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="textMultiLine|textCapSentences"
                     android:gravity="top"
-                    android:minLines="3" />
+                    android:inputType="textMultiLine|textCapSentences"
+                    android:minLines="2" />
             </com.google.android.material.textfield.TextInputLayout>
 
-            <!-- Ô "Đánh dấu hàng mới" -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/bg_card"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="10dp">
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp">
 
                 <TextView
-                    style="@style/TextAppearance.App.Heading"
+                    style="@style/TextAppearance.App.Body"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
@@ -220,57 +180,58 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- Dòng "Biến thể & tồn kho" (chỉ hiện khi sửa) -->
             <LinearLayout
                 android:id="@+id/related_buttons"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/bg_card"
-                android:orientation="vertical">
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/images_button"
+                    style="@style/Widget.App.Button.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginEnd="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="0dp"
+                    android:text="Ảnh (0)"
+                    android:textSize="12sp"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_image"
+                    app:iconGravity="textStart"
+                    app:iconPadding="5dp"
+                    app:iconSize="16dp" />
+
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/variants_button"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:background="?attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingHorizontal="16dp"
-                    android:paddingVertical="14dp">
-
-                    <TextView
-                        style="@style/TextAppearance.App.Heading"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="Biến thể &amp; tồn kho" />
-
-                    <TextView
-                        android:id="@+id/variants_summary"
-                        style="@style/TextAppearance.App.BodySecondary"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content" />
-
-                    <ImageView
-                        android:layout_width="20dp"
-                        android:layout_height="20dp"
-                        android:layout_marginStart="6dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_chevron_right"
-                        app:tint="@color/text_hint" />
-                </LinearLayout>
+                    style="@style/Widget.App.Button.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_marginStart="4dp"
+                    android:layout_weight="1"
+                    android:insetTop="0dp"
+                    android:insetBottom="0dp"
+                    android:minHeight="0dp"
+                    android:text="Biến thể (0)"
+                    android:textSize="12sp"
+                    app:cornerRadius="14dp"
+                    app:icon="@drawable/ic_apps"
+                    app:iconGravity="textStart"
+                    app:iconPadding="5dp"
+                    app:iconSize="16dp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>
 
-    <!-- Nút lưu cố định ở đáy -->
     <com.example.ecommerce.ui.common.LoadingButton
         android:id="@+id/save_button"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="@dimen/screen_padding"
+        android:layout_height="46dp"
+        android:layout_marginHorizontal="16dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="12dp"
         android:text="Lưu thay đổi" />
 </LinearLayout>

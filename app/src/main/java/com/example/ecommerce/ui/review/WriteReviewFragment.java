@@ -20,11 +20,11 @@ import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.ReviewChangesViewModel;
 import com.example.ecommerce.viewmodel.ReviewViewModel;
 
-/**
- * Màn hình viết đánh giá mới hoặc sửa đánh giá cũ.
- *  - Viết mới: cần productId, orderItemId (dòng đơn đã mua).
- *  - Sửa: có thêm reviewId, rating, comment hiện tại.
- */
+
+
+
+
+
 public class WriteReviewFragment extends Fragment {
 
     private static final String[] RATING_LABELS = {"", "Rất tệ", "Tệ", "Bình thường", "Tốt", "Rất tốt"};
@@ -32,7 +32,7 @@ public class WriteReviewFragment extends Fragment {
     private FragmentWriteReviewBinding binding;
     private ReviewViewModel viewModel;
 
-    private String reviewId;      // null nghĩa là đang viết mới
+    private String reviewId;
     private String productId;
     private String orderItemId;
 
@@ -49,7 +49,7 @@ public class WriteReviewFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(ReviewViewModel.class);
         readArguments();
 
-        // Sao có thể bấm để chọn
+
         binding.ratingStars.setStarSize(40);
         binding.ratingStars.setEditable(true, rating -> binding.ratingLabel.setText(RATING_LABELS[rating]));
 
@@ -62,7 +62,7 @@ public class WriteReviewFragment extends Fragment {
         viewModel.getSubmitResult().observe(getViewLifecycleOwner(), this::render);
     }
 
-    /** Đọc dữ liệu màn hình trước truyền sang và hiển thị. */
+
     private void readArguments() {
         Bundle args = requireArguments();
         reviewId = args.getString(Constants.ARG_REVIEW_ID);
@@ -73,7 +73,7 @@ public class WriteReviewFragment extends Fragment {
                 args.getString(Constants.ARG_PRODUCT_NAME), null, "");
 
         if (reviewId != null) {
-            // Đang sửa: điền sẵn nội dung cũ
+
             binding.toolbar.setTitle("Sửa đánh giá");
             binding.submitButton.setText("Lưu thay đổi");
             int rating = args.getInt(Constants.ARG_RATING, 0);
@@ -116,7 +116,7 @@ public class WriteReviewFragment extends Fragment {
         request.rating = rating;
         request.comment = binding.commentInput.getText().toString().trim();
         if (reviewId == null) {
-            // Chỉ khi viết mới mới cần biết sản phẩm và dòng đơn đã mua
+
             request.productId = productId;
             request.orderItemId = orderItemId;
         }

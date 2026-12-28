@@ -6,13 +6,14 @@ import androidx.lifecycle.ViewModel;
 
 import com.example.ecommerce.model.Order;
 import com.example.ecommerce.repository.OrderRepository;
+import com.example.ecommerce.repository.RepositoryCallback;
 import com.example.ecommerce.util.Resource;
 
 import java.util.List;
 
-/**
- * Quản lý dữ liệu lịch sử đơn hàng và sản phẩm chờ đánh giá.
- */
+
+
+
 public class OrderViewModel extends ViewModel {
 
     private final OrderRepository repository = new OrderRepository();
@@ -20,12 +21,37 @@ public class OrderViewModel extends ViewModel {
     private final MutableLiveData<Resource<List<Order>>> orders = new MutableLiveData<>();
     private final MutableLiveData<Resource<Order>> order = new MutableLiveData<>();
     private final MutableLiveData<Resource<List<Order.OrderItem>>> unreviewed = new MutableLiveData<>();
+    private final MutableLiveData<Resource<String>> cancelResult = new MutableLiveData<>();
 
     public LiveData<Resource<List<Order>>> getOrders() { return orders; }
 
     public LiveData<Resource<Order>> getOrder() { return order; }
 
     public LiveData<Resource<List<Order.OrderItem>>> getUnreviewed() { return unreviewed; }
+
+    public LiveData<Resource<String>> getCancelResult() { return cancelResult; }
+
+    public void clearCancelResult() { cancelResult.setValue(null); }
+
+    public void cancelOrder(String orderId) {
+        cancelResult.setValue(Resource.<String>loading());
+        repository.cancelOrder(orderId, new RepositoryCallback<Void>() {
+            @Override
+            public void onSuccess(Void ignored) {
+                cancelResult.setValue(Resource.success("Đã hủy đơn hàng."));
+            }
+
+            @Override
+            public void onError(String message) {
+                cancelResult.setValue(Resource.<String>error(message));
+            }
+
+            @Override
+            public void onHttpError(int statusCode, String message) {
+                cancelResult.setValue(Resource.<String>error(message, statusCode));
+            }
+        });
+    }
 
     public void loadOrders() {
         orders.setValue(Resource.<List<Order>>loading());

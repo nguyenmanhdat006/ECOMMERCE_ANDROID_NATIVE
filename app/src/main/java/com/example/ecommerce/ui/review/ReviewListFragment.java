@@ -29,14 +29,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** Danh sách đánh giá của một sản phẩm, kèm điểm trung bình. */
+
 public class ReviewListFragment extends Fragment {
 
     private FragmentReviewListBinding binding;
     private ReviewViewModel viewModel;
     private ReviewAdapter adapter;
     private final List<Review> allReviews = new ArrayList<>();
-    private int selectedStar = 0; // 0 = Tất cả
+    private int selectedStar = 0;
     private String productId;
     private String productName;
 
@@ -77,7 +77,7 @@ public class ReviewListFragment extends Fragment {
         });
     }
 
-    /** Tải lại mỗi khi quay về màn hình này (ví dụ sau khi sửa đánh giá). */
+
     @Override
     public void onResume() {
         super.onResume();
@@ -115,7 +115,7 @@ public class ReviewListFragment extends Fragment {
         binding.stateView.hide();
         binding.reviewList.setVisibility(View.VISIBLE);
 
-        // Đếm số đánh giá cho từng mức sao: starCounts[5] = số đánh giá 5 sao
+
         int[] starCounts = new int[6];
         double total = 0;
         for (Review review : reviews) {
@@ -125,7 +125,7 @@ public class ReviewListFragment extends Fragment {
             }
         }
 
-        // Điểm trung bình = tổng số sao / số đánh giá
+
         double average = total / reviews.size();
         binding.summary.setVisibility(View.VISIBLE);
         binding.averageText.setText(String.format(Locale.US, "%.1f", average));
@@ -137,7 +137,7 @@ public class ReviewListFragment extends Fragment {
         showFilteredReviews();
     }
 
-    // 5 thanh vàng: độ dài = phần trăm số đánh giá ở mức sao đó
+
     private void showStarBars(int[] starCounts, int totalCount) {
         ProgressBar[] bars = {null, binding.bar1, binding.bar2, binding.bar3, binding.bar4, binding.bar5};
         TextView[] counts = {null, binding.count1, binding.count2, binding.count3, binding.count4, binding.count5};
@@ -147,7 +147,7 @@ public class ReviewListFragment extends Fragment {
         }
     }
 
-    // Chip "Tất cả" + một chip cho mỗi mức sao có đánh giá
+
     private void showStarChips(int[] starCounts) {
         binding.starFilter.removeAllViews();
         binding.starFilter.addView(makeStarChip("Tất cả", 0));
@@ -171,7 +171,7 @@ public class ReviewListFragment extends Fragment {
         return chip;
     }
 
-    // Chỉ hiện đánh giá đúng số sao đang chọn (0 = tất cả)
+
     private void showFilteredReviews() {
         List<Review> shown = new ArrayList<>();
         for (Review review : allReviews) {

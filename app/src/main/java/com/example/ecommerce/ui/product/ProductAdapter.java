@@ -23,7 +23,7 @@ import com.example.ecommerce.util.ImageUrls;
 
 import java.util.Objects;
 
-// Thứ tự trong file: tạo thẻ → đổ chữ, tồn kho, ảnh, nút tim vào thẻ → so sánh để vẽ lại.
+
 public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHolder> {
 
     public interface OnProductClickListener {

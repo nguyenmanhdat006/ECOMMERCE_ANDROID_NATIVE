@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Chữ -->
+
     <style name="TextAppearance.App.Title" parent="TextAppearance.Material3.TitleLarge">
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">20sp</item>
@@ -24,7 +24,7 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- Nút bấm (C6) -->
+
     <style name="Widget.App.Button.Primary" parent="Widget.Material3.Button">
         <item name="backgroundTint">@color/primary</item>
         <item name="android:textColor">@color/white</item>
@@ -53,7 +53,7 @@
         <item name="cornerRadius">14dp</item>
     </style>
 
-    <!-- Ô nhập (C6) -->
+
     <style name="Widget.App.TextInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxCornerRadiusTopStart">12dp</item>
         <item name="boxCornerRadiusTopEnd">12dp</item>
@@ -65,7 +65,7 @@
         <item name="boxStrokeErrorColor">@color/danger</item>
     </style>
 
-    <!-- Ô chọn từ danh sách (dropdown), cùng kiểu với ô nhập -->
+
     <style name="Widget.App.TextInput.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
         <item name="boxCornerRadiusTopStart">12dp</item>
         <item name="boxCornerRadiusTopEnd">12dp</item>
@@ -75,7 +75,7 @@
         <item name="hintTextColor">@color/primary</item>
     </style>
 
-    <!-- Ô trong menu quản trị: biểu tượng trong vòng tròn ở trên, tên ở dưới, cùng canh trái -->
+
     <style name="Widget.App.AdminMenuCard" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
@@ -88,7 +88,7 @@
         <item name="android:padding">16dp</item>
     </style>
 
-    <!-- Dòng menu có biểu tượng bên trái và mũi tên bên phải (màn Tài khoản) -->
+
     <style name="Widget.App.MenuRow" parent="TextAppearance.App.Body">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -103,7 +103,7 @@
         <item name="android:textSize">15sp</item>
     </style>
 
-    <!-- Bo góc cho ảnh -->
+
     <style name="ShapeAppearance.App.Rounded12" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">12dp</item>
@@ -117,7 +117,7 @@
         <item name="cornerSize">50%</item>
     </style>
 
-    <!-- Chip chọn size, màu -->
+
     <style name="Widget.App.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="chipBackgroundColor">@color/chip_bg</item>
         <item name="android:textColor">@color/chip_text</item>

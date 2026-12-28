@@ -10,13 +10,13 @@ import java.util.List;
 
 import okhttp3.MultipartBody;
 
-// B4 Quản lý sản phẩm (Admin): thêm, sửa, xóa sản phẩm, ảnh và biến thể.
-// Dùng dữ liệu giả thì gọi MockDataSource, không thì gọi API thật.
+
+
 public class AdminProductRepository extends BaseRepository {
 
     private final ApiService api = Constants.USE_MOCK_DATA ? null : RetrofitClient.getApiService();
 
-    // ---------------------------------------------------------------- Sản phẩm
+
 
     public void createProduct(AdminModels.ProductRequest request, RepositoryCallback<Product> callback) {
         if (Constants.USE_MOCK_DATA) {
@@ -43,7 +43,7 @@ public class AdminProductRepository extends BaseRepository {
         enqueue(api.deleteProduct(productId), callback);
     }
 
-    // ---------------------------------------------------------------- Ảnh
+
 
     public void uploadImages(String productId, List<MultipartBody.Part> files, boolean markFirstAsPrimary,
                              RepositoryCallback<Void> callback) {
@@ -70,7 +70,7 @@ public class AdminProductRepository extends BaseRepository {
         enqueue(api.deleteProductImage(productId, imageId), callback);
     }
 
-    // ---------------------------------------------------------------- Biến thể
+
 
     public void createVariant(AdminModels.VariantRequest request, RepositoryCallback<Void> callback) {
         if (Constants.USE_MOCK_DATA) {

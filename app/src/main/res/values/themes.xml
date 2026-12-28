@@ -19,7 +19,7 @@
         <item name="android:textAppearanceSmallPopupMenu">@style/TextAppearance.App.PopupMenu</item>
     </style>
 
-    <!-- Menu bật lên (menu sắp xếp ở Trang chủ và Tìm kiếm) theo màu của app -->
+
     <style name="Widget.App.PopupMenu" parent="@android:style/Widget.Material.PopupMenu">
         <item name="android:popupBackground">@drawable/bg_popup_menu</item>
         <item name="android:popupElevation">6dp</item>

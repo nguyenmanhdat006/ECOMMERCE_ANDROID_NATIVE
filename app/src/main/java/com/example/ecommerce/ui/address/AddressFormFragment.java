@@ -16,6 +16,7 @@ import android.provider.Settings;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -46,12 +47,12 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * Biểu mẫu thêm địa chỉ mới hoặc sửa địa chỉ (khi có địa chỉ truyền sang qua arguments).
- *
- * Nút "Dùng vị trí hiện tại": xin quyền vị trí, nhắc bật vị trí của thiết bị nếu đang tắt, lấy tọa độ rồi
- * đổi thành địa chỉ chữ (Geocoder) để điền sẵn các ô. Người dùng vẫn sửa được trước khi lưu.
- */
+
+
+
+
+
+
 public class AddressFormFragment extends Fragment {
 
     private static final String[] LOCATION_PERMISSIONS = {
@@ -61,12 +62,12 @@ public class AddressFormFragment extends Fragment {
 
     private FragmentAddressFormBinding binding;
     private AddressViewModel viewModel;
-    private Address editing; // null nghĩa là đang thêm mới
+    private Address editing;
 
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private CancellationSignal locationCancel;
 
-    /** Kết quả hộp thoại xin quyền: được cấp thì đi tiếp, bị từ chối thì báo hoặc chỉ cách bật trong Cài đặt. */
+
     private final ActivityResultLauncher<String[]> permissionLauncher = registerForActivityResult(
             new ActivityResultContracts.RequestMultiplePermissions(), this::onPermissionResult);
 
@@ -78,21 +79,55 @@ public class AddressFormFragment extends Fragment {
         return StateView.protect(this, binding.getRoot());
     }
 
+    private boolean isCompany = false;
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         viewModel = new ViewModelProvider(this).get(AddressViewModel.class);
 
-        // Có địa chỉ truyền sang thì đây là màn Sửa: điền sẵn các ô
+        setupTypeToggle();
+
+
         String json = (getArguments() == null) ? null : getArguments().getString(Constants.ARG_ADDRESS_JSON);
         if (json != null) {
             editing = new Gson().fromJson(json, Address.class);
             fillFields(editing);
             binding.toolbar.setTitle("Sửa địa chỉ");
+        } else {
+            binding.toolbar.setTitle("Thêm địa chỉ mới");
         }
 
         binding.saveButton.setOnClickListener(v -> submit());
         binding.useLocationButton.setOnClickListener(v -> onUseLocationClicked());
         viewModel.getSaveResult().observe(getViewLifecycleOwner(), this::render);
+    }
+
+    private void setupTypeToggle() {
+        binding.typeHomeButton.setOnClickListener(v -> selectType(false));
+        binding.typeCompanyButton.setOnClickListener(v -> selectType(true));
+    }
+
+    private void selectType(boolean company) {
+        isCompany = company;
+        if (company) {
+            binding.typeCompanyButton.setStrokeWidth(0);
+            binding.typeCompanyButton.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.primary));
+            binding.typeCompanyButton.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+
+            binding.typeHomeButton.setStrokeWidth((int) (1 * getResources().getDisplayMetrics().density));
+            binding.typeHomeButton.setStrokeColor(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.stroke)));
+            binding.typeHomeButton.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
+            binding.typeHomeButton.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+        } else {
+            binding.typeHomeButton.setStrokeWidth(0);
+            binding.typeHomeButton.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.primary));
+            binding.typeHomeButton.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+
+            binding.typeCompanyButton.setStrokeWidth((int) (1 * getResources().getDisplayMetrics().density));
+            binding.typeCompanyButton.setStrokeColor(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.stroke)));
+            binding.typeCompanyButton.setBackgroundColor(ContextCompat.getColor(requireContext(), R.color.white));
+            binding.typeCompanyButton.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+        }
     }
 
     private void fillFields(Address address) {
@@ -102,11 +137,16 @@ public class AddressFormFragment extends Fragment {
         binding.stateInput.setText(address.state);
         binding.cityInput.setText(address.city);
         binding.zipInput.setText(address.zipCode);
+        if ("Công ty".equalsIgnoreCase(address.name)) {
+            selectType(true);
+        } else {
+            selectType(false);
+        }
     }
 
-    // ---------------------------------------------------------------- dùng vị trí hiện tại
 
-    /** Bước 1: có quyền chưa? Chưa thì xin. */
+
+
     private void onUseLocationClicked() {
         if (hasLocationPermission()) {
             checkLocationEnabled();
@@ -131,10 +171,10 @@ public class AddressFormFragment extends Fragment {
         if (hasLocationPermission()) {
             checkLocationEnabled();
         } else if (shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_FINE_LOCATION)) {
-            // Từ chối lần này, vẫn xin lại được lần sau
+
             AppNotice.error(this, getString(R.string.location_permission_denied));
         } else {
-            // Từ chối hẳn (chọn "Không hỏi lại"): chỉ còn cách bật trong Cài đặt của app
+
             ConfirmDialog.show(requireContext(), getString(R.string.location_permission_title),
                     getString(R.string.location_permission_message), getString(R.string.open_settings), false,
                     () -> startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -142,7 +182,7 @@ public class AddressFormFragment extends Fragment {
         }
     }
 
-    /** Bước 2: vị trí của thiết bị đang bật chưa? Chưa thì nhắc bật và mở sẵn trang cài đặt. */
+
     private void checkLocationEnabled() {
         LocationManager manager = ContextCompat.getSystemService(requireContext(), LocationManager.class);
         if (manager == null || !LocationManagerCompat.isLocationEnabled(manager)) {
@@ -154,7 +194,7 @@ public class AddressFormFragment extends Fragment {
         fetchLocation(manager);
     }
 
-    /** Bước 3: lấy tọa độ. Thử lần lượt từng nguồn đang bật (GPS, mạng); không được thì dùng vị trí gần nhất đã biết. */
+
     private void fetchLocation(LocationManager manager) {
         setLocating(true);
         List<String> providers = new ArrayList<>();
@@ -167,7 +207,7 @@ public class AddressFormFragment extends Fragment {
         requestFrom(manager, providers, 0);
     }
 
-    @SuppressLint("MissingPermission") // đã kiểm tra quyền ở onUseLocationClicked()
+    @SuppressLint("MissingPermission")
     private void requestFrom(LocationManager manager, List<String> providers, int index) {
         if (index >= providers.size()) {
             Location last = lastKnownLocation(manager, providers);
@@ -187,7 +227,7 @@ public class AddressFormFragment extends Fragment {
                     if (location != null) {
                         reverseGeocode(location);
                     } else {
-                        requestFrom(manager, providers, index + 1); // nguồn này không có, thử nguồn kế tiếp
+                        requestFrom(manager, providers, index + 1);
                     }
                 });
     }
@@ -205,7 +245,7 @@ public class AddressFormFragment extends Fragment {
         return best;
     }
 
-    /** Bước 4: đổi tọa độ thành địa chỉ chữ. Geocoder cần mạng nên chạy ở luồng nền. */
+
     private void reverseGeocode(Location location) {
         final android.content.Context appContext = requireContext().getApplicationContext();
         final double latitude = location.getLatitude();
@@ -217,7 +257,7 @@ public class AddressFormFragment extends Fragment {
                     results = new Geocoder(appContext, new Locale("vi", "VN")).getFromLocation(latitude, longitude, 1);
                 }
             } catch (IOException | IllegalArgumentException ignored) {
-                // Không có mạng hoặc tọa độ lạ: coi như không tìm thấy địa chỉ
+
             }
             final android.location.Address found = (results == null || results.isEmpty()) ? null : results.get(0);
             mainHandler.post(() -> onGeocoded(found));
@@ -226,14 +266,14 @@ public class AddressFormFragment extends Fragment {
 
     private void onGeocoded(@Nullable android.location.Address found) {
         if (binding == null) {
-            return; // người dùng đã rời màn hình
+            return;
         }
         setLocating(false);
         if (found == null) {
             AppNotice.error(this, getString(R.string.location_no_address));
             return;
         }
-        // Chỉ ghi đè ô nào tìm được; tên gợi nhớ và số điện thoại giữ nguyên
+
         setIfPresent(binding.streetInput, streetOf(found));
         setIfPresent(binding.stateInput, firstNonEmpty(found.getSubAdminArea(), found.getSubLocality()));
         setIfPresent(binding.cityInput, firstNonEmpty(found.getLocality(), found.getAdminArea()));
@@ -245,7 +285,7 @@ public class AddressFormFragment extends Fragment {
         AppNotice.success(this, getString(R.string.location_filled));
     }
 
-    /** "Số nhà + tên đường"; thiếu thì lấy đoạn đầu của dòng địa chỉ đầy đủ. */
+
     private String streetOf(android.location.Address a) {
         String number = a.getSubThoroughfare() == null ? "" : a.getSubThoroughfare();
         String road = a.getThoroughfare() == null ? "" : a.getThoroughfare();
@@ -264,44 +304,73 @@ public class AddressFormFragment extends Fragment {
         return (second != null && !second.trim().isEmpty()) ? second.trim() : null;
     }
 
-    private void setIfPresent(com.google.android.material.textfield.TextInputEditText input, @Nullable String value) {
+    private void setIfPresent(android.widget.EditText input, @Nullable String value) {
         if (value != null && !value.trim().isEmpty()) {
             input.setText(value.trim());
         }
     }
 
-    /** Đang lấy vị trí thì khóa nút và đổi chữ để người dùng biết app đang xử lý. */
+
     private void setLocating(boolean locating) {
         binding.useLocationButton.setEnabled(!locating);
-        binding.useLocationButton.setText(locating ? R.string.location_loading : R.string.location_use);
+        binding.locationText.setText(locating ? R.string.location_loading : R.string.location_use);
+    }
+
+    private void toast(String text) {
+        if (getView() == null) {
+            Toast.makeText(requireContext(), text, Toast.LENGTH_LONG).show();
+            return;
+        }
+        com.google.android.material.snackbar.Snackbar snackbar =
+                com.google.android.material.snackbar.Snackbar.make(getView(), text, com.google.android.material.snackbar.Snackbar.LENGTH_LONG);
+        View snackbarView = snackbar.getView();
+        snackbarView.setBackgroundResource(R.drawable.bg_card);
+        snackbarView.setBackgroundTintList(null);
+        android.widget.TextView textView = snackbarView.findViewById(com.google.android.material.R.id.snackbar_text);
+        if (textView != null) {
+            textView.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+            textView.setTextSize(13);
+            textView.setCompoundDrawablesWithIntrinsicBounds(R.drawable.ic_location, 0, 0, 0);
+            textView.setCompoundDrawablePadding((int) (8 * getResources().getDisplayMetrics().density));
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.M) {
+                textView.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(ContextCompat.getColor(requireContext(), R.color.primary)));
+            }
+        }
+        snackbar.show();
     }
 
 
-    // ---------------------------------------------------------------- lưu địa chỉ (giữ nguyên)
 
     private void submit() {
         Address address = new Address();
         address.id = (editing == null) ? null : editing.id;
-        address.name = binding.nameInput.getText().toString().trim();
+        String typedName = binding.nameInput.getText().toString().trim();
+        if (typedName.isEmpty()) {
+            typedName = isCompany ? "Công ty" : "Nhà riêng";
+        }
+        address.name = typedName;
         address.phoneNumber = binding.phoneInput.getText().toString().trim();
         address.street = binding.streetInput.getText().toString().trim();
         address.state = binding.stateInput.getText().toString().trim();
         address.city = binding.cityInput.getText().toString().trim();
         address.zipCode = binding.zipInput.getText().toString().trim();
 
-        // Các ô bắt buộc: báo lỗi ngay dưới ô còn trống
+
         boolean valid = true;
+        valid &= requireNotEmpty(binding.nameLayout, address.name);
         valid &= requireNotEmpty(binding.phoneLayout, address.phoneNumber);
         valid &= requireNotEmpty(binding.streetLayout, address.street);
         valid &= requireNotEmpty(binding.stateLayout, address.state);
         valid &= requireNotEmpty(binding.cityLayout, address.city);
-        valid &= requireNotEmpty(binding.zipLayout, address.zipCode);
         if (valid) {
+            if (binding.defaultSwitch.isChecked()) {
+                CheckoutSession.setSelectedAddress(address);
+            }
             viewModel.save(address);
         }
     }
 
-    /** Báo lỗi cho một ô nếu để trống. Trả về true nếu ô hợp lệ. */
+
     private boolean requireNotEmpty(TextInputLayout layout, String value) {
         if (value.isEmpty()) {
             layout.setError("Không được để trống");
@@ -329,7 +398,7 @@ public class AddressFormFragment extends Fragment {
             case SUCCESS:
                 binding.saveButton.setLoading(false);
                 viewModel.clearSaveResult();
-                // Sửa đúng địa chỉ đang chọn để giao hàng thì cập nhật luôn bản đang chọn
+
                 Address selected = CheckoutSession.getSelectedAddress();
                 if (editing != null && selected != null && editing.id.equals(selected.id)) {
                     CheckoutSession.setSelectedAddress(result.data);
@@ -343,7 +412,7 @@ public class AddressFormFragment extends Fragment {
     public void onDestroyView() {
         super.onDestroyView();
         if (locationCancel != null) {
-            locationCancel.cancel(); // dừng chờ vị trí khi rời màn hình
+            locationCancel.cancel();
         }
         binding = null;
     }

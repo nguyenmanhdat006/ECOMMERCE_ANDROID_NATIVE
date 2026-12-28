@@ -16,7 +16,7 @@ import com.example.ecommerce.util.SessionManager;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Danh sách đánh giá. Đánh giá của chính người đang đăng nhập có thêm nút Sửa và Xóa. */
+
 public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder> {
 
     public interface OnReviewActionListener {
@@ -50,8 +50,8 @@ public class ReviewAdapter extends RecyclerView.Adapter<ReviewAdapter.ViewHolder
         String name = (review.user == null) ? "" : review.user.getFullName();
         holder.binding.reviewView.bind(name, review.rating, review.comment, Formatters.date(review.createdAt));
 
-        // Đánh giá của mình: được Sửa và Xóa.
-        // B8.1 Kiểm duyệt: Admin được Xóa mọi đánh giá, nhưng không được Sửa của người khác.
+
+
         User me = SessionManager.getUser();
         boolean isMine = me != null && review.user != null && me.id.equals(review.user.id);
         boolean isAdmin = me != null && me.isAdmin();

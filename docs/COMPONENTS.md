@@ -40,7 +40,7 @@ Không dùng DI: ViewModel tự `new` repository, Retrofit là singleton trong `
 | order | Danh sách đơn, Chi tiết đơn, Chờ đánh giá | `/api/orders/me`, `/{id}`, `/unreviewed` |
 | account | Tài khoản, Cài đặt (đăng xuất) | lưu cục bộ (`SessionManager`) |
 
-Chưa có theo API hiện tại: hủy đơn của khách, gửi lại mã xác thực, sửa hồ sơ, quên mật khẩu, thanh toán VNPAY (đã bỏ).
+Chưa có theo API hiện tại: gửi lại mã xác thực, sửa hồ sơ, quên mật khẩu, thanh toán VNPAY (đã bỏ). Khách có thể hủy đơn `PENDING` của mình qua `PATCH /api/orders/{id}/cancel`.
 
 ## 4. Component dùng chung (`ui/common`)
 

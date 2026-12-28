@@ -22,7 +22,7 @@ import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.util.SessionManager;
 import com.example.ecommerce.viewmodel.AdminDashboardViewModel;
 
-// B1.2 Menu quản trị: trang đầu của Admin, mỗi ô mở một mảng quản lý.
+
 public class AdminHomeFragment extends Fragment {
 
     private FragmentAdminHomeBinding binding;
@@ -43,7 +43,7 @@ public class AdminHomeFragment extends Fragment {
         binding.logoutButton.setOnClickListener(v -> logout());
     }
 
-    // 2 ô số liệu ở đầu: lấy từ cùng API với màn Dashboard (GET /api/dashboard/kpi)
+
     private void loadStats() {
         AdminDashboardViewModel dashboardViewModel = new ViewModelProvider(this).get(AdminDashboardViewModel.class);
         dashboardViewModel.getKpi().observe(getViewLifecycleOwner(), result -> {
@@ -59,7 +59,7 @@ public class AdminHomeFragment extends Fragment {
         binding.statRevenue.setOnClickListener(v -> openScreen(R.id.adminDashboardFragment));
     }
 
-    // Đăng xuất rồi về Trang chủ, bỏ các màn quản trị khỏi lịch sử
+
     private void logout() {
         SessionManager.logout();
         CheckoutSession.clear();
@@ -67,7 +67,7 @@ public class AdminHomeFragment extends Fragment {
         NavHostFragment.findNavController(this).navigate(R.id.homeFragment, null, options);
     }
 
-    // Mỗi ô mở một màn quản lý (id màn khai báo trong nav_graph.xml)
+
     private void setupMenu() {
         binding.menuOrders.setOnClickListener(v -> openScreen(R.id.adminOrdersFragment));
         binding.menuProducts.setOnClickListener(v -> openScreen(R.id.adminProductsFragment));

@@ -16,7 +16,7 @@ import com.example.ecommerce.databinding.FragmentAccountInfoBinding;
 import com.example.ecommerce.model.User;
 import com.example.ecommerce.util.SessionManager;
 
-/** Xem thông tin tài khoản đang đăng nhập từ phiên đã lưu trên máy. */
+
 public class AccountInfoFragment extends Fragment {
 
     private FragmentAccountInfoBinding binding;

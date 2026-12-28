@@ -4,7 +4,7 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
 
-/** Báo cho danh sách sản phẩm biết điểm đánh giá có thể đã đổi. */
+
 public class ReviewChangesViewModel extends ViewModel {
 
     private final MutableLiveData<Integer> revision = new MutableLiveData<>(0);

@@ -12,9 +12,9 @@ import com.example.ecommerce.R;
 
 import java.util.Locale;
 
-/**
- * C12 - Một dòng đánh giá: ảnh đại diện (chữ cái đầu), tên, số sao, ngày, nhận xét.
- */
+
+
+
 public class ReviewItemView extends LinearLayout {
 
     private final TextView avatar;

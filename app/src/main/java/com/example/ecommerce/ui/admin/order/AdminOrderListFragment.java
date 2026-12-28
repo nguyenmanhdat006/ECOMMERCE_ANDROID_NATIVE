@@ -25,14 +25,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// B3.1 Danh sách mọi đơn hàng (Admin): các tab lọc theo trạng thái, mỗi đơn hiện khách hàng và tổng tiền.
-// Bấm một đơn để xem chi tiết và đổi trạng thái.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
+
 public class AdminOrderListFragment extends Fragment {
 
-    // Tên hiển thị và mã trạng thái tương ứng của từng tab (mã null = tất cả)
-    private static final String[] TAB_NAMES = {"Tất cả", "Chờ xử lý", "Đang giao", "Chờ nhận", "Hoàn thành", "Đã hủy", "Hoàn trả"};
-    private static final String[] TAB_STATUS = {null, "PENDING", "SHIPPING", "WAIT_DELIVER", "PAID", "CANCELED", "REFUND"};
+
+    private static final String[] TAB_NAMES = {"Chờ xác nhận", "Chờ shipper", "Đang giao", "Hoàn thành", "Khác"};
+    private static final String[] TAB_STATUS = {"PENDING", "WAIT_DELIVER", "SHIPPING", "PAID", "OTHER"};
 
     private FragmentAdminOrderListBinding binding;
     private AdminOrderViewModel viewModel;
@@ -55,7 +55,9 @@ public class AdminOrderListFragment extends Fragment {
         setupList();
         buildTabs();
         viewModel.getOrders().observe(getViewLifecycleOwner(), resource -> showOrders(resource));
-        AdminNav.onDataChanged(this, R.id.adminOrdersFragment, () -> viewModel.loadOrders()); // vừa đổi trạng thái, xóa ở màn sau
+        viewModel.getLoadingMore().observe(getViewLifecycleOwner(),
+                loading -> binding.loadMoreProgress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.GONE));
+        AdminNav.onDataChanged(this, R.id.adminOrdersFragment, () -> viewModel.loadOrders());
 
         viewModel.loadOrders();
     }
@@ -68,25 +70,46 @@ public class AdminOrderListFragment extends Fragment {
 
     private void setupList() {
         adapter = new AdminOrderAdapter(order -> openDetail(order));
-        binding.orderList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
+        binding.orderList.setLayoutManager(layoutManager);
         binding.orderList.setAdapter(adapter);
+
+        binding.orderList.addOnScrollListener(new androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull androidx.recyclerview.widget.RecyclerView recyclerView, int dx, int dy) {
+                boolean scrollingDown = dy > 0;
+                boolean nearEnd = layoutManager.findLastVisibleItemPosition() >= adapter.getItemCount() - 3;
+                if (scrollingDown && nearEnd) {
+                    viewModel.loadMoreOrders();
+                }
+            }
+        });
     }
 
-    // Tạo các tab trạng thái bằng cách thêm từng chữ vào hàng ngang
+
     private void buildTabs() {
         binding.tabsContainer.removeAllViews();
         for (int i = 0; i < TAB_NAMES.length; i++) {
             final int index = i;
-            TextView tab = (TextView) getLayoutInflater()
-                    .inflate(R.layout.item_category_chip, binding.tabsContainer, false);
-            tab.setText(TAB_NAMES[i]);
-            tab.setSelected(i == selectedTab);
+            TextView tab = new TextView(requireContext());
+            tab.setText(TAB_NAMES[i] + " · " + countForStatus(TAB_STATUS[i]));
+            tab.setTextSize(11);
+            tab.setSingleLine(true);
+            tab.setGravity(android.view.Gravity.CENTER);
+            tab.setPadding(dp(12), dp(7), dp(12), dp(7));
+            tab.setBackgroundResource(i == selectedTab
+                    ? R.drawable.bg_admin_filter_selected : R.drawable.bg_admin_filter);
+            tab.setTextColor(requireContext().getColor(i == selectedTab ? R.color.white : R.color.text_primary));
             tab.setOnClickListener(v -> {
                 selectedTab = index;
                 buildTabs();
                 showFilteredOrders();
             });
-            binding.tabsContainer.addView(tab);
+            android.widget.LinearLayout.LayoutParams params = new android.widget.LinearLayout.LayoutParams(
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT,
+                    android.widget.LinearLayout.LayoutParams.WRAP_CONTENT);
+            params.rightMargin = dp(6);
+            binding.tabsContainer.addView(tab, params);
         }
     }
 
@@ -100,6 +123,7 @@ public class AdminOrderListFragment extends Fragment {
             case SUCCESS:
                 allOrders = resource.data == null ? new ArrayList<Order>() : resource.data;
                 sortNewestFirst(allOrders);
+                buildTabs();
                 showFilteredOrders();
                 break;
             case ERROR:
@@ -109,7 +133,7 @@ public class AdminOrderListFragment extends Fragment {
         }
     }
 
-    // Đơn mới nhất ở đầu danh sách (ngày dạng ISO nên so sánh chữ là đúng thứ tự thời gian)
+
     private void sortNewestFirst(List<Order> orders) {
         Collections.sort(orders, (a, b) -> {
             String dateA = a.orderDate == null ? "" : a.orderDate;
@@ -118,12 +142,14 @@ public class AdminOrderListFragment extends Fragment {
         });
     }
 
-    // Lọc danh sách đơn theo tab đang chọn rồi hiển thị
+
     private void showFilteredOrders() {
         String status = TAB_STATUS[selectedTab];
         List<Order> shown = new ArrayList<>();
         for (Order order : allOrders) {
-            if (status == null || status.equals(order.status)) {
+            if ("OTHER".equals(status)
+                    ? "CANCELED".equals(order.status) || "REFUND".equals(order.status)
+                    : status.equals(order.status)) {
                 shown.add(order);
             }
         }
@@ -135,6 +161,22 @@ public class AdminOrderListFragment extends Fragment {
         binding.stateView.hide();
         binding.orderList.setVisibility(View.VISIBLE);
         adapter.submit(shown);
+    }
+
+    private int countForStatus(String status) {
+        int count = 0;
+        for (Order order : allOrders) {
+            if ("OTHER".equals(status)) {
+                if ("CANCELED".equals(order.status) || "REFUND".equals(order.status)) count++;
+            } else if (status.equals(order.status)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
     }
 
     private void openDetail(Order order) {

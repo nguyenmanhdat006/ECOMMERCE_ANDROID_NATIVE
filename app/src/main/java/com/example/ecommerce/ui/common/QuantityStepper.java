@@ -12,9 +12,9 @@ import androidx.annotation.Nullable;
 
 import com.example.ecommerce.R;
 
-/**
- * Bộ điều khiển tăng giảm số lượng sản phẩm mua sắm (- 1 +).
- */
+
+
+
 public class QuantityStepper extends LinearLayout {
 
     public interface OnQuantityChangeListener {

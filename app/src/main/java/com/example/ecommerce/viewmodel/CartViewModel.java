@@ -12,9 +12,9 @@ import com.example.ecommerce.util.SessionManager;
 
 import java.util.List;
 
-/**
- * Quản lý trạng thái giỏ hàng cá nhân (hiển thị, thay đổi số lượng, xóa và thêm mới).
- */
+
+
+
 public class CartViewModel extends ViewModel {
 
     private final CartRepository repository = new CartRepository();
@@ -28,13 +28,13 @@ public class CartViewModel extends ViewModel {
 
     public void clearMessage() { message.setValue(null); }
 
-    /** Tải lại toàn bộ dữ liệu giỏ hàng. */
+
     public void load() {
         cart.setValue(Resource.<List<CartItem>>loading());
         fetchCart();
     }
 
-    /** Cập nhật giỏ hàng không kèm hiệu ứng tải. */
+
     public void reloadQuietly() {
         fetchCart();
     }
@@ -47,12 +47,12 @@ public class CartViewModel extends ViewModel {
         repository.deleteItem(item.id, new ActionCallback(null));
     }
 
-    /** Thêm sản phẩm vào giỏ kèm thông báo mặc định. */
+
     public void addToCart(String variantId, int quantity) {
         repository.addToCart(variantId, quantity, new ActionCallback("Đã thêm vào giỏ hàng"));
     }
 
-    /** Thêm sản phẩm vào giỏ kèm xử lý phản hồi tùy chỉnh. */
+
     public void addToCart(String variantId, int quantity, RepositoryCallback<Void> callback) {
         repository.addToCart(variantId, quantity, new RepositoryCallback<Void>() {
             @Override
@@ -77,7 +77,7 @@ public class CartViewModel extends ViewModel {
         repository.getCart(new ResourceCallback<>(cart));
     }
 
-    /** Xử lý phản hồi kết quả và cập nhật trạng thái thông điệp. */
+
     private class ActionCallback implements RepositoryCallback<Void> {
         private final String msgSuccess;
 

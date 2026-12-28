@@ -32,7 +32,7 @@ public class ProfileViewModel extends ViewModel {
         repository.updateProfile(request, new RepositoryCallback<User>() {
             @Override
             public void onSuccess(User saved) {
-                // Không ghi đè phiên khác nếu đã đăng xuất trong lúc đợi phản hồi.
+
                 User current = SessionManager.getUser();
                 if (!token.equals(SessionManager.getToken()) || current == null
                         || saved == null || saved.id == null || !saved.id.equals(current.id)) {

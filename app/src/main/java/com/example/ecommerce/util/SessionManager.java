@@ -9,9 +9,9 @@ import androidx.lifecycle.MutableLiveData;
 import com.example.ecommerce.model.User;
 import com.google.gson.Gson;
 
-/**
- * Quản lý phiên làm việc và thông tin đăng nhập của người dùng.
- */
+
+
+
 public final class SessionManager {
 
     private static final String PREFS_NAME = "session";
@@ -72,7 +72,7 @@ public final class SessionManager {
         return sessionExpired;
     }
 
-    /** Chỉ vô hiệu hóa đúng phiên đã gửi yêu cầu. Phản hồi cũ có thể đến sau khi đăng nhập lại. */
+
     public static void expireIfCurrent(String authorization) {
         String token = getToken();
         if (token == null || !("Bearer " + token).equals(authorization)) {
@@ -85,13 +85,13 @@ public final class SessionManager {
         sessionExpired.setValue(true);
     }
 
-    /** Đã đăng nhập bằng tài khoản quản trị chưa. */
+
     public static boolean isAdmin() {
         User user = getUser();
         return user != null && user.isAdmin();
     }
 
-    /** Đã đăng nhập bằng tài khoản shipper chưa. */
+
     public static boolean isShipper() {
         User user = getUser();
         return user != null && user.isShipper();

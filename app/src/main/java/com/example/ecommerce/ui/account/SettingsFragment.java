@@ -22,7 +22,7 @@ import com.example.ecommerce.ui.common.ConfirmDialog;
 import com.example.ecommerce.util.CheckoutSession;
 import com.example.ecommerce.util.SessionManager;
 
-/** Màn Cài đặt: xem thông tin tài khoản, phiên bản app và đăng xuất. */
+
 public class SettingsFragment extends Fragment {
 
     private FragmentSettingsBinding binding;
@@ -67,10 +67,10 @@ public class SettingsFragment extends Fragment {
     private void confirmLogout() {
         ConfirmDialog.show(requireContext(), "Đăng xuất?",
                 "Bạn sẽ cần đăng nhập lại để xem giỏ hàng và đơn hàng.", "Đăng xuất", true, () -> {
-                    SessionManager.logout();   // xóa token và thông tin người dùng
-                    CheckoutSession.clear();   // xóa dữ liệu mua hàng đang dở
+                    SessionManager.logout();
+                    CheckoutSession.clear();
                     NavController navController = NavHostFragment.findNavController(this);
-                    navController.popBackStack(R.id.homeFragment, false); // về Trang chủ
+                    navController.popBackStack(R.id.homeFragment, false);
                 });
     }
 

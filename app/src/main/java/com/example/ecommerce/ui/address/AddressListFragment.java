@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,10 +26,10 @@ import com.google.gson.Gson;
 
 import java.util.List;
 
-/**
- * Danh sách địa chỉ giao hàng.
- * Chế độ chọn (mở từ màn Thanh toán): bấm một địa chỉ để chọn rồi quay lại.
- */
+
+
+
+
 public class AddressListFragment extends Fragment {
 
     private FragmentAddressListBinding binding;
@@ -49,9 +50,7 @@ public class AddressListFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(AddressViewModel.class);
         selectMode = getArguments() != null && getArguments().getBoolean(Constants.ARG_SELECT_MODE, false);
 
-        if (selectMode) {
-            binding.toolbar.setTitle("Chọn địa chỉ giao hàng");
-        }
+        binding.toolbar.setTitle("Sổ địa chỉ");
 
         adapter = new AddressAdapter(new AddressAdapter.OnAddressActionListener() {
             @Override
@@ -71,12 +70,20 @@ public class AddressListFragment extends Fragment {
             public void onDelete(Address address) {
                 confirmDelete(address);
             }
+
+            @Override
+            public void onSetDefault(Address address) {
+                CheckoutSession.setSelectedAddress(address);
+                if (adapter != null) {
+                    adapter.notifyDataSetChanged();
+                }
+                Toast.makeText(requireContext(), "Đã đặt làm địa chỉ mặc định", Toast.LENGTH_SHORT).show();
+            }
         });
         binding.addressList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.addressList.setAdapter(adapter);
 
         binding.addButton.setOnClickListener(v -> openForm(null));
-        binding.toolbar.setAction(1, R.drawable.ic_add, "Thêm địa chỉ", v -> openForm(null));
 
         viewModel.getAddresses().observe(getViewLifecycleOwner(), this::render);
         viewModel.getMessage().observe(getViewLifecycleOwner(), message -> {
@@ -87,7 +94,7 @@ public class AddressListFragment extends Fragment {
         });
     }
 
-    /** Tải lại mỗi khi quay về (sau khi thêm hoặc sửa địa chỉ). */
+
     @Override
     public void onResume() {
         super.onResume();
@@ -118,7 +125,7 @@ public class AddressListFragment extends Fragment {
         }
     }
 
-    /** Mở biểu mẫu: address = null là thêm mới, khác null là sửa. */
+
     private void openForm(@Nullable Address address) {
         Bundle args = new Bundle();
         if (address != null) {
@@ -129,7 +136,7 @@ public class AddressListFragment extends Fragment {
 
     private void confirmDelete(final Address address) {
         ConfirmDialog.show(requireContext(), "Xóa địa chỉ?", address.getFullLine(), "Xóa", true, () -> {
-            // Nếu xóa đúng địa chỉ đang chọn để giao hàng thì bỏ chọn
+
             Address selected = CheckoutSession.getSelectedAddress();
             if (selected != null && selected.id.equals(address.id)) {
                 CheckoutSession.setSelectedAddress(null);

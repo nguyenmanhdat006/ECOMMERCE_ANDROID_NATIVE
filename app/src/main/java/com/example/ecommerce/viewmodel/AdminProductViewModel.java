@@ -21,15 +21,15 @@ import java.util.Locale;
 
 import okhttp3.MultipartBody;
 
-// Dữ liệu cho các màn quản lý sản phẩm (Admin): tải sản phẩm, danh mục,
-// và các thao tác Thêm, Sửa, Xóa sản phẩm, ảnh, biến thể.
-// Luồng thao tác: màn hình gọi save.../delete... → actionResult: LOADING → SUCCESS hoặc ERROR.
+
+
+
 public class AdminProductViewModel extends ViewModel {
 
     private final ProductRepository repository = new ProductRepository();
     private final AdminProductRepository adminRepository = new AdminProductRepository();
 
-    // Kết quả thao tác Lưu, Xóa...: SUCCESS kèm câu thông báo, ERROR kèm câu lỗi
+
     private final MutableLiveData<Resource<String>> actionResult = new MutableLiveData<>();
 
     private final MutableLiveData<Resource<Product>> product = new MutableLiveData<>();
@@ -48,12 +48,12 @@ public class AdminProductViewModel extends ViewModel {
         return actionResult;
     }
 
-    // Màn hình xử lý xong kết quả thì xóa đi, để xoay màn hình không báo lại lần nữa
+
     public void clearActionResult() {
         actionResult.setValue(null);
     }
 
-    // Chỉ tải một lần: quay lại màn này không tải lại
+
     public void loadProduct(String productId) {
         if (isProductLoaded) {
             return;
@@ -76,7 +76,7 @@ public class AdminProductViewModel extends ViewModel {
 
             @Override
             public void onHttpError(int statusCode, String message) {
-                isProductLoaded = false; // cho phép bấm Thử lại
+                isProductLoaded = false;
                 product.setValue(Resource.error(message, statusCode));
             }
         });
@@ -100,14 +100,14 @@ public class AdminProductViewModel extends ViewModel {
 
             @Override
             public void onError(String message) {
-                // Không tải được thì ô Danh mục để trống
+
             }
         });
     }
 
-    // ==================== Sản phẩm ====================
 
-    // productId = null: thêm mới (tự tạo slug từ tên). Có productId: sửa.
+
+
     public void saveProduct(@Nullable String productId, AdminModels.ProductRequest request) {
         startAction();
         if (productId == null) {
@@ -123,10 +123,10 @@ public class AdminProductViewModel extends ViewModel {
         adminRepository.deleteProduct(productId, actionCallback("Đã xóa sản phẩm", null));
     }
 
-    // ==================== Ảnh ====================
+
 
     public void uploadImages(String productId, List<MultipartBody.Part> files) {
-        // Sản phẩm chưa có ảnh nào thì ảnh đầu tiên tải lên sẽ là ảnh chính
+
         boolean noImageYet = true;
         Resource<Product> current = product.getValue();
         if (current != null && current.data != null) {
@@ -138,7 +138,7 @@ public class AdminProductViewModel extends ViewModel {
 
     public void setPrimaryImage(String productId, String imageId) {
         startAction();
-        adminRepository.setPrimaryImage(productId, imageId, actionCallback("Đã đặt ảnh chính", productId));
+        adminRepository.setPrimaryImage(productId, imageId, actionCallback("Đã đặt ảnh bìa", productId));
     }
 
     public void deleteImage(String productId, String imageId) {
@@ -146,9 +146,9 @@ public class AdminProductViewModel extends ViewModel {
         adminRepository.deleteImage(productId, imageId, actionCallback("Đã xóa ảnh", productId));
     }
 
-    // ==================== Biến thể ====================
 
-    // variantId = null: thêm mới. Có variantId: sửa.
+
+
     public void saveVariant(String productId, @Nullable String variantId, String color, String size, int stock) {
         AdminModels.VariantRequest request = new AdminModels.VariantRequest();
         request.productId = productId;
@@ -169,14 +169,14 @@ public class AdminProductViewModel extends ViewModel {
         adminRepository.deleteVariant(variantId, actionCallback("Đã xóa biến thể", null));
     }
 
-    // ==================== Dùng chung ====================
+
 
     private void startAction() {
         Resource<String> loadingState = Resource.loading();
         actionResult.setValue(loadingState);
     }
 
-    // Báo kết quả thao tác; có productIdToReload thì tải lại sản phẩm để thấy thay đổi
+
     private RepositoryCallback<Void> actionCallback(String successMessage, @Nullable String productIdToReload) {
         return new RepositoryCallback<Void>() {
             @Override
@@ -211,7 +211,7 @@ public class AdminProductViewModel extends ViewModel {
         };
     }
 
-    // "Áo thun Basic" → "ao-thun-basic" (backend cần slug khi thêm sản phẩm)
+
     static String makeSlug(String name) {
         String s = Normalizer.normalize(name, Normalizer.Form.NFD).replaceAll("\\p{M}+", "");
         s = s.replace('đ', 'd').replace('Đ', 'D').toLowerCase(Locale.ROOT);

@@ -16,9 +16,9 @@ import com.example.ecommerce.util.Resource;
 
 import java.util.List;
 
-/**
- * Xử lý tiến trình đặt hàng và thanh toán (COD).
- */
+
+
+
 public class CheckoutViewModel extends ViewModel {
 
     private final AddressRepository addressRepository = new AddressRepository();
@@ -31,7 +31,7 @@ public class CheckoutViewModel extends ViewModel {
 
     public void clearOrderResult() { orderResult.setValue(null); }
 
-    /** Chọn địa chỉ nhận hàng ưu tiên cho phiên thanh toán. */
+
     public void selectDefaultAddress(final Runnable finishCallback) {
         if (CheckoutSession.getSelectedAddress() != null) {
             finishCallback.run();
@@ -53,7 +53,7 @@ public class CheckoutViewModel extends ViewModel {
         });
     }
 
-    /** Tạo đơn hàng thanh toán sau khi nhận hàng. */
+
     public void placeOrder(Address address, String notes) {
         Order.Request request = new Order.Request();
         request.shippingAddress = address.toShippingText();
@@ -78,7 +78,7 @@ public class CheckoutViewModel extends ViewModel {
         });
     }
 
-    /** Xóa các sản phẩm đã đặt mua thành công khỏi giỏ hàng. */
+
     private void removePurchasedItemsFromCart() {
         for (CheckoutSession.Item sessionItem : CheckoutSession.getItems()) {
             if (sessionItem.cartItemId != null) {

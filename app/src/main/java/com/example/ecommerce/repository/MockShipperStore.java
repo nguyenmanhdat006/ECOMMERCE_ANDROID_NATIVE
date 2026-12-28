@@ -9,11 +9,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
 
-/**
- * DỮ LIỆU GIẢ cho shipper (USE_MOCK_DATA = true). Đăng nhập: shipper@example.com / Test@12345.
- * Có 3 đơn chờ lấy; đơn SE-20261225-008 giả như đã bị shipper khác nhận (bấm Nhận sẽ báo 409).
- * Có sẵn 4 đơn đã xong (3 hôm nay, 1 cách đây 3 ngày) để tab Đã xong có dữ liệu.
- */
+
+
+
+
+
 final class MockShipperStore {
 
     static final String SHIPPER_EMAIL = "shipper@example.com";
@@ -45,7 +45,7 @@ final class MockShipperStore {
         addItem(third, "Mũ lưỡi trai", "Đen", "Free size", 1, 410000);
         ORDERS.add(third);
 
-        // Đơn đã xong: 3 hôm nay, 1 cách đây 3 ngày
+
         ShipperOrder done1 = newOrder("mock-done-1", "SE-20261225-010", 50, "Hoàng Nam", "0901222333",
                 "15 Quảng An, Quận Tây Hồ, Hà Nội");
         addItem(done1, "Áo polo pique", "Xanh navy", "L", 2, 698000);
@@ -55,7 +55,7 @@ final class MockShipperStore {
         ShipperOrder done2 = newOrder("mock-done-2", "SE-20261225-006", 200, "Bùi Trang", "0904555666",
                 "3 Hàng Bài, Quận Hoàn Kiếm, Hà Nội");
         addItem(done2, "Đầm suông tay lỡ", "Be", "M", 1, 890000);
-        done2.paymentMethod = "VNPAY"; // đã trả online, shipper không thu tiền
+        done2.paymentMethod = "VNPAY";
         markDone(done2, true, null, 180);
         ORDERS.add(done2);
 
@@ -72,7 +72,7 @@ final class MockShipperStore {
         ORDERS.add(done4);
     }
 
-    // Biến một đơn mẫu thành đơn đã giao xong (success) hoặc khách không nhận
+
     private static void markDone(ShipperOrder order, boolean success, String note, int minutesAgo) {
         if (success) {
             order.status = "PAID";
@@ -122,7 +122,7 @@ final class MockShipperStore {
         return null;
     }
 
-    // Trả về null nếu không nhận được (repository sẽ báo 409)
+
     static ShipperOrder claim(String id) {
         ShipperOrder order = find(id);
         if (order == null || id.equals(TAKEN_ORDER_ID) || !"SHIPPING".equals(order.status)) {
@@ -133,7 +133,7 @@ final class MockShipperStore {
         return order;
     }
 
-    // Trả về null nếu đơn không còn đang giao
+
     static ShipperOrder deliver(String id, ShipperOrder.DeliveryResult result) {
         ShipperOrder order = find(id);
         if (order == null || !"WAIT_DELIVER".equals(order.status)) {
@@ -163,7 +163,7 @@ final class MockShipperStore {
         order.paymentMethod = "COD";
         order.customerName = customer;
         order.customerPhone = phone;
-        order.shippingAddress = customer + " - " + phone + " - " + address; // giống cách backend lưu
+        order.shippingAddress = customer + " - " + phone + " - " + address;
         return order;
     }
 
@@ -180,7 +180,7 @@ final class MockShipperStore {
         order.amountToCollect = order.totalAmount;
     }
 
-    // Thời điểm cách đây vài phút, cùng dạng ngày backend trả về
+
     private static String timeAgo(int minutes) {
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US);
         format.setTimeZone(TimeZone.getTimeZone("UTC"));

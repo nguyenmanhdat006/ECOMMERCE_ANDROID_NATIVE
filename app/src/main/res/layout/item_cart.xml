@@ -1,19 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Một dòng giỏ hàng: C8 (LineItemView) có ô bên phải chứa nút thùng rác và C9 (QuantityStepper) -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginHorizontal="@dimen/screen_padding"
-    android:layout_marginBottom="12dp"
+    android:layout_marginBottom="8dp"
     android:background="@drawable/bg_card"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?attr/selectableItemBackground"
-    android:orientation="vertical"
-    android:padding="12dp">
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:padding="10dp">
+
+    <androidx.appcompat.widget.AppCompatCheckBox
+        android:id="@+id/item_selected"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="6dp"
+        android:button="@drawable/cart_checkbox_button"
+        android:buttonTint="@null"
+        app:buttonTint="@null"
+        android:contentDescription="Chọn sản phẩm" />
 
     <com.example.ecommerce.ui.common.LineItemView
         android:id="@+id/line_item"
-        android:layout_width="match_parent"
+        android:layout_width="0dp"
+        android:layout_weight="1"
         android:layout_height="wrap_content" />
 </LinearLayout>

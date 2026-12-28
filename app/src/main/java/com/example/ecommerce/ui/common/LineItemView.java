@@ -15,10 +15,10 @@ import com.bumptech.glide.Glide;
 import com.example.ecommerce.R;
 import com.example.ecommerce.util.ImageUrls;
 
-/**
- * C8 - Dòng sản phẩm: ảnh nhỏ, tên, phân loại, giá. Có một ô bên phải (getEndContainer) để
- * gắn thêm QuantityStepper, nút xóa, số lượng... tùy màn hình (Giỏ hàng, Thanh toán, Chi tiết đơn...).
- */
+
+
+
+
 public class LineItemView extends LinearLayout {
 
     private final ImageView image;
@@ -26,6 +26,7 @@ public class LineItemView extends LinearLayout {
     private final TextView variant;
     private final TextView price;
     private final FrameLayout endContainer;
+    private StarRatingView reviewStars;
 
     public LineItemView(Context context) {
         this(context, null);
@@ -57,5 +58,29 @@ public class LineItemView extends LinearLayout {
 
     public FrameLayout getEndContainer() {
         return endContainer;
+    }
+
+
+    public void showOrderPriceAndReviewStars(String priceText, int rating, boolean showRightPrice) {
+        price.setVisibility(GONE);
+        LinearLayout details = (LinearLayout) price.getParent();
+        if (reviewStars == null) {
+            reviewStars = new StarRatingView(getContext());
+            reviewStars.setStarSize(13);
+            LayoutParams starsParams = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+            starsParams.topMargin = (int) (4 * getResources().getDisplayMetrics().density);
+            details.addView(reviewStars, details.indexOfChild(price), starsParams);
+        }
+        reviewStars.setRating(rating);
+
+        endContainer.removeAllViews();
+        if (showRightPrice) {
+            TextView rightPrice = new TextView(getContext());
+            rightPrice.setText(priceText);
+            rightPrice.setTextColor(getContext().getColor(R.color.primary));
+            rightPrice.setTextSize(15);
+            rightPrice.setTypeface(rightPrice.getTypeface(), android.graphics.Typeface.BOLD);
+            endContainer.addView(rightPrice);
+        }
     }
 }

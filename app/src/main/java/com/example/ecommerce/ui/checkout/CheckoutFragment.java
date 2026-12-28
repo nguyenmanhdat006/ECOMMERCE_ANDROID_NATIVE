@@ -29,10 +29,10 @@ import com.example.ecommerce.viewmodel.CheckoutViewModel;
 
 import java.util.List;
 
-/**
- * Màn Thanh toán (chỉ COD): xem lại địa chỉ, sản phẩm, tổng tiền rồi bấm Đặt hàng.
- * Danh sách sản phẩm lấy từ CheckoutSession (do Giỏ hàng hoặc nút "Mua ngay" điền sẵn).
- */
+
+
+
+
 public class CheckoutFragment extends Fragment {
 
     private FragmentCheckoutBinding binding;
@@ -64,13 +64,13 @@ public class CheckoutFragment extends Fragment {
         viewModel.getOrderResult().observe(getViewLifecycleOwner(), this::renderOrderResult);
     }
 
-    /** Quay về từ màn chọn địa chỉ: hiển thị lại địa chỉ đang chọn. */
+
     @Override
     public void onResume() {
         super.onResume();
         if (Boolean.TRUE.equals(SessionManager.expired().getValue())) return;
         if (CheckoutSession.getItems().isEmpty()) {
-            // Không còn sản phẩm nào để thanh toán (ví dụ app vừa khởi động lại)
+
             Toast.makeText(requireContext(), "Không có sản phẩm để thanh toán.", Toast.LENGTH_SHORT).show();
             NavHostFragment.findNavController(this).popBackStack();
             return;
@@ -78,7 +78,7 @@ public class CheckoutFragment extends Fragment {
         viewModel.selectDefaultAddress(this::showAddress);
     }
 
-    /** Hiển thị danh sách sản phẩm và tổng tiền. */
+
     private void showItems() {
         List<CheckoutSession.Item> items = CheckoutSession.getItems();
         binding.itemsTitle.setText("Sản phẩm (" + items.size() + ")");
@@ -87,7 +87,7 @@ public class CheckoutFragment extends Fragment {
         for (int i = 0; i < items.size(); i++) {
             CheckoutSession.Item item = items.get(i);
             LineItemView line = new LineItemView(requireContext());
-            // Dòng phân loại kèm số lượng, ví dụ "M, Trắng × 2"
+
             line.bind(item.imageUrl, item.productName,
                     item.variantText + " × " + item.quantity,
                     Formatters.vnd(item.price * item.quantity));
@@ -103,7 +103,7 @@ public class CheckoutFragment extends Fragment {
         binding.bottomBar.setPrice(total);
     }
 
-    /** Hiển thị địa chỉ đang chọn; nếu chưa có thì hiện lời mời thêm địa chỉ. */
+
     private void showAddress() {
         if (binding == null) {
             return;
@@ -123,7 +123,7 @@ public class CheckoutFragment extends Fragment {
 
     private void openAddressList() {
         Bundle args = new Bundle();
-        args.putBoolean(Constants.ARG_SELECT_MODE, true); // chế độ chọn: bấm một địa chỉ là chọn
+        args.putBoolean(Constants.ARG_SELECT_MODE, true);
         NavHostFragment.findNavController(this).navigate(R.id.addressListFragment, args);
     }
 
@@ -136,11 +136,19 @@ public class CheckoutFragment extends Fragment {
     }
 
     private void showUnsupportedPaymentDialog() {
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+        androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle("Thông báo")
                 .setMessage(R.string.payment_unsupported)
                 .setPositiveButton("Đồng ý", null)
-                .show();
+                .create();
+        dialog.setOnShowListener(d -> {
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawableResource(android.R.color.white);
+            }
+            dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                    .setTextColor(androidx.core.content.ContextCompat.getColor(requireContext(), R.color.primary));
+        });
+        dialog.show();
     }
 
     private void placeOrder() {
@@ -174,7 +182,7 @@ public class CheckoutFragment extends Fragment {
                 success.putString(Constants.ARG_ORDER_NUMBER, result.data.orderNumber);
                 success.putDouble(Constants.ARG_ORDER_TOTAL, result.data.totalAmount);
                 CheckoutSession.clear();
-                // popUpTo: bỏ màn Thanh toán khỏi lịch sử để nút Back không quay lại đặt hàng lần nữa
+
                 NavOptions options = new NavOptions.Builder().setPopUpTo(R.id.checkoutFragment, true).build();
                 navController.navigate(R.id.orderResultFragment, success, options);
                 break;
@@ -193,7 +201,7 @@ public class CheckoutFragment extends Fragment {
         }
     }
 
-    /** Đổi dp sang pixel. */
+
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
     }

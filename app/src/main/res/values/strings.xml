@@ -51,9 +51,12 @@
 
     <string name="coming_soon">Màn hình này đang được phát triển.</string>
 
-    <string name="status_pending">Chờ xử lý</string>
+    <string name="status_pending">Chờ xác nhận</string>
     <string name="status_shipping">Đang giao</string>
-    <string name="status_wait_deliver">Chờ nhận</string>
+    <string name="status_waiting_shipper">Chờ shipper</string>
+    <string name="status_waiting_shop_order">Chờ shop xác nhận đơn hàng</string>
+    <string name="status_shop_confirmed_order">Shop đã xác nhận đơn hàng</string>
+    <string name="status_wait_deliver">Đang giao</string>
     <string name="status_paid">Hoàn thành</string>
     <string name="status_canceled">Đã hủy</string>
     <string name="status_refund">Hoàn trả</string>
@@ -62,7 +65,7 @@
     <string name="cancel">Hủy</string>
     <string name="selected">Đang chọn</string>
 
-    <!-- Chi tiết sản phẩm, chọn biến thể, giỏ hàng -->
+
     <string name="brand_label">Thương hiệu: %1$s</string>
     <string name="rating_with_count">%1$s (%2$d đánh giá)</string>
     <string name="no_reviews">Chưa có đánh giá</string>
@@ -89,7 +92,7 @@
     <string name="delete_item_title">Xóa sản phẩm?</string>
     <string name="delete_item_message">Sản phẩm sẽ bị xóa khỏi giỏ hàng.</string>
 
-    <!-- Dùng vị trí hiện tại để điền địa chỉ -->
+
     <string name="location_use">Dùng vị trí hiện tại</string>
     <string name="location_loading">Đang lấy vị trí...</string>
     <string name="location_off_title">Vui lòng bật vị trí</string>

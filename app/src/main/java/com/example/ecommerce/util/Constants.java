@@ -7,19 +7,19 @@ public final class Constants {
     private Constants() {
     }
 
-    /** Cấu hình trong app/build.gradle.kts (buildConfigField). */
+
     public static final String BASE_URL = BuildConfig.BASE_URL;
 
-    /** true = dùng dữ liệu giả (không cần backend). Đổi trong app/build.gradle.kts. */
+
     public static final boolean USE_MOCK_DATA = BuildConfig.USE_MOCK_DATA;
 
     public static final long CONNECT_TIMEOUT_SECONDS = 15L;
     public static final int PAGE_SIZE = 10;
 
-    /** Chỉ hỗ trợ thanh toán khi nhận hàng. */
+
     public static final String PAYMENT_COD = "COD";
 
-    // Khóa dùng để truyền dữ liệu giữa các màn hình (Bundle arguments)
+
     public static final String ARG_PRODUCT_ID = "productId";
     public static final String ARG_PRODUCT_NAME = "productName";
     public static final String ARG_ADMIN_CATEGORY_ITEM_ID = "adminCategoryItemId";

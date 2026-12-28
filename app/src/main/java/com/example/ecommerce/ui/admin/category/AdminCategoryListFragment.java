@@ -23,7 +23,7 @@ import com.example.ecommerce.viewmodel.AdminCategoryViewModel;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Có categoryId thì hiện các loại con. Nếu chưa chọn cha thì hiện toàn bộ danh mục. */
+
 public class AdminCategoryListFragment extends Fragment {
 
     private FragmentAdminCategoryListBinding binding;
@@ -79,7 +79,7 @@ public class AdminCategoryListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Khi quay về từ form, tải lại để thấy ngay dữ liệu vừa lưu hoặc xóa.
+
         reload();
     }
 
@@ -146,7 +146,7 @@ public class AdminCategoryListFragment extends Fragment {
 
     private void filterRows() {
         if (loadedRows == null) {
-            return; // Đang tải hoặc đang hiển thị lỗi API.
+            return;
         }
         String keyword = SearchText.normalize(binding.searchHeader.getQuery());
         List<AdminCategoryAdapter.Row> matches = new ArrayList<>();

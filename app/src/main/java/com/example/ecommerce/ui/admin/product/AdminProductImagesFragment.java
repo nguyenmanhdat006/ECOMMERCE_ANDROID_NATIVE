@@ -1,6 +1,5 @@
 package com.example.ecommerce.ui.admin.product;
 
-import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -12,6 +11,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.FileProvider;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -27,30 +27,36 @@ import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.util.UploadFiles;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
 
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
+import java.io.File;
+import java.util.Collections;
 import java.util.List;
 
 import okhttp3.MultipartBody;
 
-// B4.4 Ảnh sản phẩm (Admin): xem ảnh, đặt ảnh chính, xóa ảnh, chọn ảnh để tải lên.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
 public class AdminProductImagesFragment extends Fragment {
 
     private FragmentAdminProductImagesBinding binding;
     private AdminProductViewModel viewModel;
     private AdminImageAdapter adapter;
     private String productId;
+    private Uri cameraOutputUri;
+    private File cameraOutputFile;
 
-    // Mở thư viện ảnh của máy, cho chọn nhiều ảnh; chọn xong thì gọi onImagesPicked
+
     private final ActivityResultLauncher<String> imagePicker = registerForActivityResult(
             new ActivityResultContracts.GetMultipleContents(), uris -> onImagesPicked(uris));
 
-    // Mở app máy ảnh; chụp xong nhận về ảnh nhỏ (Bitmap)
-    private final ActivityResultLauncher<Void> camera = registerForActivityResult(
-            new ActivityResultContracts.TakePicturePreview(), bitmap -> onPhotoTaken(bitmap));
+    private final ActivityResultLauncher<Uri> cameraCapture = registerForActivityResult(
+            new ActivityResultContracts.TakePicture(), success -> {
+                if (Boolean.TRUE.equals(success) && cameraOutputUri != null) {
+                    onImagesPicked(Collections.singletonList(cameraOutputUri));
+                } else {
+                    deleteCameraOutput();
+                }
+            });
 
     @Nullable
     @Override
@@ -66,8 +72,8 @@ public class AdminProductImagesFragment extends Fragment {
         viewModel = new ViewModelProvider(this).get(AdminProductViewModel.class);
 
         setupList();
-        binding.uploadButton.setOnClickListener(v -> imagePicker.launch("image/*"));
-        binding.cameraButton.setOnClickListener(v -> camera.launch(null));
+        binding.cameraButton.setOnClickListener(v -> openCamera());
+        binding.pickerButton.setOnClickListener(v -> imagePicker.launch("image/*"));
         viewModel.getProduct().observe(getViewLifecycleOwner(), resource -> showProduct(resource));
         viewModel.getActionResult().observe(getViewLifecycleOwner(), result -> showActionResult(result));
 
@@ -103,13 +109,14 @@ public class AdminProductImagesFragment extends Fragment {
                 binding.stateView.showLoading();
                 break;
             case SUCCESS:
-                showImages(resource.data.getProductResources());
-                binding.toolbar.setSubtitle(resource.data.getName() + " · "
-                        + resource.data.getProductResources().size() + " ảnh");
+                Product product = resource.data;
+                List<ProductResource> images = product.getProductResources();
+                binding.toolbar.setSubtitle(product.getName() + " · " + images.size() + "/8 ảnh");
+                showImages(images);
                 break;
             case ERROR:
                 binding.imageList.setVisibility(View.GONE);
-                binding.stateView.showProtectedError(this, resource, v -> viewModel.reloadProduct(productId));
+                binding.stateView.showError(resource.message, v -> viewModel.reloadProduct(productId));
                 break;
         }
     }
@@ -131,20 +138,20 @@ public class AdminProductImagesFragment extends Fragment {
         }
         switch (result.status) {
             case LOADING:
-                binding.uploadButton.setEnabled(false);
                 binding.cameraButton.setEnabled(false);
+                binding.pickerButton.setEnabled(false);
                 break;
             case SUCCESS:
                 viewModel.clearActionResult();
-                binding.uploadButton.setEnabled(true);
                 binding.cameraButton.setEnabled(true);
+                binding.pickerButton.setEnabled(true);
                 Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
-                AdminNav.markChanged(this); // màn Sửa sản phẩm sẽ cập nhật số ảnh
+                AdminNav.markChanged(this);
                 break;
             case ERROR:
                 viewModel.clearActionResult();
-                binding.uploadButton.setEnabled(true);
                 binding.cameraButton.setEnabled(true);
+                binding.pickerButton.setEnabled(true);
                 Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
                 break;
         }
@@ -155,32 +162,41 @@ public class AdminProductImagesFragment extends Fragment {
                 "Xóa", true, () -> viewModel.deleteImage(productId, image.getId()));
     }
 
-    // Lưu ảnh vừa chụp thành file tạm rồi tải lên giống ảnh chọn từ máy
-    private void onPhotoTaken(@Nullable Bitmap bitmap) {
-        if (bitmap == null) {
-            return; // người dùng không chụp
-        }
-        File file = new File(requireContext().getCacheDir(), "camera-" + System.currentTimeMillis() + ".jpg");
-        try (FileOutputStream output = new FileOutputStream(file)) {
-            bitmap.compress(Bitmap.CompressFormat.JPEG, 90, output);
-        } catch (IOException e) {
-            Toast.makeText(requireContext(), "Không lưu được ảnh vừa chụp", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        List<Uri> uris = new ArrayList<>();
-        uris.add(Uri.fromFile(file));
-        onImagesPicked(uris);
-    }
-
     private void onImagesPicked(List<Uri> uris) {
         if (uris == null || uris.isEmpty()) {
-            return; // người dùng không chọn ảnh nào
+            return;
         }
         try {
             List<MultipartBody.Part> files = UploadFiles.fromUris(requireContext(), uris);
+            deleteCameraOutput();
             viewModel.uploadImages(productId, files);
         } catch (IOException e) {
+            deleteCameraOutput();
             Toast.makeText(requireContext(), "Không đọc được ảnh đã chọn", Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private void openCamera() {
+        try {
+            File cameraDir = new File(requireContext().getCacheDir(), "camera");
+            if (!cameraDir.exists() && !cameraDir.mkdirs()) {
+                throw new IOException("Không thể tạo thư mục ảnh tạm");
+            }
+            cameraOutputFile = File.createTempFile("product-", ".jpg", cameraDir);
+            cameraOutputUri = FileProvider.getUriForFile(requireContext(),
+                    requireContext().getPackageName() + ".fileprovider", cameraOutputFile);
+            cameraCapture.launch(cameraOutputUri);
+        } catch (Exception e) {
+            deleteCameraOutput();
+            Toast.makeText(requireContext(), "Không mở được camera", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void deleteCameraOutput() {
+        if (cameraOutputFile != null && cameraOutputFile.exists()) {
+            cameraOutputFile.delete();
+        }
+        cameraOutputFile = null;
+        cameraOutputUri = null;
     }
 }

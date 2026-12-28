@@ -13,7 +13,7 @@
         android:paddingVertical="8dp"
         app:title="Đánh giá sản phẩm" />
 
-    <!-- Điểm trung bình (trái) + phân bố số sao (phải) -->
+
     <LinearLayout
         android:id="@+id/summary"
         android:layout_width="match_parent"
@@ -221,7 +221,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Chip lọc theo số sao: Tất cả, 5★ (8), 4★ (3)... -->
+
     <HorizontalScrollView
         android:id="@+id/star_filter_scroll"
         android:layout_width="match_parent"

@@ -2,7 +2,7 @@ package com.example.ecommerce.ui.product;
 
 import android.graphics.Color;
 
-// Đổi tên màu tiếng Việt thành mã màu để vẽ chấm màu. Tên lạ thì trả về màu xám.
+
 public final class ColorNames {
 
     private ColorNames() {

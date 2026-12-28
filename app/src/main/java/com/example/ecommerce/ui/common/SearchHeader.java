@@ -15,10 +15,10 @@ import androidx.annotation.Nullable;
 
 import com.example.ecommerce.R;
 
-/**
- * C3 - Thanh tìm kiếm + nút bộ lọc. Chỉ báo từ khóa mới khi bấm phím tìm kiếm trên bàn phím
- * hoặc khi bấm nút xóa chữ (để danh sách hiện lại tất cả).
- */
+
+
+
+
 public class SearchHeader extends LinearLayout {
 
     public interface OnQueryChangeListener {
@@ -53,7 +53,7 @@ public class SearchHeader extends LinearLayout {
 
             @Override
             public void afterTextChanged(Editable s) {
-                // Chỉ ẩn/hiện nút xóa, chưa tìm kiếm
+
                 clearButton.setVisibility(s.length() > 0 ? VISIBLE : GONE);
             }
         });
@@ -66,7 +66,7 @@ public class SearchHeader extends LinearLayout {
         });
         clearButton.setOnClickListener(v -> {
             input.setText("");
-            notifyQuery(); // xóa chữ thì tìm lại với từ khóa rỗng = hiện tất cả
+            notifyQuery();
         });
     }
 
@@ -86,17 +86,17 @@ public class SearchHeader extends LinearLayout {
         filterButton.setOnClickListener(listener);
     }
 
-    /** Ẩn hoặc hiện nút lọc bên cạnh ô tìm kiếm. */
+
     public void setFilterVisible(boolean visible) {
         filterButton.setVisibility(visible ? VISIBLE : GONE);
     }
 
-    /** Đặt sẵn chữ trong ô tìm kiếm (ví dụ từ khóa truyền từ màn hình trước). */
+
     public void setQuery(String text) {
         input.setText(text);
     }
 
-    /** Đưa con trỏ vào ô tìm kiếm và bật bàn phím. */
+
     public void focusInput() {
         input.requestFocus();
         InputMethodManager imm = (InputMethodManager) getContext().getSystemService(Context.INPUT_METHOD_SERVICE);

@@ -18,7 +18,7 @@ import com.example.ecommerce.util.SessionManager;
 
 import java.util.Locale;
 
-/** Tab Tài khoản: thông tin người dùng và lối vào Đơn hàng, Chờ đánh giá, Địa chỉ, Cài đặt. */
+
 public class AccountFragment extends Fragment {
 
     private FragmentAccountBinding binding;
@@ -53,7 +53,7 @@ public class AccountFragment extends Fragment {
         binding.loginPrompt.setOnLoginClickListener(v -> navController.navigate(R.id.loginFragment));
     }
 
-    /** Mỗi lần mở tab (và sau khi đăng nhập hoặc đăng xuất) hiển thị lại đúng trạng thái. */
+
     @Override
     public void onResume() {
         super.onResume();

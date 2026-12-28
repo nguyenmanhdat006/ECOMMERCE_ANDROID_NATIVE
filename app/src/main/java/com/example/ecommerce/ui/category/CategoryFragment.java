@@ -23,7 +23,7 @@ import com.example.ecommerce.viewmodel.CategoryViewModel;
 import java.util.ArrayList;
 import java.util.List;
 
-// Cột trái: các danh mục. Bên phải: banner của danh mục đang chọn + lưới loại sản phẩm.
+
 public class CategoryFragment extends Fragment {
 
     private FragmentCategoryBinding binding;
@@ -90,7 +90,7 @@ public class CategoryFragment extends Fragment {
         }
     }
 
-    // Đổ banner và lưới loại sản phẩm của danh mục ở vị trí position
+
     private void showSelected(int position) {
         selectedPosition = position;
         Category category = categories.get(position);
@@ -101,7 +101,7 @@ public class CategoryFragment extends Fragment {
         typeAdapter.submit(types);
     }
 
-    /** Mở màn Tìm kiếm đã lọc sẵn theo danh mục được chọn. */
+
     private void openCategory(Category category) {
         Bundle args = new Bundle();
         args.putString(Constants.ARG_CATEGORY_ID, category.getId());
@@ -109,7 +109,7 @@ public class CategoryFragment extends Fragment {
         NavHostFragment.findNavController(this).navigate(R.id.searchFragment, args);
     }
 
-    /** Bấm một loại: mở Tìm kiếm trong danh mục đó, từ khoá là tên loại (vd "Áo thun"). */
+
     private void openType(Category.CategoryType type) {
         Category category = categories.get(selectedPosition);
         Bundle args = new Bundle();

@@ -1,46 +1,46 @@
 package com.example.ecommerce.ui.admin.product;
 
-import com.example.ecommerce.ui.common.StateView;
 import android.os.Bundle;
+import android.content.res.ColorStateList;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.EditText;
+import android.widget.ImageButton;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 
-import com.bumptech.glide.Glide;
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentAdminProductFormBinding;
 import com.example.ecommerce.model.AdminModels;
 import com.example.ecommerce.model.Category;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductResource;
-import com.example.ecommerce.model.ProductVariant;
 import com.example.ecommerce.ui.admin.AdminNav;
 import com.example.ecommerce.ui.common.ConfirmDialog;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.ImageUrls;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
-import com.google.android.material.imageview.ShapeableImageView;
+import com.bumptech.glide.Glide;
 import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
 
-// B4.2 Thêm, sửa sản phẩm và B4.3 Xóa sản phẩm (Admin).
-// Mở không kèm id: thêm mới. Mở kèm id: sửa, có thêm nút Ảnh, Biến thể, Xóa.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
+
 public class AdminProductFormFragment extends Fragment {
 
     private FragmentAdminProductFormBinding binding;
@@ -54,7 +54,7 @@ public class AdminProductFormFragment extends Fragment {
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
                              @Nullable Bundle savedInstanceState) {
         binding = FragmentAdminProductFormBinding.inflate(inflater, container, false);
-        return StateView.protect(this, binding.getRoot());
+        return binding.getRoot();
     }
 
     @Override
@@ -85,21 +85,21 @@ public class AdminProductFormFragment extends Fragment {
         } else {
             binding.toolbar.setTitle("Thêm sản phẩm");
         }
+        updateDeleteAction();
     }
 
     private void setupButtons() {
-        // Ảnh, Biến thể, Xóa chỉ có khi sửa sản phẩm đã có
+
         int editOnly = isEditing ? View.VISIBLE : View.GONE;
         binding.relatedButtons.setVisibility(editOnly);
-        binding.imageStripScroll.setVisibility(editOnly);
-        binding.deleteButton.setVisibility(editOnly);
+        binding.imagePreviewRow.setVisibility(editOnly);
+        binding.saveButton.setText(isEditing ? "Lưu thay đổi" : "Lưu sản phẩm");
 
         binding.imagesButton.setOnClickListener(v -> openScreen(R.id.adminProductImagesFragment));
         binding.variantsButton.setOnClickListener(v -> openScreen(R.id.adminVariantListFragment));
         binding.saveButton.setOnClickListener(v -> save());
-        binding.deleteButton.setOnClickListener(v -> confirmDelete());
 
-        // Chọn danh mục thì đổi danh sách Loại theo danh mục đó
+
         binding.categoryInput.setOnItemClickListener((parent, item, position, id) -> {
             setTypeOptions(categories.get(position));
             binding.typeInput.setText("", false);
@@ -111,7 +111,7 @@ public class AdminProductFormFragment extends Fragment {
         viewModel.getProduct().observe(getViewLifecycleOwner(), resource -> showProduct(resource));
         viewModel.getActionResult().observe(getViewLifecycleOwner(), result -> showActionResult(result));
         if (isEditing) {
-            // Vừa sửa ảnh hoặc biến thể ở màn sau: tải lại để cập nhật số lượng trên nút
+
             AdminNav.onDataChanged(this, R.id.adminProductFormFragment, () -> viewModel.reloadProduct(productId));
         }
     }
@@ -123,7 +123,7 @@ public class AdminProductFormFragment extends Fragment {
         switch (result.status) {
             case LOADING:
                 binding.saveButton.setLoading(true);
-                binding.deleteButton.setEnabled(false);
+                setDeleteActionEnabled(false);
                 break;
             case SUCCESS:
                 viewModel.clearActionResult();
@@ -134,15 +134,17 @@ public class AdminProductFormFragment extends Fragment {
                     isEditing = true;
                     binding.toolbar.setTitle("Sửa sản phẩm");
                     binding.relatedButtons.setVisibility(View.VISIBLE);
-                    binding.imageStripScroll.setVisibility(View.VISIBLE);
-                    binding.deleteButton.setVisibility(View.VISIBLE);
-                    showImageStrip(created);
-                    showVariantSummary(created);
+                    binding.imagePreviewRow.setVisibility(View.VISIBLE);
+                    binding.saveButton.setText("Lưu thay đổi");
+                    updateDeleteAction();
+                    binding.imagesButton.setText("Ảnh (" + created.getProductResources().size() + ")");
+                    binding.variantsButton.setText("Biến thể (" + created.getVariants().size() + ")");
+                    showImagePreviews(created.getProductResources());
                     AdminNav.markChanged(this);
                     binding.saveButton.setLoading(false);
-                    binding.deleteButton.setEnabled(true);
+                    setDeleteActionEnabled(true);
                     Toast.makeText(requireContext(), "Tạo sản phẩm thành công! Bạn có thể thêm ảnh và biến thể ngay bây giờ.", Toast.LENGTH_LONG).show();
-                    // Lắng nghe sự kiện thêm/sửa/xóa ảnh hoặc biến thể ở màn con để tải lại số lượng nút
+
                     AdminNav.onDataChanged(this, R.id.adminProductFormFragment, () -> viewModel.reloadProduct(productId));
                 } else {
                     Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
@@ -152,7 +154,7 @@ public class AdminProductFormFragment extends Fragment {
             case ERROR:
                 viewModel.clearActionResult();
                 binding.saveButton.setLoading(false);
-                binding.deleteButton.setEnabled(true);
+                setDeleteActionEnabled(true);
                 Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
                 break;
         }
@@ -167,7 +169,7 @@ public class AdminProductFormFragment extends Fragment {
         binding.categoryInput.setAdapter(
                 new ArrayAdapter<>(requireContext(), android.R.layout.simple_list_item_1, names));
 
-        // Đang sửa và đã có danh mục: chuẩn bị luôn danh sách Loại
+
         Category current = findCategory(text(binding.categoryInput));
         if (current != null) {
             setTypeOptions(current);
@@ -208,47 +210,14 @@ public class AdminProductFormFragment extends Fragment {
         binding.descriptionInput.setText(product.getDescription());
         binding.newArrivalSwitch.setChecked(product.isNewArrival());
 
-        showImageStrip(product);
-        showVariantSummary(product);
+        binding.imagesButton.setText("Ảnh (" + product.getProductResources().size() + ")");
+        binding.variantsButton.setText("Biến thể (" + product.getVariants().size() + ")");
+        showImagePreviews(product.getProductResources());
 
         Category current = findCategory(product.getCategoryName());
         if (current != null) {
             setTypeOptions(current);
         }
-    }
-
-    // Dãy ảnh nhỏ ở đầu form; ảnh bìa có viền xanh. Bấm ảnh nào cũng mở màn Ảnh sản phẩm
-    private void showImageStrip(Product product) {
-        binding.imageStrip.removeAllViews();
-        int size = (int) (72 * getResources().getDisplayMetrics().density);
-        int gap = (int) (8 * getResources().getDisplayMetrics().density);
-        for (ProductResource image : product.getProductResources()) {
-            ShapeableImageView thumb = new ShapeableImageView(requireContext());
-            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
-            params.setMarginEnd(gap);
-            thumb.setLayoutParams(params);
-            thumb.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            thumb.setShapeAppearanceModel(thumb.getShapeAppearanceModel().toBuilder()
-                    .setAllCornerSizes(14 * getResources().getDisplayMetrics().density).build());
-            thumb.setBackgroundResource(R.drawable.bg_image_area);
-            if (image.isPrimary()) {
-                thumb.setStrokeColor(ContextCompat.getColorStateList(requireContext(), R.color.primary));
-                thumb.setStrokeWidth(2 * getResources().getDisplayMetrics().density);
-                thumb.setPadding(gap / 4, gap / 4, gap / 4, gap / 4);
-            }
-            Glide.with(thumb).load(ImageUrls.fix(image.getUrl())).placeholder(R.drawable.ic_image).into(thumb);
-            thumb.setOnClickListener(v -> openScreen(R.id.adminProductImagesFragment));
-            binding.imageStrip.addView(thumb);
-        }
-    }
-
-    // "8 biến thể · 52 cái"
-    private void showVariantSummary(Product product) {
-        int stock = 0;
-        for (ProductVariant variant : product.getVariants()) {
-            stock += variant.getStockQuantity();
-        }
-        binding.variantsSummary.setText(product.getVariants().size() + " biến thể · " + stock + " cái");
     }
 
     @Nullable
@@ -261,7 +230,7 @@ public class AdminProductFormFragment extends Fragment {
         return null;
     }
 
-    // Kiểm tra các ô bắt buộc rồi gửi lên
+
     private void save() {
         Category category = findCategory(text(binding.categoryInput));
         Category.CategoryType type = findType(category, text(binding.typeInput));
@@ -286,7 +255,7 @@ public class AdminProductFormFragment extends Fragment {
         viewModel.saveProduct(productId, request);
     }
 
-    // hasError = true thì hiện lỗi dưới ô và trả về false
+
     private boolean showError(TextInputLayout layout, boolean hasError, String message) {
         layout.setError(hasError ? message : null);
         return !hasError;
@@ -309,6 +278,72 @@ public class AdminProductFormFragment extends Fragment {
         ConfirmDialog.show(requireContext(), "Xóa sản phẩm?",
                 "Sản phẩm sẽ bị xóa khỏi cửa hàng.", "Xóa", true,
                 () -> viewModel.deleteProduct(productId));
+    }
+
+    private void updateDeleteAction() {
+        if (!isEditing) {
+            binding.toolbar.hideAction(1);
+            return;
+        }
+        binding.toolbar.setAction(1, R.drawable.ic_delete, "Xóa sản phẩm", v -> confirmDelete());
+        View action = binding.toolbar.findViewById(R.id.toolbar_action1);
+        if (action instanceof ImageButton) {
+            ((ImageButton) action).setImageTintList(
+                    ColorStateList.valueOf(requireContext().getColor(R.color.danger)));
+            action.setBackgroundResource(R.drawable.bg_circle_button_danger);
+        }
+    }
+
+    private void setDeleteActionEnabled(boolean enabled) {
+        View action = binding.toolbar.findViewById(R.id.toolbar_action1);
+        if (action != null) action.setEnabled(enabled);
+    }
+
+    private void showImagePreviews(List<ProductResource> images) {
+        if (binding == null || !isEditing) return;
+        binding.imagePreviewRow.removeAllViews();
+        int imageCount = images == null ? 0 : Math.min(3, images.size());
+        for (int i = 0; i < imageCount; i++) {
+            ProductResource resource = images.get(i);
+            ImageView preview = new ImageView(requireContext());
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(64), dp(64));
+            params.rightMargin = dp(6);
+            preview.setLayoutParams(params);
+            preview.setBackgroundResource(R.drawable.bg_image_area);
+            preview.setClipToOutline(true);
+            preview.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            Glide.with(preview).load(ImageUrls.fix(resource.getUrl()))
+                    .placeholder(R.drawable.ic_image)
+                    .error(R.drawable.ic_image)
+                    .into(preview);
+            preview.setContentDescription("Ảnh sản phẩm " + (i + 1));
+            preview.setOnClickListener(v -> openScreen(R.id.adminProductImagesFragment));
+            binding.imagePreviewRow.addView(preview);
+        }
+
+        LinearLayout addTile = new LinearLayout(requireContext());
+        addTile.setLayoutParams(new LinearLayout.LayoutParams(dp(64), dp(64)));
+        addTile.setBackgroundResource(R.drawable.bg_form_image_add);
+        addTile.setGravity(Gravity.CENTER);
+        addTile.setOrientation(LinearLayout.VERTICAL);
+        ImageView addIcon = new ImageView(requireContext());
+        addIcon.setImageResource(R.drawable.ic_add);
+        addIcon.setImageTintList(ColorStateList.valueOf(requireContext().getColor(R.color.text_secondary)));
+        addTile.addView(addIcon, new LinearLayout.LayoutParams(dp(17), dp(17)));
+        TextView addLabel = new TextView(requireContext());
+        addLabel.setText("Ảnh");
+        addLabel.setGravity(Gravity.CENTER);
+        addLabel.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        addLabel.setTextColor(requireContext().getColor(R.color.text_secondary));
+        addLabel.setTextSize(9);
+        addTile.addView(addLabel);
+        addTile.setOnClickListener(v -> openScreen(R.id.adminProductImagesFragment));
+        binding.imagePreviewRow.addView(addTile);
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
     }
 
     private void openScreen(int screenId) {

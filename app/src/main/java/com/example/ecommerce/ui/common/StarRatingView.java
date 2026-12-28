@@ -13,10 +13,10 @@ import androidx.core.widget.ImageViewCompat;
 
 import com.example.ecommerce.R;
 
-/**
- * C12 - Thanh 5 sao. Mặc định chỉ hiển thị; gọi setEditable(true, listener) để người dùng chọn 1-5 sao
- * (màn Viết đánh giá).
- */
+
+
+
+
 public class StarRatingView extends LinearLayout {
 
     public interface OnRatingChangeListener {
@@ -62,7 +62,7 @@ public class StarRatingView extends LinearLayout {
         setRating(0);
     }
 
-    /** Làm tròn về số sao nguyên gần nhất (4.6 -> 5 sao). */
+
     public void setRating(float value) {
         rating = Math.max(0, Math.min(STAR_COUNT, Math.round(value)));
         for (int i = 0; i < STAR_COUNT; i++) {
@@ -74,7 +74,7 @@ public class StarRatingView extends LinearLayout {
         return rating;
     }
 
-    /** Đổi kích thước mỗi sao (đơn vị dp). */
+
     public void setStarSize(int dp) {
         int px = (int) (dp * getResources().getDisplayMetrics().density);
         for (ImageView star : stars) {

@@ -19,7 +19,7 @@ import java.util.Objects;
 
 import retrofit2.Call;
 
-// Luồng: màn hình yêu cầu → refresh → loadPage → onPageLoaded / onPageFailed → dữ liệu đổi → màn hình vẽ lại.
+
 public class ProductListViewModel extends ViewModel {
 
     private final ProductRepository repository = new ProductRepository();
@@ -27,15 +27,12 @@ public class ProductListViewModel extends ViewModel {
     private final MutableLiveData<Resource<List<Product>>> products = new MutableLiveData<>();
     private final MutableLiveData<List<Category>> categories = new MutableLiveData<>(new ArrayList<>());
     private final MutableLiveData<Boolean> loadingMore = new MutableLiveData<>(false);
+    private final MutableLiveData<Integer> totalItems = new MutableLiveData<>(0);
 
     private final ProductFilter filter = new ProductFilter();
     private final List<Product> loadedProducts = new ArrayList<>();
-
-    //limit  = size
-    //offset = page × size
     private int currentPage = 0;
     private boolean hasNextPage = false;
-    private int totalItems = 0; // tổng số sản phẩm khớp bộ lọc (server trả về), để hiện "16 kết quả"
     private boolean isLoading = false;
     private boolean isStarted = false;
     private int reviewRevision = -1;
@@ -49,12 +46,17 @@ public class ProductListViewModel extends ViewModel {
         return categories;
     }
 
-    public int getTotalItems() {
+    public LiveData<Boolean> getLoadingMore() {
+        return loadingMore;
+    }
+
+    public LiveData<Integer> getTotalItems() {
         return totalItems;
     }
 
-    public LiveData<Boolean> getLoadingMore() {
-        return loadingMore;
+    public int getTotalItemCount() {
+        Integer count = totalItems.getValue();
+        return count == null ? 0 : count;
     }
 
     public ProductFilter getFilter() {
@@ -70,10 +72,11 @@ public class ProductListViewModel extends ViewModel {
         filter.categoryId = categoryId;
         refresh();
     }
+
     public void refresh() {
-        // hủy req cũ nếu có
+
         cancelCurrentRequest();
-        // tải danh mục
+
         loadCategoriesIfEmpty();
 
         loadedProducts.clear();
@@ -84,7 +87,7 @@ public class ProductListViewModel extends ViewModel {
         loadPage(0);
     }
 
-    /** Tải lại số trang đã xem khi dữ liệu đánh giá thay đổi. */
+
     public void refreshReviewRatings(int revision) {
         if (reviewRevision == -1) {
             reviewRevision = revision;
@@ -103,7 +106,7 @@ public class ProductListViewModel extends ViewModel {
             public void onSuccess(ProductPage result) {
                 reviewRevision = revision;
                 loadedProducts.clear();
-                onPageLoaded(lastPage, result, productCount);
+                onPageLoaded(lastPage, result);
             }
 
             @Override
@@ -113,7 +116,7 @@ public class ProductListViewModel extends ViewModel {
         });
     }
 
-    /** Tải toàn bộ danh sách sản phẩm với kích thước lớn phục vụ chọn biến thể nhập kho. */
+
     public void loadAllForPicker() {
         cancelCurrentRequest();
         loadCategoriesIfEmpty();
@@ -130,7 +133,8 @@ public class ProductListViewModel extends ViewModel {
                     @Override
                     public void onSuccess(ProductPage data) {
                         currentPage = 0;
-                        hasNextPage = data.getProducts().size() == 100;
+                        hasNextPage = data.hasNext();
+                        totalItems.setValue(data.getTotalItems());
                         loadedProducts.addAll(data.getProducts());
                         isLoading = false;
                         loadingMore.setValue(false);
@@ -192,14 +196,13 @@ public class ProductListViewModel extends ViewModel {
         refresh();
     }
 
-    // Hàm này chỉ gửi đi page và size (page_size) = 10. Backend sẽ tự đổi sang LIMIT 10 OFFSET page*10.
     private void loadPage(int page) {
         isLoading = true;
-    // yc bất đbộ, đăng ký vs cái callback là bao h có kết quả thì gọi onPageLoaded
+
         RepositoryCallback<ProductPage> callback = new RepositoryCallback<ProductPage>() {
             @Override
             public void onSuccess(ProductPage result) {
-                onPageLoaded(page, result, Constants.PAGE_SIZE);
+                onPageLoaded(page, result);
             }
 
             @Override
@@ -211,19 +214,16 @@ public class ProductListViewModel extends ViewModel {
         currentRequest = repository.search(filter, page, Constants.PAGE_SIZE, callback);
     }
 
-    //khi dữ liệu về thì làm gì
-    // requestedSize: số món đã xin. Nhận về đủ số đó thì coi như còn trang sau, ít hơn là trang cuối.
-    private void onPageLoaded(int page, ProductPage result, int requestedSize) {
-        currentPage = page;                          // ghi nhớ đã tải tới trang này
-        hasNextPage = result.getProducts().size() == requestedSize; // ghi nhớ còn trang sau không
-        totalItems = result.getTotalItems();
-        loadedProducts.addAll(result.getProducts()); // nối 10 món mới
-        finishLoading();                             // hết đang tải
+    private void onPageLoaded(int page, ProductPage result) {
+        currentPage = page;
+        hasNextPage = result.hasNext();
+        totalItems.setValue(result.getTotalItems());
+        loadedProducts.addAll(result.getProducts());
+        finishLoading();
 
-        products.setValue(Resource.success(new ArrayList<>(loadedProducts))); // báo Fragment vẽ lại
+        products.setValue(Resource.success(new ArrayList<>(loadedProducts)));
     }
 
-    //khi tải dữ liệu thất bại
     private void onPageFailed(String message) {
         finishLoading();
 
@@ -252,7 +252,6 @@ public class ProductListViewModel extends ViewModel {
 
             @Override
             public void onError(String message) {
-                // Xử lý lỗi khi tải danh mục
             }
         });
     }

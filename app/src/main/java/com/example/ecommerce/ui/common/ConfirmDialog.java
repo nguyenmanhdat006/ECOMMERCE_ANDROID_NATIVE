@@ -8,15 +8,15 @@ import androidx.core.content.ContextCompat;
 import com.example.ecommerce.R;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-/**
- * Tiện ích hiển thị hộp thoại cảnh báo xác nhận hành động.
- */
+
+
+
 public final class ConfirmDialog {
 
     private ConfirmDialog() {
     }
 
-    /** Hiển thị Dialog xác nhận thao tác người dùng. */
+
     public static void show(Context context, String title, String message, String confirmText,
                             boolean danger, Runnable onConfirm) {
         AlertDialog dialog = new MaterialAlertDialogBuilder(context)

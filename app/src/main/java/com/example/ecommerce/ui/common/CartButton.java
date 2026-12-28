@@ -10,9 +10,9 @@ import androidx.annotation.Nullable;
 
 import com.example.ecommerce.R;
 
-/**
- * Nút biểu tượng giỏ hàng tích hợp huy hiệu hiển thị số lượng sản phẩm.
- */
+
+
+
 public class CartButton extends FrameLayout {
 
     private final TextView badge;

@@ -12,9 +12,9 @@ import java.util.List;
 
 import retrofit2.Call;
 
-/**
- * Xử lý truy vấn dữ liệu sản phẩm và phân loại danh mục.
- */
+
+
+
 public class ProductRepository extends BaseRepository {
 
     private final ApiService api = Constants.USE_MOCK_DATA ? null : RetrofitClient.getApiService();

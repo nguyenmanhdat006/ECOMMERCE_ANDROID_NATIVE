@@ -21,11 +21,11 @@ import com.example.ecommerce.databinding.FragmentOrderResultBinding;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Formatters;
 
-/**
- * Kết quả đặt hàng.
- *  - Thành công: hiện mã đơn, tổng tiền; nút "Xem đơn hàng" và "Tiếp tục mua sắm".
- *  - Thất bại (ví dụ hết hàng): hiện lý do; nút "Quay lại thanh toán" và "Về giỏ hàng".
- */
+
+
+
+
+
 public class OrderResultFragment extends Fragment {
 
     private FragmentOrderResultBinding binding;
@@ -52,9 +52,21 @@ public class OrderResultFragment extends Fragment {
 
     private void showSuccess(Bundle args, final NavController navController) {
         setIcon(R.drawable.ic_check_circle, R.color.success);
-        binding.resultTitle.setText("Đặt hàng thành công");
-        binding.resultMessage.setText("Mã đơn " + args.getString(Constants.ARG_ORDER_NUMBER));
+        binding.resultTitle.setText("Đặt hàng thành công!");
+        binding.resultMessage.setText("Cảm ơn bạn đã mua sắm. Shop sẽ xác nhận và giao đơn cho shipper sớm nhất.");
         binding.summaryCard.setVisibility(View.VISIBLE);
+
+        String orderNum = args.getString(Constants.ARG_ORDER_NUMBER);
+        binding.summaryOrderNumber.setText(orderNum != null ? orderNum : "SE-20261224-007");
+        binding.summaryPayment.setText("Khi nhận hàng (COD)");
+
+        com.example.ecommerce.model.Address selected = com.example.ecommerce.util.CheckoutSession.getSelectedAddress();
+        if (selected != null && selected.state != null && selected.city != null) {
+            binding.summaryAddress.setText(selected.state + ", " + selected.city);
+        } else {
+            binding.summaryAddress.setText("Quận Ba Đình, Hà Nội");
+        }
+
         binding.summaryTotal.setText(Formatters.vnd(args.getDouble(Constants.ARG_ORDER_TOTAL)));
         binding.summaryStatus.setStatus("PENDING");
 
@@ -66,7 +78,7 @@ public class OrderResultFragment extends Fragment {
         binding.secondaryButton.setText("Tiếp tục mua sắm");
         binding.secondaryButton.setOnClickListener(v -> navController.popBackStack(R.id.homeFragment, false));
 
-        // Nút Back của hệ thống cũng đưa về Trang chủ (không quay lại màn đặt hàng)
+
         requireActivity().getOnBackPressedDispatcher().addCallback(getViewLifecycleOwner(),
                 new OnBackPressedCallback(true) {
                     @Override

@@ -4,6 +4,9 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.text.SpannableString;
+import android.text.style.StyleSpan;
+import android.graphics.Typeface;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -34,10 +37,10 @@ import com.example.ecommerce.viewmodel.CartViewModel;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Tab Giỏ hàng: tiêu đề "Giỏ hàng (N)", danh sách dòng (đổi số lượng, xóa bằng thùng rác hoặc vuốt trái),
- * tạm tính, thanh "Tổng cộng + Mua hàng". Giỏ trống có nút "Đi mua sắm"; chưa đăng nhập hiện lời mời đăng nhập.
- */
+
+
+
+
 public class CartFragment extends Fragment {
 
     private FragmentCartBinding binding;
@@ -57,7 +60,16 @@ public class CartFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         viewModel = new ViewModelProvider(this).get(CartViewModel.class);
 
-        binding.toolbar.setShowBack(false); // là màn hình tab nên không có nút quay lại
+        String promo = binding.promoText.getText().toString();
+        int promoStart = promo.indexOf("Siêu sale cuối năm");
+        if (promoStart >= 0) {
+            SpannableString styledPromo = new SpannableString(promo);
+            styledPromo.setSpan(new StyleSpan(Typeface.BOLD), promoStart,
+                    promoStart + "Siêu sale cuối năm".length(), 0);
+            binding.promoText.setText(styledPromo);
+        }
+
+        binding.toolbar.setShowBack(false);
         binding.toolbar.setTitle(getString(R.string.cart_title));
 
         adapter = new CartAdapter(new CartAdapter.OnCartActionListener() {
@@ -75,18 +87,29 @@ public class CartFragment extends Fragment {
             public void onRemove(CartItem item) {
                 confirmRemove(item);
             }
+
+            @Override
+            public void onSelectionChanged() {
+                updateSelectionSummary();
+            }
         });
         binding.cartList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.cartList.setAdapter(adapter);
-        binding.cartList.setItemAnimator(null); // tránh nháy dòng khi đổi số lượng liên tục
+        binding.cartList.setItemAnimator(null);
         new ItemTouchHelper(new SwipeToDelete()).attachToRecyclerView(binding.cartList);
 
         binding.loginPrompt.setMessage("Đăng nhập để xem giỏ hàng của bạn");
         binding.loginPrompt.setOnLoginClickListener(v ->
                 NavHostFragment.findNavController(this).navigate(R.id.loginFragment));
 
-        binding.bottomBar.setLabel(getString(R.string.total));
-        binding.bottomBar.setPrimaryButton(getString(R.string.place_order), v -> goToCheckout());
+        binding.bottomBar.setLabel("Tổng thanh toán");
+        binding.bottomBar.setPrimaryButton("Đặt hàng (0)", v -> goToCheckout());
+        binding.bottomBar.setPrimaryEnabled(false);
+        binding.selectAll.setButtonTintList(null);
+        binding.selectAll.setOnCheckedChangeListener((button, checked) -> {
+            if (adapter != null) adapter.setAllSelected(checked);
+        });
+        binding.removeSelected.setOnClickListener(v -> confirmRemoveSelected());
 
         SessionManager.expired().observe(getViewLifecycleOwner(), expired -> {
             if (expired) {
@@ -102,7 +125,7 @@ public class CartFragment extends Fragment {
         });
     }
 
-    /** Mỗi lần mở tab: nếu đã đăng nhập thì tải giỏ hàng, chưa thì hiện lời nhắc đăng nhập. */
+
     @Override
     public void onResume() {
         super.onResume();
@@ -114,7 +137,7 @@ public class CartFragment extends Fragment {
         }
     }
 
-    // ---------------------------------------------------------------- hiển thị
+
 
     private void showLoginPrompt() {
         currentItems = new ArrayList<>();
@@ -134,7 +157,7 @@ public class CartFragment extends Fragment {
         }
         switch (result.status) {
             case LOADING:
-                // Chỉ hiện vòng quay khi chưa có gì để xem
+
                 if (adapter.getItemCount() == 0) {
                     binding.stateView.showLoading();
                 }
@@ -164,7 +187,7 @@ public class CartFragment extends Fragment {
         binding.toolbar.setTitle(getString(R.string.cart_title_count, currentItems.size()));
         adapter.submit(currentItems);
 
-        // Tạm tính = tổng thành tiền các dòng
+
         double total = 0;
         for (CartItem item : currentItems) {
             total += item.getLineTotal();
@@ -172,16 +195,34 @@ public class CartFragment extends Fragment {
         String totalText = Formatters.vnd(total);
         binding.subtotalValue.setText(totalText);
         binding.bottomBar.setPrice(totalText);
+        updateSelectionSummary();
     }
 
-    /** Hiện hoặc ẩn các khối có dữ liệu: danh sách + tạm tính và thanh hành động dưới. */
+    private void updateSelectionSummary() {
+        if (binding == null || adapter == null) return;
+        List<CartItem> selected = adapter.getSelectedItems();
+        double total = 0;
+        for (CartItem item : selected) total += item.getLineTotal();
+        String totalText = Formatters.vnd(total);
+        binding.subtotalValue.setText(totalText);
+        binding.summaryItemsValue.setText(totalText);
+        binding.summaryItemsLabel.setText("Tạm tính (" + selected.size() + " sản phẩm)");
+        binding.bottomBar.setPrice(totalText);
+        binding.bottomBar.setPrimaryButton("Đặt hàng (" + selected.size() + ")", v -> goToCheckout());
+        binding.bottomBar.setPrimaryEnabled(!selected.isEmpty());
+        binding.selectAll.setOnCheckedChangeListener(null);
+        binding.selectAll.setChecked(adapter.areAllSelected());
+        binding.selectAll.setOnCheckedChangeListener((button, checked) -> adapter.setAllSelected(checked));
+    }
+
+
     private void showContent(boolean visible) {
         int v = visible ? View.VISIBLE : View.GONE;
         binding.scroll.setVisibility(v);
         binding.bottomBar.setVisibility(v);
     }
 
-    // ---------------------------------------------------------------- hành động
+
 
     private void confirmRemove(final CartItem item) {
         ConfirmDialog.show(requireContext(), getString(R.string.delete_item_title),
@@ -189,14 +230,23 @@ public class CartFragment extends Fragment {
                 () -> viewModel.remove(item));
     }
 
-    /** Bấm vào một dòng: mở chi tiết sản phẩm. */
+    private void confirmRemoveSelected() {
+        List<CartItem> selected = adapter.getSelectedItems();
+        if (selected.isEmpty()) return;
+        ConfirmDialog.show(requireContext(), getString(R.string.delete_item_title),
+                getString(R.string.delete_item_message), getString(R.string.delete), true, () -> {
+                    for (CartItem item : new ArrayList<>(selected)) viewModel.remove(item);
+                });
+    }
+
+
     private void openProduct(CartItem item) {
         Bundle args = new Bundle();
         args.putString(Constants.ARG_PRODUCT_ID, item.product.getId());
         NavHostFragment.findNavController(this).navigate(R.id.productDetailFragment, args);
     }
 
-    /** "Đi mua sắm": về tab Trang chủ bằng thanh điều hướng dưới. */
+
     private void openHome() {
         if (getActivity() != null) {
             com.google.android.material.bottomnavigation.BottomNavigationView nav =
@@ -207,10 +257,12 @@ public class CartFragment extends Fragment {
         }
     }
 
-    /** Chuyển các dòng trong giỏ sang dữ liệu mua hàng rồi mở màn Thanh toán. */
+
     private void goToCheckout() {
         List<CheckoutSession.Item> items = new ArrayList<>();
-        for (CartItem cartItem : currentItems) {
+        List<CartItem> selected = adapter.getSelectedItems();
+        if (selected.isEmpty()) return;
+        for (CartItem cartItem : selected) {
             CheckoutSession.Item item = new CheckoutSession.Item();
             item.variantId = cartItem.productVariant.getId();
             item.productName = cartItem.product.getName();
@@ -218,7 +270,7 @@ public class CartFragment extends Fragment {
             item.variantText = cartItem.getVariantLabel();
             item.price = cartItem.product.getPrice();
             item.quantity = cartItem.quantity;
-            item.cartItemId = cartItem.id; // để xóa khỏi giỏ sau khi đặt hàng
+            item.cartItemId = cartItem.id;
             items.add(item);
         }
         CheckoutSession.setItems(items);
@@ -231,7 +283,7 @@ public class CartFragment extends Fragment {
         binding = null;
     }
 
-    // ---------------------------------------------------------------- vuốt trái để xóa
+
 
     private class SwipeToDelete extends ItemTouchHelper.SimpleCallback {
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -258,7 +310,7 @@ public class CartFragment extends Fragment {
                 return;
             }
             CartItem item = adapter.itemAt(position);
-            adapter.notifyItemChanged(position); // trả dòng về chỗ cũ; xóa thật chỉ khi người dùng xác nhận
+            adapter.notifyItemChanged(position);
             confirmRemove(item);
         }
 

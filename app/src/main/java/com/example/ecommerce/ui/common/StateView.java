@@ -57,8 +57,8 @@ public class StateView extends FrameLayout {
         show(text, iconRes, null);
     }
 
-    /** Chỉ dùng ở màn yêu cầu đăng nhập. Lỗi mạng và lỗi máy chủ có thể tải lại. */
-    /** Giữ nguyên Fragment khi hết phiên, ẩn nội dung riêng tư của form đang mở. */
+
+
     public static View protect(Fragment fragment, View content) {
         FrameLayout container = new FrameLayout(content.getContext());
         container.addView(content);

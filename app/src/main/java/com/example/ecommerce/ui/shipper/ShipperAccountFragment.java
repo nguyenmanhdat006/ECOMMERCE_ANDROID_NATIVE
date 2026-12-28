@@ -16,7 +16,7 @@ import com.example.ecommerce.databinding.FragmentShipperAccountBinding;
 import com.example.ecommerce.model.User;
 import com.example.ecommerce.util.SessionManager;
 
-// Tab "Tài khoản" của shipper
+
 public class ShipperAccountFragment extends Fragment {
 
     private FragmentShipperAccountBinding binding;
@@ -41,7 +41,7 @@ public class ShipperAccountFragment extends Fragment {
         binding.logoutButton.setOnClickListener(v -> logout());
     }
 
-    // Đăng xuất rồi về Trang chủ; bỏ màn shipper khỏi lịch sử để bấm Back không quay lại
+
     private void logout() {
         SessionManager.logout();
         NavOptions options = new NavOptions.Builder()

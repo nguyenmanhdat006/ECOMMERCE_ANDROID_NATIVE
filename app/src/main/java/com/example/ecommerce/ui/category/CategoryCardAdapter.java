@@ -13,7 +13,7 @@ import com.example.ecommerce.ui.common.CategoryStyle;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Lưới các loại sản phẩm (Áo thun, Quần jeans...) của danh mục đang chọn. Bấm một thẻ thì báo cho Fragment. */
+
 public class CategoryCardAdapter extends RecyclerView.Adapter<CategoryCardAdapter.ViewHolder> {
 
     public interface OnTypeClickListener {

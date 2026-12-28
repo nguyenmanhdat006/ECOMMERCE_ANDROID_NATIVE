@@ -22,8 +22,8 @@ import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminProductViewModel;
 
-// B4.5 Thêm, sửa biến thể (Admin): màu, size, số lượng tồn kho.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
 public class AdminVariantFormFragment extends Fragment {
 
     private FragmentAdminVariantFormBinding binding;
@@ -50,7 +50,7 @@ public class AdminVariantFormFragment extends Fragment {
         setupScreen();
         viewModel.getActionResult().observe(getViewLifecycleOwner(), result -> showActionResult(result));
 
-        // Sửa: tải sản phẩm để lấy thông tin biến thể đang sửa
+
         if (isEditing) {
             viewModel.getProduct().observe(getViewLifecycleOwner(), resource -> showProduct(resource));
             viewModel.loadProduct(productId);
@@ -97,7 +97,7 @@ public class AdminVariantFormFragment extends Fragment {
         binding.stockInput.setText(String.valueOf(variant.getStockQuantity()));
     }
 
-    // Kiểm tra cả 3 ô đều đã nhập rồi gửi lên
+
     private void save() {
         boolean colorOk = checkRequired(binding.colorInput, binding.colorLayout, "Nhập màu");
         boolean sizeOk = checkRequired(binding.sizeInput, binding.sizeLayout, "Nhập size");

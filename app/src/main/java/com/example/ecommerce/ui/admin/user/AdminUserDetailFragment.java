@@ -23,7 +23,7 @@ import com.example.ecommerce.viewmodel.AdminUserViewModel;
 
 import java.util.Locale;
 
-/** B7.1 Chi tiết người dùng và B7.3 Vô hiệu hóa tài khoản. */
+
 public class AdminUserDetailFragment extends Fragment {
 
     private FragmentAdminUserDetailBinding binding;
@@ -79,7 +79,7 @@ public class AdminUserDetailFragment extends Fragment {
         String name = valueOrDash(user.getFullName()).toString().trim();
         binding.identity.profileName.setText(name);
         binding.identity.profileRole.setVisibility(user.isAdmin() ? View.VISIBLE : View.GONE);
-        // Lấy chữ cái đầu của từ cuối cùng trong tên hiển thị làm ảnh đại diện.
+
         int lastWordStart = name.lastIndexOf(' ') + 1;
         int initialEnd = name.offsetByCodePoints(lastWordStart, 1);
         binding.identity.initial.setText(name.substring(lastWordStart, initialEnd).toUpperCase(Locale.ROOT));

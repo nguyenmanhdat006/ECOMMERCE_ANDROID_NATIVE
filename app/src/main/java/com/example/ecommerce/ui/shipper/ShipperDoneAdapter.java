@@ -18,7 +18,7 @@ import com.example.ecommerce.util.Formatters;
 import java.util.ArrayList;
 import java.util.List;
 
-// Danh sách ở tab "Đã xong": PAID = giao thành công (✓ xanh), REFUND = khách không nhận (✕ đỏ)
+
 public class ShipperDoneAdapter extends RecyclerView.Adapter<ShipperDoneAdapter.ViewHolder> {
 
     private final List<ShipperOrder> orders = new ArrayList<>();
@@ -47,7 +47,7 @@ public class ShipperDoneAdapter extends RecyclerView.Adapter<ShipperDoneAdapter.
         String time = ShipperText.timeOfDay(order.updatedAt);
 
         if ("PAID".equals(order.status)) {
-            // Giao thành công: "Hoàng Nam · Q. Tây Hồ · 13:40", số tiền xanh
+
             b.resultBox.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.success_bg));
             b.resultIcon.setImageResource(R.drawable.ic_check);
             b.resultIcon.setColorFilter(ContextCompat.getColor(context, R.color.success));
@@ -56,7 +56,7 @@ public class ShipperDoneAdapter extends RecyclerView.Adapter<ShipperDoneAdapter.
             b.amount.setTextColor(ContextCompat.getColor(context, R.color.success));
             b.amount.setPaintFlags(b.amount.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
         } else {
-            // Khách không nhận: hiện lý do màu đỏ, số tiền xám gạch ngang (không thu được)
+
             b.resultBox.setBackgroundTintList(ContextCompat.getColorStateList(context, R.color.danger_bg));
             b.resultIcon.setImageResource(R.drawable.ic_close);
             b.resultIcon.setColorFilter(ContextCompat.getColor(context, R.color.danger));
@@ -70,7 +70,7 @@ public class ShipperDoneAdapter extends RecyclerView.Adapter<ShipperDoneAdapter.
             b.amount.setPaintFlags(b.amount.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
         }
 
-        // Dòng cuối không cần vạch ngăn
+
         if (position == orders.size() - 1) {
             b.divider.setVisibility(View.GONE);
         } else {

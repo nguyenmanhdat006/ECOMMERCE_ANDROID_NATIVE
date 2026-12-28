@@ -21,14 +21,14 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-/**
- * "Backend giả" nằm trong bộ nhớ: tài khoản, giỏ hàng, địa chỉ, đơn hàng, đánh giá.
- * Khi USE_MOCK_DATA = true, các repository gọi vào đây thay vì gọi mạng, nên mọi luồng
- * (đăng ký, thêm giỏ, đặt hàng, đánh giá...) đều dùng thử được. Dữ liệu mất khi tắt app.
- *
- * Tài khoản có sẵn: lan@example.com / Test@12345
- * Mã xác thực email khi đăng ký tài khoản mới: 123456
- */
+
+
+
+
+
+
+
+
 final class MockStore {
 
     static final String DEMO_EMAIL = "lan@example.com";
@@ -36,7 +36,7 @@ final class MockStore {
     static final String ADMIN_EMAIL = "admin@example.com";
     static final String VERIFY_CODE = "123456";
 
-    /** Một tài khoản giả: thông tin đăng nhập kèm đã kích hoạt chưa. */
+
     private static class MockUser {
         String password;
         boolean enabled;
@@ -47,7 +47,7 @@ final class MockStore {
     private static final List<CartItem> CART = new ArrayList<>();
     private static final List<Address> ADDRESSES = new ArrayList<>();
     private static final List<Order> ORDERS = new ArrayList<>();
-    /** Đánh giá của từng sản phẩm: khóa là id sản phẩm. */
+
     private static final Map<String, List<Review>> REVIEWS = new HashMap<>();
 
     private static boolean seeded = false;
@@ -56,9 +56,9 @@ final class MockStore {
     private MockStore() {
     }
 
-    // ---------------------------------------------------------------- Tài khoản
 
-    /** Trả về thông tin đăng nhập, hoặc null nếu sai email, sai mật khẩu hoặc chưa kích hoạt. */
+
+
     static User updateProfile(AuthModels.ProfileRequest request) {
         String id = currentUserId();
         for (MockUser entry : USERS) {
@@ -85,7 +85,7 @@ final class MockStore {
         return null;
     }
 
-    /** Trả về câu báo lỗi, hoặc null nếu đăng ký thành công. */
+
     static String register(AuthModels.RegisterRequest request) {
         seedIfNeeded();
         for (MockUser u : USERS) {
@@ -95,13 +95,13 @@ final class MockStore {
         }
         MockUser mock = new MockUser();
         mock.password = request.password;
-        mock.enabled = false; // phải nhập mã xác thực mới kích hoạt
+        mock.enabled = false;
         mock.user = newUser(request.email, request.firstName, request.lastName, request.phoneNumber);
         USERS.add(mock);
         return null;
     }
 
-    /** Đúng mã thì kích hoạt tài khoản và trả về true. */
+
     static boolean verify(String email, String code) {
         seedIfNeeded();
         for (MockUser u : USERS) {
@@ -113,14 +113,14 @@ final class MockStore {
         return false;
     }
 
-    // ---------------------------------------------------------------- Giỏ hàng
+
 
     static List<CartItem> getCart() {
         seedIfNeeded();
         return new ArrayList<>(CART);
     }
 
-    /** Thêm vào giỏ (cộng dồn nếu đã có). Trả về câu báo lỗi, hoặc null nếu thành công. */
+
     static String addToCart(String variantId, int quantity) {
         seedIfNeeded();
         Product product = MockDataSource.findProductByVariantId(variantId);
@@ -146,7 +146,7 @@ final class MockStore {
         return null;
     }
 
-    /** Đặt lại số lượng một dòng giỏ hàng. Trả về câu báo lỗi, hoặc null nếu thành công. */
+
     static String updateCartItem(String cartItemId, int quantity) {
         seedIfNeeded();
         for (CartItem item : CART) {
@@ -176,14 +176,14 @@ final class MockStore {
         return null;
     }
 
-    // ---------------------------------------------------------------- Địa chỉ
+
 
     static List<Address> getAddresses() {
         seedIfNeeded();
         return new ArrayList<>(ADDRESSES);
     }
 
-    /** Thêm mới (id null) hoặc cập nhật (có id). Trả về địa chỉ đã lưu. */
+
     static Address saveAddress(Address address) {
         seedIfNeeded();
         if (address.id == null) {
@@ -209,9 +209,9 @@ final class MockStore {
         }
     }
 
-    // ---------------------------------------------------------------- Đơn hàng
 
-    /** Danh sách đơn của tôi, đơn mới nhất ở đầu. */
+
+
     static List<Order> getOrders() {
         seedIfNeeded();
         return new ArrayList<>(ORDERS);
@@ -227,9 +227,9 @@ final class MockStore {
         return null;
     }
 
-    // ---------------------------------------------------------------- Dashboard (Admin)
 
-    /** Tính số liệu Dashboard từ các đơn giả, cùng cách tính với DashboardService ở backend. */
+
+
     static DashboardKpi getDashboardKpi() {
         seedIfNeeded();
         DashboardKpi kpi = new DashboardKpi();
@@ -237,10 +237,18 @@ final class MockStore {
         Map<String, DashboardKpi.TopCustomer> customers = new HashMap<>();
 
         for (Order order : ORDERS) {
-            if ("PENDING".equals(order.status) || "SHIPPING".equals(order.status) || "WAIT_DELIVER".equals(order.status)) {
+            if ("PENDING".equals(order.status)) {
+                kpi.pendingOrders++;
                 kpi.processingOrders++;
+            } else if ("SHIPPING".equals(order.status) || "WAIT_DELIVER".equals(order.status)) {
+                kpi.shippingOrders++;
+                kpi.processingOrders++;
+            } else if ("PAID".equals(order.status)) {
+                kpi.completedOrders++;
+            } else {
+                kpi.otherOrders++;
             }
-            // Sản phẩm bán chạy: cộng số lượng của mọi đơn (backend cũng không lọc trạng thái)
+
             for (Order.OrderItem item : order.orderItems) {
                 DashboardKpi.TopProduct product = products.get(item.productId);
                 if (product == null) {
@@ -251,13 +259,14 @@ final class MockStore {
                 }
                 product.quantity += item.quantity;
             }
-            // Doanh thu và khách mua nhiều: chỉ tính đơn đã hoàn thành
+
             if ("PAID".equals(order.status)) {
                 kpi.todayRevenue += order.totalAmount;
                 DashboardKpi.TopCustomer customer = customers.get(order.customerName);
                 if (customer == null) {
                     customer = new DashboardKpi.TopCustomer();
-                    customer.email = order.customerName; // dữ liệu giả không có email nên dùng tên
+                    customer.name = order.customerName;
+                    customer.email = order.customerName;
                     customers.put(order.customerName, customer);
                 }
                 customer.total += order.totalAmount;
@@ -272,7 +281,7 @@ final class MockStore {
         return kpi;
     }
 
-    /** Các dòng đã mua (đơn hoàn thành PAID) nhưng chưa đánh giá. */
+
     static List<Order.OrderItem> getUnreviewedItems() {
         seedIfNeeded();
         List<Order.OrderItem> result = new ArrayList<>();
@@ -289,7 +298,7 @@ final class MockStore {
         return result;
     }
 
-    /** Tạo đơn mới (trạng thái PENDING). Trả về null nếu có dòng không đủ hàng. */
+
     static Order createOrder(Order.Request request) {
         seedIfNeeded();
         Order order = new Order();
@@ -320,8 +329,8 @@ final class MockStore {
         return order;
     }
 
-    // ---------------------------------------------------------------- Quản trị đơn hàng (Admin)
-    /** Đổi trạng thái đơn theo luồng hợp lệ. Trả về null nếu thành công, ngược lại là câu lỗi. */
+
+
     static String setOrderStatus(String orderId, String newStatus) {
         Order order = getOrder(orderId);
         if (order == null) {
@@ -334,6 +343,17 @@ final class MockStore {
         return null;
     }
 
+    static String cancelPendingOrder(String orderId) {
+        Order order = getOrder(orderId);
+        if (order == null) {
+            return "Không tìm thấy đơn hàng.";
+        }
+        if (!"PENDING".equals(order.status)) {
+            return "Chỉ có thể hủy đơn khi shop chưa xác nhận.";
+        }
+        return setOrderStatus(orderId, "CANCELED");
+    }
+
     static String setOrderPaymentStatus(String orderId, String newStatus) {
         Order order = getOrder(orderId);
         if (order == null) {
@@ -343,7 +363,7 @@ final class MockStore {
         return null;
     }
 
-    /** Chỉ xóa được đơn đã hủy hoặc hoàn trả. */
+
     static String deleteOrder(String orderId) {
         Order order = getOrder(orderId);
         if (order == null) {
@@ -356,12 +376,12 @@ final class MockStore {
         return null;
     }
 
-    // ---------------------------------------------------------------- Phiếu nhập kho (Admin)
-    // Lưu ý: dữ liệu giả không cộng tồn kho khi duyệt phiếu (backend thật mới cộng).
+
+
     private static final List<Receipt> RECEIPTS = new ArrayList<>();
     private static boolean receiptsSeeded = false;
 
-    /** Kết quả lưu phiếu: thành công thì có receipt, thất bại thì có error. */
+
     static class ReceiptResult {
         Receipt receipt;
         String error;
@@ -382,7 +402,7 @@ final class MockStore {
         return null;
     }
 
-    /** receiptId = null: tạo phiếu mới. Có receiptId: sửa phiếu (hoặc duyệt, hủy qua trường status). */
+
     static ReceiptResult saveReceipt(String receiptId, Receipt.Request request) {
         seedReceiptsIfNeeded();
         ReceiptResult result = new ReceiptResult();
@@ -411,7 +431,7 @@ final class MockStore {
             }
         }
 
-        // Dựng các dòng của phiếu từ id biến thể
+
         List<Receipt.Item> items = new ArrayList<>();
         double total = 0;
         for (Receipt.RequestItem line : request.items) {
@@ -441,7 +461,7 @@ final class MockStore {
         return result;
     }
 
-    /** Chỉ xóa được phiếu đang chờ duyệt hoặc đã hủy. */
+
     static String deleteReceipt(String receiptId) {
         Receipt receipt = getReceipt(receiptId);
         if (receipt == null) {
@@ -468,7 +488,7 @@ final class MockStore {
         return item;
     }
 
-    // Dữ liệu mẫu: 3 phiếu (chờ duyệt, đã duyệt, đã hủy)
+
     private static void seedReceiptsIfNeeded() {
         if (receiptsSeeded) {
             return;
@@ -493,14 +513,14 @@ final class MockStore {
         RECEIPTS.add(receipt);
     }
 
-    // ---------------------------------------------------------------- Đánh giá
+
     static List<Review> getReviews(String productId) {
         seedIfNeeded();
         List<Review> list = REVIEWS.get(productId);
         return list == null ? new ArrayList<Review>() : new ArrayList<>(list);
     }
 
-    /** Viết đánh giá mới. Trả về câu báo lỗi qua errorHolder[0]; thành công thì trả về Review. */
+
     static Review createReview(Review.Request request, String[] errorHolder) {
         seedIfNeeded();
         Order.OrderItem item = findOrderItem(request.orderItemId);
@@ -518,6 +538,7 @@ final class MockStore {
             return null;
         }
         item.reviewed = true;
+        item.reviewRating = request.rating;
 
         User me = SessionManager.getUser();
         Review review = new Review();
@@ -535,13 +556,17 @@ final class MockStore {
         return review;
     }
 
-    /** Sửa số sao và nhận xét. Trả về null nếu không tìm thấy. */
+
     static Review updateReview(String reviewId, Review.Request request) {
         seedIfNeeded();
         for (List<Review> list : REVIEWS.values()) {
             for (Review review : list) {
                 if (review.id.equals(reviewId)) {
                     review.rating = request.rating;
+                    Order.OrderItem item = findOrderItem(review.orderItemId);
+                    if (item != null) {
+                        item.reviewRating = request.rating;
+                    }
                     review.comment = request.comment;
                     review.updatedAt = nowIso();
                     return review;
@@ -559,7 +584,8 @@ final class MockStore {
                 if (review.id.equals(reviewId)) {
                     Order.OrderItem item = findOrderItem(review.orderItemId);
                     if (item != null) {
-                        item.reviewed = false; // cho phép đánh giá lại
+                        item.reviewed = false;
+                        item.reviewRating = 0;
                     }
                     list.remove(i);
                     return;
@@ -568,7 +594,7 @@ final class MockStore {
         }
     }
 
-    // ---------------------------------------------------------------- Hàm phụ
+
 
     private static Order.OrderItem findOrderItem(String orderItemId) {
         for (Order order : ORDERS) {
@@ -612,6 +638,7 @@ final class MockStore {
         item.productName = product.getName();
         item.thumbnail = product.getCoverUrl();
         item.reviewed = reviewed;
+        item.reviewRating = reviewed ? 5 : 0;
         return item;
     }
 
@@ -645,9 +672,9 @@ final class MockStore {
         return new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.US).format(new Date());
     }
 
-    // ---------------------------------------------------------------- Dữ liệu ban đầu
 
-    /** Tạo dữ liệu mẫu ở lần dùng đầu tiên: 1 tài khoản, 2 địa chỉ, 5 đơn hàng, vài đánh giá. */
+
+
     private static void seedIfNeeded() {
         if (seeded) {
             return;
@@ -658,10 +685,10 @@ final class MockStore {
         demo.password = DEMO_PASSWORD;
         demo.enabled = true;
         demo.user = newUser(DEMO_EMAIL, "Lan", "Nguyen", "0911222333");
-        demo.user.id = "mock-user-demo"; // id cố định để đánh giá mẫu thuộc về tài khoản này
+        demo.user.id = "mock-user-demo";
         USERS.add(demo);
 
-        // Tài khoản quản trị để thử khung quản trị khi dùng dữ liệu giả
+
         MockUser admin = new MockUser();
         admin.password = DEMO_PASSWORD;
         admin.enabled = true;
@@ -670,7 +697,7 @@ final class MockStore {
         admin.user.role = "ADMIN";
         USERS.add(admin);
 
-        // Tài khoản shipper để thử màn giao hàng khi dùng dữ liệu giả
+
         MockUser shipper = new MockUser();
         shipper.password = DEMO_PASSWORD;
         shipper.enabled = true;
@@ -683,22 +710,22 @@ final class MockStore {
         ADDRESSES.add(newAddress("Công ty", "45 Lê Lợi", "Quận 3", "Hồ Chí Minh", "700000", "0988000111"));
 
         List<Product> products = MockDataSource.allProducts();
-        Product shirt = products.get(0);   // áo thun
-        Product jeans = products.get(2);   // sơ mi caro
-        Product oxford = products.get(4);  // sơ mi oxford
-        Product jacket = products.get(6);  // đầm xanh
+        Product shirt = products.get(0);
+        Product jeans = products.get(2);
+        Product oxford = products.get(4);
+        Product jacket = products.get(6);
 
-        // Đơn mới nhất ở đầu danh sách
+
         ORDERS.add(newSeedOrder("001", "PENDING", "2026-10-13", shirt, 2, false));
         ORDERS.add(newSeedOrder("002", "SHIPPING", "2026-10-10", jacket, 1, false));
-        Order paid = newSeedOrder("003", "PAID", "2026-10-02", oxford, 1, false); // chưa đánh giá
+        Order paid = newSeedOrder("003", "PAID", "2026-10-02", oxford, 1, false);
         paid.orderItems.add(newOrderItem(jeans, jeans.getVariants().get(0), 1, false));
         paid.totalAmount = oxford.getPrice() + jeans.getPrice();
         ORDERS.add(paid);
         ORDERS.add(newSeedOrder("004", "CANCELED", "2026-09-20", jeans, 1, false));
-        ORDERS.add(newSeedOrder("005", "PAID", "2026-09-01", shirt, 1, true)); // đã đánh giá
+        ORDERS.add(newSeedOrder("005", "PAID", "2026-09-01", shirt, 1, true));
 
-        // Đánh giá đầu tiên là của tài khoản demo, để thử chức năng sửa và xóa đánh giá
+
         Review ownReview = seedReview("mock-review-1", 5, "Vải mát, giao nhanh.", "Nguyen", "Lan", "2026-09-05");
         ownReview.user.id = demo.user.id;
         addReview(shirt.getId(), ownReview);

@@ -11,6 +11,7 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.navigation.fragment.NavHostFragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentReceiptListBinding;
@@ -24,8 +25,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-// B6.1 Danh sách phiếu nhập kho (Admin). Bấm một phiếu để xem chi tiết; nút + trên thanh tiêu đề để tạo phiếu mới.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
 public class ReceiptListFragment extends Fragment {
 
     private FragmentReceiptListBinding binding;
@@ -47,7 +48,9 @@ public class ReceiptListFragment extends Fragment {
         setupToolbar();
         setupList();
         viewModel.getReceipts().observe(getViewLifecycleOwner(), resource -> showReceipts(resource));
-        AdminNav.onDataChanged(this, R.id.adminInventoryFragment, () -> viewModel.loadReceipts()); // vừa tạo, sửa, xóa phiếu ở màn sau
+        viewModel.getLoadingMore().observe(getViewLifecycleOwner(),
+                loading -> binding.loadMoreProgress.setVisibility(Boolean.TRUE.equals(loading) ? View.VISIBLE : View.GONE));
+        AdminNav.onDataChanged(this, R.id.adminInventoryFragment, () -> viewModel.loadReceipts());
 
         viewModel.loadReceipts();
     }
@@ -59,13 +62,23 @@ public class ReceiptListFragment extends Fragment {
     }
 
     private void setupToolbar() {
-        binding.toolbar.setAction(1, R.drawable.ic_add, "Tạo phiếu nhập", v -> openForm(null));
+        binding.createReceiptButton.setOnClickListener(v -> openForm(null));
     }
 
     private void setupList() {
         adapter = new ReceiptAdapter(receipt -> openDetail(receipt));
-        binding.receiptList.setLayoutManager(new LinearLayoutManager(requireContext()));
+        LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
+        binding.receiptList.setLayoutManager(layoutManager);
         binding.receiptList.setAdapter(adapter);
+        binding.receiptList.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView recyclerView, int dx, int dy) {
+                boolean nearEnd = layoutManager.findLastVisibleItemPosition() >= adapter.getItemCount() - 3;
+                if (dy > 0 && nearEnd) {
+                    viewModel.loadMoreReceipts();
+                }
+            }
+        });
     }
 
     private void showReceipts(Resource<List<Receipt>> resource) {
@@ -78,11 +91,13 @@ public class ReceiptListFragment extends Fragment {
             case SUCCESS:
                 List<Receipt> list = resource.data == null ? new ArrayList<Receipt>() : resource.data;
                 if (list.isEmpty()) {
+                    updateSummary(list);
                     binding.receiptList.setVisibility(View.GONE);
                     binding.stateView.showEmpty("Chưa có phiếu nhập nào", R.drawable.ic_orders);
                     return;
                 }
                 sortNewestFirst(list);
+                updateSummary(list);
                 binding.stateView.hide();
                 binding.receiptList.setVisibility(View.VISIBLE);
                 adapter.submit(list);
@@ -94,9 +109,29 @@ public class ReceiptListFragment extends Fragment {
         }
     }
 
-    // Phiếu mới nhất ở đầu danh sách (ngày dạng ISO nên so sánh chữ là đúng thứ tự thời gian)
+    private void updateSummary(List<Receipt> receipts) {
+        int pending = 0;
+        int approved = 0;
+        for (Receipt receipt : receipts) {
+            if (Receipt.PENDING.equals(receipt.status)) {
+                pending++;
+            } else if (Receipt.APPROVED.equals(receipt.status)) {
+                approved++;
+            }
+        }
+        binding.pendingCount.setText(String.valueOf(pending));
+        binding.approvedCount.setText(String.valueOf(approved));
+        binding.loadedCount.setText(String.valueOf(approved));
+    }
+
+
     private void sortNewestFirst(List<Receipt> receipts) {
         Collections.sort(receipts, (a, b) -> {
+            boolean aPending = Receipt.PENDING.equals(a.status);
+            boolean bPending = Receipt.PENDING.equals(b.status);
+            if (aPending != bPending) {
+                return aPending ? -1 : 1;
+            }
             String dateA = a.receiptDate == null ? "" : a.receiptDate;
             String dateB = b.receiptDate == null ? "" : b.receiptDate;
             return dateB.compareTo(dateA);
@@ -109,7 +144,7 @@ public class ReceiptListFragment extends Fragment {
         NavHostFragment.findNavController(this).navigate(R.id.adminReceiptDetailFragment, args);
     }
 
-    // receiptId = null: tạo phiếu mới
+
     private void openForm(String receiptId) {
         Bundle args = new Bundle();
         args.putString(Constants.ARG_RECEIPT_ID, receiptId);

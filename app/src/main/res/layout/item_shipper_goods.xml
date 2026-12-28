@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Một món trong thẻ "Hàng cần giao": "Áo sơ mi caro · Xanh · M"   x1 -->
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:orientation="vertical">
 
-    <!-- Vạch ngăn với dòng trên (dòng đầu thì ẩn) -->
+
     <View
         android:id="@+id/goods_divider"
         android:layout_width="match_parent"

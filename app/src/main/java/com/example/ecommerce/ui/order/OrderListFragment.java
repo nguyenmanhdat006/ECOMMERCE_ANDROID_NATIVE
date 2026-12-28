@@ -5,6 +5,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,6 +17,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import com.example.ecommerce.R;
 import com.example.ecommerce.databinding.FragmentOrderListBinding;
 import com.example.ecommerce.model.Order;
+import com.example.ecommerce.ui.common.ConfirmDialog;
 import com.example.ecommerce.util.Constants;
 import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.util.SessionManager;
@@ -24,11 +26,11 @@ import com.example.ecommerce.viewmodel.OrderViewModel;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Tab Đơn hàng: danh sách đơn của tôi, lọc theo trạng thái bằng các tab ngang. */
+
 public class OrderListFragment extends Fragment {
 
-    // Tên hiển thị và mã trạng thái tương ứng của từng tab (mã null = tất cả)
-    private static final String[] TAB_NAMES = {"Tất cả", "Chờ xử lý", "Đang giao", "Chờ nhận", "Hoàn thành", "Đã hủy", "Hoàn trả"};
+
+    private static final String[] TAB_NAMES = {"Tất cả", "Chờ xác nhận", "Chờ shipper", "Đang giao", "Hoàn thành", "Đã hủy", "Hoàn trả"};
     private static final String[] TAB_STATUS = {null, "PENDING", "SHIPPING", "WAIT_DELIVER", "PAID", "CANCELED", "REFUND"};
 
     private FragmentOrderListBinding binding;
@@ -49,7 +51,51 @@ public class OrderListFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         viewModel = new ViewModelProvider(this).get(OrderViewModel.class);
 
-        adapter = new OrderAdapter(this::openDetail);
+        adapter = new OrderAdapter(new OrderAdapter.OnOrderClickListener() {
+            @Override
+            public void onOrderClick(Order order) {
+                openDetail(order);
+            }
+
+            @Override
+            public void onRebuyClick(Order order, String productId) {
+                if (productId != null && !productId.isEmpty()) {
+                    Bundle args = new Bundle();
+                    args.putString(Constants.ARG_PRODUCT_ID, productId);
+                    NavHostFragment.findNavController(OrderListFragment.this)
+                            .navigate(R.id.productDetailFragment, args);
+                } else {
+                    openDetail(order);
+                }
+            }
+
+            @Override
+            public void onReviewClick(Order order) {
+                if (order.orderItems != null && !order.orderItems.isEmpty()) {
+                    Order.OrderItem item = order.orderItems.get(0);
+                    for (Order.OrderItem oi : order.orderItems) {
+                        if (!oi.reviewed) {
+                            item = oi;
+                            break;
+                        }
+                    }
+                    Bundle args = new Bundle();
+                    args.putString(Constants.ARG_PRODUCT_ID, item.productId);
+                    args.putString(Constants.ARG_ORDER_ITEM_ID, item.id);
+                    args.putString(Constants.ARG_PRODUCT_NAME, item.productName);
+                    args.putString(Constants.ARG_IMAGE_URL, item.thumbnail);
+                    NavHostFragment.findNavController(OrderListFragment.this)
+                            .navigate(R.id.writeReviewFragment, args);
+                } else {
+                    openDetail(order);
+                }
+            }
+
+            @Override
+            public void onCancelClick(Order order) {
+                confirmCancel(order);
+            }
+        });
         binding.orderList.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.orderList.setAdapter(adapter);
 
@@ -64,6 +110,7 @@ public class OrderListFragment extends Fragment {
             }
         });
         viewModel.getOrders().observe(getViewLifecycleOwner(), this::render);
+        viewModel.getCancelResult().observe(getViewLifecycleOwner(), this::handleCancelResult);
     }
 
     @Override
@@ -90,7 +137,7 @@ public class OrderListFragment extends Fragment {
         }
     }
 
-    /** Tạo các tab trạng thái bằng cách thêm từng chữ vào hàng ngang. */
+
     private void buildTabs() {
         binding.tabsContainer.removeAllViews();
         for (int i = 0; i < TAB_NAMES.length; i++) {
@@ -129,7 +176,7 @@ public class OrderListFragment extends Fragment {
         }
     }
 
-    /** Lọc danh sách đơn theo tab đang chọn rồi hiển thị. */
+
     private void showOrders() {
         String status = TAB_STATUS[selectedTab];
         List<Order> shown = new ArrayList<>();
@@ -145,7 +192,32 @@ public class OrderListFragment extends Fragment {
         }
         binding.stateView.hide();
         binding.orderList.setVisibility(View.VISIBLE);
+        adapter.setCancelEnabled(true);
         adapter.submit(shown);
+    }
+
+    private void confirmCancel(Order order) {
+        ConfirmDialog.show(requireContext(), "Hủy đơn hàng?",
+                "Bạn chỉ có thể hủy đơn trước khi shop xác nhận. Bạn có chắc muốn hủy "
+                        + order.orderNumber + " không?",
+                "Hủy đơn", true, () -> {
+                    adapter.setCancelEnabled(false);
+                    viewModel.cancelOrder(order.id);
+                });
+    }
+
+    private void handleCancelResult(Resource<String> result) {
+        if (result == null) return;
+        if (result.status == Resource.Status.SUCCESS) {
+            viewModel.clearCancelResult();
+            adapter.setCancelEnabled(true);
+            Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
+            viewModel.loadOrders();
+        } else if (result.status == Resource.Status.ERROR) {
+            adapter.setCancelEnabled(true);
+            viewModel.clearCancelResult();
+            Toast.makeText(requireContext(), result.message, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void openDetail(Order order) {

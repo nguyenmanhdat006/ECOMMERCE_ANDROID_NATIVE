@@ -12,12 +12,14 @@ import com.example.ecommerce.model.CartItem;
 import com.example.ecommerce.util.Formatters;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
-/**
- * Danh sách các dòng trong giỏ hàng. Mỗi dòng là C8 (LineItemView): ảnh, tên, phân loại, đơn giá;
- * ô bên phải có nút thùng rác và bộ chỉnh số lượng C9 (tối đa bằng tồn kho của biến thể).
- */
+
+
+
+
 public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
 
     public interface OnCartActionListener {
@@ -26,24 +28,50 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
         void onQuantityChanged(CartItem item, int newQuantity);
 
         void onRemove(CartItem item);
+
+        void onSelectionChanged();
     }
 
     private final List<CartItem> items = new ArrayList<>();
     private final OnCartActionListener listener;
+    private final Set<String> selectedIds = new HashSet<>();
 
     public CartAdapter(OnCartActionListener listener) {
         this.listener = listener;
     }
 
     public void submit(List<CartItem> newItems) {
+        Set<String> currentIds = new HashSet<>();
+        for (CartItem item : newItems) {
+            currentIds.add(item.id);
+            if (!selectedIds.contains(item.id)) selectedIds.add(item.id);
+        }
+        selectedIds.retainAll(currentIds);
         items.clear();
         items.addAll(newItems);
         notifyDataSetChanged();
     }
 
-    /** Dùng khi vuốt để xóa: lấy dòng đang ở vị trí đó. */
+
     public CartItem itemAt(int position) {
         return items.get(position);
+    }
+
+    public boolean isSelected(CartItem item) { return selectedIds.contains(item.id); }
+
+    public void setAllSelected(boolean selected) {
+        selectedIds.clear();
+        if (selected) for (CartItem item : items) selectedIds.add(item.id);
+        notifyDataSetChanged();
+        listener.onSelectionChanged();
+    }
+
+    public boolean areAllSelected() { return !items.isEmpty() && selectedIds.size() == items.size(); }
+
+    public List<CartItem> getSelectedItems() {
+        List<CartItem> result = new ArrayList<>();
+        for (CartItem item : items) if (isSelected(item)) result.add(item);
+        return result;
     }
 
     @NonNull
@@ -51,7 +79,7 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         LayoutInflater inflater = LayoutInflater.from(parent.getContext());
         ItemCartBinding binding = ItemCartBinding.inflate(inflater, parent, false);
-        // Gắn nút thùng rác + bộ chỉnh số lượng vào ô bên phải của LineItemView
+
         ItemCartLineEndBinding end = ItemCartLineEndBinding.inflate(inflater, binding.lineItem.getEndContainer(), true);
         return new ViewHolder(binding, end);
     }
@@ -63,7 +91,15 @@ public class CartAdapter extends RecyclerView.Adapter<CartAdapter.ViewHolder> {
         holder.binding.lineItem.bind(item.product.getCoverUrl(), item.product.getName(),
                 item.getVariantLabel(), Formatters.vnd(item.product.getPrice()));
 
-        // Đặt giá trị trước rồi mới gắn listener để dựng lại dòng không bắn sự kiện giả
+        holder.binding.itemSelected.setButtonTintList(null);
+        holder.binding.itemSelected.setOnCheckedChangeListener(null);
+        holder.binding.itemSelected.setChecked(isSelected(item));
+        holder.binding.itemSelected.setOnCheckedChangeListener((button, checked) -> {
+            if (checked) selectedIds.add(item.id); else selectedIds.remove(item.id);
+            listener.onSelectionChanged();
+        });
+
+
         holder.end.cartStepper.setOnQuantityChangeListener(null);
         holder.end.cartStepper.setMax(Math.max(1, item.productVariant.getStockQuantity()));
         holder.end.cartStepper.setQuantity(item.quantity);

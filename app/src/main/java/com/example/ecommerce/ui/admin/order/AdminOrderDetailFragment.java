@@ -1,6 +1,8 @@
 package com.example.ecommerce.ui.admin.order;
 
 import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -25,18 +27,18 @@ import com.example.ecommerce.util.Resource;
 import com.example.ecommerce.viewmodel.AdminOrderViewModel;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-// B3.2 Chi tiết đơn và đổi trạng thái (Admin): thông tin khách, sản phẩm, nút "Đổi trạng thái đơn"
-//      (hộp chọn chỉ hiện các trạng thái kế tiếp hợp lệ theo luồng của backend).
-// B3.3 Đổi trạng thái thanh toán: hộp chọn UNPAID, PAID, FAILED, REFUND (không có màn riêng).
-// B3.4 Xóa đơn: nút Xóa có hỏi xác nhận, chỉ hiện khi đơn đã hủy hoặc hoàn trả.
-// Thứ tự trong file: dựng màn hình → chuẩn bị giao diện → nhận dữ liệu → người dùng bấm.
+
+
+
+
+
 public class AdminOrderDetailFragment extends Fragment {
 
     private FragmentAdminOrderDetailBinding binding;
     private AdminOrderViewModel viewModel;
     private String orderId;
-    private Order currentOrder;     // đơn đang hiển thị
-    private boolean isDeleting = false; // thao tác đang chạy là xóa đơn (xong thì thoát màn hình)
+    private Order currentOrder;
+    private boolean isDeleting = false;
 
     @Nullable
     @Override
@@ -70,7 +72,7 @@ public class AdminOrderDetailFragment extends Fragment {
         binding.deleteButton.setOnClickListener(v -> confirmDelete());
     }
 
-    // ---------------------------------------------------------------- hiển thị đơn
+
 
     private void showOrderResource(Resource<Order> resource) {
         switch (resource.status) {
@@ -96,8 +98,25 @@ public class AdminOrderDetailFragment extends Fragment {
         binding.orderNumber.setText(order.orderNumber);
         binding.orderDate.setText("Đặt ngày " + Formatters.date(order.orderDate));
         binding.orderStatus.setStatus(order.status);
-        binding.customerName.setText(order.customerName == null ? "Không rõ" : order.customerName);
-        binding.shippingAddress.setText(order.shippingAddress);
+        String customerName = order.customerName == null || order.customerName.trim().isEmpty()
+                ? "Không rõ" : order.customerName.trim();
+        binding.customerName.setText(customerName);
+        binding.customerInitial.setText(customerName.substring(0, 1).toUpperCase());
+        AddressParts addressParts = parseAddress(order.shippingAddress);
+        binding.shippingAddress.setText(addressParts.address);
+        if (addressParts.phone.isEmpty()) {
+            binding.customerPhone.setText("Đặt ngày " + Formatters.date(order.orderDate));
+            binding.customerCall.setVisibility(View.GONE);
+            binding.customerCall.setOnClickListener(null);
+        } else {
+            binding.customerPhone.setText("SĐT " + addressParts.phone);
+            binding.customerCall.setVisibility(View.VISIBLE);
+            String dialNumber = addressParts.phone.replaceAll("[^+0-9]", "");
+            binding.customerCall.setOnClickListener(v -> {
+                Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + dialNumber));
+                startActivity(intent);
+            });
+        }
         binding.totalText.setText(Formatters.vnd(order.totalAmount));
 
         String methodName = "COD".equals(order.paymentMethod) ? "Thanh toán khi nhận hàng" : order.paymentMethod;
@@ -110,13 +129,42 @@ public class AdminOrderDetailFragment extends Fragment {
 
         showItems(order);
 
-        // Nút "Đổi trạng thái" chỉ hiện khi còn trạng thái kế tiếp; nút "Xóa" chỉ hiện khi đơn đã hủy hoặc hoàn trả
+
         boolean canChange = OrderFlow.nextStatuses(order.status).length > 0;
         binding.changeStatusButton.setVisibility(canChange ? View.VISIBLE : View.GONE);
         binding.deleteButton.setVisibility(OrderFlow.canDelete(order.status) ? View.VISIBLE : View.GONE);
     }
 
-    // Nhãn màu cho trạng thái thanh toán
+    private AddressParts parseAddress(@Nullable String rawAddress) {
+        String raw = rawAddress == null ? "" : rawAddress.trim();
+        String[] parts = raw.split("\\s[-–]\\s");
+        if (parts.length >= 3) {
+            StringBuilder address = new StringBuilder(parts[2].trim());
+            for (int i = 3; i < parts.length; i++) {
+                address.append(" - ").append(parts[i].trim());
+            }
+            return new AddressParts(parts[1].trim(), address.toString());
+        }
+        if (parts.length == 2) {
+            if (parts[0].trim().matches("\\+?[0-9][0-9\\s().-]{7,}")) {
+                return new AddressParts(parts[0].trim(), parts[1].trim());
+            }
+            return new AddressParts("", parts[1].trim());
+        }
+        return new AddressParts("", raw);
+    }
+
+    private static class AddressParts {
+        final String phone;
+        final String address;
+
+        AddressParts(String phone, String address) {
+            this.phone = phone == null ? "" : phone;
+            this.address = address == null || address.isEmpty() ? "Chưa có địa chỉ nhận hàng" : address;
+        }
+    }
+
+
     private void showPaymentStatus(String code) {
         int textColor = R.color.text_secondary;
         int backColor = R.color.gray_fill;
@@ -133,7 +181,7 @@ public class AdminOrderDetailFragment extends Fragment {
         binding.paymentStatus.setCustom(OrderFlow.paymentLabel(code), textColor, backColor);
     }
 
-    // Liệt kê các sản phẩm của đơn: ảnh, tên, số lượng, thành tiền
+
     private void showItems(Order order) {
         binding.itemsContainer.removeAllViews();
         for (int i = 0; i < order.orderItems.size(); i++) {
@@ -149,9 +197,9 @@ public class AdminOrderDetailFragment extends Fragment {
         }
     }
 
-    // ---------------------------------------------------------------- B3.2 đổi trạng thái đơn
 
-    // Hộp chọn: chỉ liệt kê những trạng thái mà backend cho phép chuyển tới
+
+
     private void chooseNewStatus() {
         final String[] nextStatuses = OrderFlow.nextStatuses(currentOrder.status);
         String[] labels = new String[nextStatuses.length];
@@ -170,7 +218,7 @@ public class AdminOrderDetailFragment extends Fragment {
         dialog.show();
     }
 
-    // Hỏi xác nhận trước khi thay đổi trạng thái đơn
+
     private void applyNewStatus(final String newStatus) {
         String currentLabel = OrderFlow.statusLabel(currentOrder.status);
         String targetLabel = OrderFlow.statusLabel(newStatus);
@@ -182,7 +230,7 @@ public class AdminOrderDetailFragment extends Fragment {
                 "Xác nhận", false, () -> viewModel.changeStatus(orderId, newStatus));
     }
 
-    // ---------------------------------------------------------------- B3.3 đổi trạng thái thanh toán
+
 
     private void chooseNewPaymentStatus() {
         final String[] statuses = OrderFlow.PAYMENT_STATUSES;
@@ -211,7 +259,7 @@ public class AdminOrderDetailFragment extends Fragment {
         dialog.show();
     }
 
-    // ---------------------------------------------------------------- B3.4 xóa đơn
+
 
     private void confirmDelete() {
         ConfirmDialog.show(requireContext(), "Xóa đơn hàng?", "Đơn hàng này sẽ bị xóa vĩnh viễn.",
@@ -221,7 +269,7 @@ public class AdminOrderDetailFragment extends Fragment {
                 });
     }
 
-    // ---------------------------------------------------------------- kết quả thao tác
+
 
     private void showActionResult(@Nullable Resource<String> result) {
         if (result == null) {
@@ -235,11 +283,11 @@ public class AdminOrderDetailFragment extends Fragment {
                 viewModel.clearActionResult();
                 Toast.makeText(requireContext(), result.data, Toast.LENGTH_SHORT).show();
                 if (isDeleting) {
-                    AdminNav.backWithChange(this); // xóa xong: về danh sách và tải lại
+                    AdminNav.backWithChange(this);
                 } else {
                     setButtonsEnabled(true);
-                    AdminNav.markChanged(this);    // danh sách đơn cập nhật khi quay lại
-                    viewModel.loadOrder(orderId);  // tải lại đơn để thấy trạng thái mới
+                    AdminNav.markChanged(this);
+                    viewModel.loadOrder(orderId);
                 }
                 break;
             case ERROR:

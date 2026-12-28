@@ -19,7 +19,7 @@
             android:orientation="vertical"
             android:paddingBottom="24dp">
 
-            <!-- 1. Ảnh trượt (nút back và giỏ nổi phía trên, nằm ngoài khối cuộn) -->
+
             <FrameLayout
                 android:layout_width="match_parent"
                 android:layout_height="380dp"
@@ -77,7 +77,7 @@
                 </LinearLayout>
             </FrameLayout>
 
-            <!-- Khối thông tin bo góc phía trên, đè lên mép dưới ảnh -->
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -87,7 +87,7 @@
                 android:paddingHorizontal="4dp"
                 android:paddingTop="8dp">
 
-                <!-- 2. Thương hiệu, tên, giá, điểm -->
+
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -115,7 +115,7 @@
                             android:textSize="12sp"
                             android:textStyle="bold" />
 
-                        <!-- Giữ lại id cũ cho code; không còn hiện dấu chấm -->
+
                         <TextView
                             android:id="@+id/brand_dot"
                             android:layout_width="wrap_content"
@@ -145,7 +145,7 @@
                             android:textSize="26sp"
                             android:textStyle="bold" />
 
-                        <!-- Ô điểm đánh giá màu vàng nhạt -->
+
                         <LinearLayout
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
@@ -175,7 +175,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- 3. Chọn màu, size, số lượng ngay trên trang -->
+
                 <LinearLayout
                     android:id="@+id/option_card"
                     android:layout_width="match_parent"
@@ -184,7 +184,7 @@
                                     android:orientation="vertical"
                     android:padding="16dp">
 
-                    <!-- Màu sắc: tiêu đề + tên màu đang chọn, dưới là các chấm màu -->
+
                     <LinearLayout
                         android:id="@+id/color_section"
                         android:layout_width="match_parent"
@@ -219,7 +219,7 @@
                             app:chipSpacingVertical="8dp" />
                     </LinearLayout>
 
-                    <!-- Kích cỡ -->
+
                     <LinearLayout
                         android:id="@+id/size_section"
                         android:layout_width="match_parent"
@@ -242,7 +242,7 @@
                             app:chipSpacingVertical="8dp" />
                     </LinearLayout>
 
-                    <!-- "✓ Còn 27 sản phẩm · size M" hoặc gợi ý chọn -->
+
                     <TextView
                         android:id="@+id/stock_text"
                         android:layout_width="wrap_content"
@@ -251,7 +251,7 @@
                         android:textSize="13sp"
                         android:textStyle="bold" />
 
-                    <!-- Số lượng -->
+
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -273,7 +273,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- 4. Mô tả: thu gọn 3 dòng, có "Xem thêm" -->
+
                 <LinearLayout
                     android:id="@+id/description_card"
                     android:layout_width="match_parent"
@@ -310,7 +310,7 @@
                         android:visibility="gone" />
                 </LinearLayout>
 
-                <!-- 5. Đánh giá nổi bật: 2 đánh giá đầu, ẩn khi chưa có -->
+
                 <LinearLayout
                     android:id="@+id/review_card"
                     android:layout_width="match_parent"
@@ -356,7 +356,7 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- 7. Trạng thái: đang tải, lỗi + Thử lại, không tìm thấy -->
+
     <com.example.ecommerce.ui.common.StateView
         android:id="@+id/state_view"
         android:layout_width="0dp"
@@ -366,7 +366,7 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <!-- 6. Thanh hành động dưới: Thêm vào giỏ + Mua ngay -->
+
     <com.example.ecommerce.ui.common.BottomActionBar
         android:id="@+id/bottom_bar"
         android:layout_width="0dp"
@@ -375,7 +375,7 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <!-- Header trong suốt nổi trên ảnh: luôn hiện kể cả khi đang tải hoặc lỗi -->
+
     <ImageButton
         android:id="@+id/back_button"
         android:layout_width="@dimen/icon_button"

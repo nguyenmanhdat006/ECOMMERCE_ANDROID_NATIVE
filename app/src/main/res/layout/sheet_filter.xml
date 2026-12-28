@@ -6,7 +6,7 @@
     android:orientation="vertical"
     android:padding="20dp">
 
-    <!-- Thanh kéo nhỏ ở đầu bảng -->
+
     <View
         android:layout_width="40dp"
         android:layout_height="4dp"
@@ -39,7 +39,7 @@
             app:tint="@color/text_primary" />
     </LinearLayout>
 
-    <!-- Khoảng giá: từ ... đến ... -->
+
     <TextView
         style="@style/TextAppearance.App.Heading"
         android:layout_width="wrap_content"
@@ -47,7 +47,7 @@
         android:layout_marginTop="16dp"
         android:text="Khoảng giá" />
 
-    <!-- Thanh kéo 2 đầu, đồng bộ với 2 ô Từ / Đến -->
+
     <com.google.android.material.slider.RangeSlider
         android:id="@+id/price_slider"
         android:layout_width="match_parent"
@@ -115,7 +115,7 @@
         android:layout_marginTop="16dp"
         android:text="Thương hiệu" />
 
-    <!-- Bấm chip để điền nhanh tên thương hiệu vào ô bên dưới -->
+
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/brand_group"
         android:layout_width="match_parent"

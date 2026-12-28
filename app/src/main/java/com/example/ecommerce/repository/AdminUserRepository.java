@@ -9,7 +9,7 @@ import com.example.ecommerce.service.RetrofitClient;
 
 import java.util.List;
 
-/** Các API quản lý người dùng dành cho admin. */
+
 public class AdminUserRepository extends BaseRepository {
 
     private final ApiService api = RetrofitClient.getApiService();
@@ -32,7 +32,7 @@ public class AdminUserRepository extends BaseRepository {
     }
 
     public void disableUser(String userId, RepositoryCallback<Void> callback) {
-        // Backend giữ bản ghi và đặt enabled=false.
+
         enqueue(api.disableAdminUser(userId), callback);
     }
 }

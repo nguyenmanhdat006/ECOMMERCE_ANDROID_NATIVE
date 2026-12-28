@@ -11,7 +11,7 @@ import androidx.fragment.app.FragmentActivity;
 import com.example.ecommerce.R;
 import com.google.android.material.snackbar.Snackbar;
 
-/** Thông báo tạm gắn với Activity để vẫn hiện khi form vừa đóng. */
+
 public final class AppNotice {
     private AppNotice() {}
 
@@ -27,7 +27,7 @@ public final class AppNotice {
         FragmentActivity activity = fragment.getActivity();
         if (activity == null || message == null || message.trim().isEmpty()) return;
         View root = activity.findViewById(R.id.root);
-        // Chờ điều hướng cập nhật thanh tab trước khi chọn vị trí hiển thị.
+
         root.post(() -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             Snackbar bar = Snackbar.make(root, message.trim(),

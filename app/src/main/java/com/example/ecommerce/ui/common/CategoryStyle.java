@@ -8,13 +8,13 @@ import androidx.core.content.ContextCompat;
 
 import com.example.ecommerce.R;
 
-// Icon và màu cho ô danh mục, chọn theo tên danh mục (dùng ở Trang chủ và màn Danh mục)
+
 public final class CategoryStyle {
 
     private CategoryStyle() {
     }
 
-    // Icon cho loại sản phẩm (Áo thun, Quần jeans, Váy...). index dùng để đổi màu nền lần lượt
+
     public static void showTypeIcon(ImageView icon, String typeName, int index) {
         String lower = typeName.toLowerCase();
         int iconId = R.drawable.ic_shirt;
@@ -42,7 +42,7 @@ public final class CategoryStyle {
         icon.setImageTintList(ColorStateList.valueOf(ContextCompat.getColor(context, colors[position])));
     }
 
-    // Chỉ lấy icon của danh mục (không đổi màu)
+
     public static int iconFor(String categoryName) {
         String lower = categoryName.toLowerCase();
         if (lower.contains("nam")) {

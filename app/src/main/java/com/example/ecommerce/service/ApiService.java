@@ -29,14 +29,14 @@ import retrofit2.http.Part;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 
-/**
- * Danh sách các API của backend (xem docs/API_CONTRACT.md bên Ecommerce_BE).
- * Mỗi hàm tương ứng một API. Tham số @Query bằng null sẽ không được gửi lên.
- * Những API không cần dữ liệu trả về dùng Call<Void>.
- */
+
+
+
+
+
 public interface ApiService {
 
-    // ---------------------------------------------------------------- Đăng nhập, đăng ký
+
 
     @PUT("api/user/profile")
     Call<User> updateProfile(@Body AuthModels.ProfileRequest body);
@@ -53,7 +53,7 @@ public interface ApiService {
     @POST("api/auth/resend-verification")
     Call<AuthModels.ApiMessage> resendVerification(@Body java.util.Map<String, String> body);
 
-    // ---------------------------------------------------------------- Sản phẩm, danh mục
+
 
     @GET("api/products/search")
     Call<ProductPage> searchProducts(
@@ -75,7 +75,7 @@ public interface ApiService {
     @GET("api/category")
     Call<List<Category>> getCategories();
 
-    // ---------------------------------------------------------------- Giỏ hàng (cần đăng nhập)
+
 
     @GET("api/carts/user/{userId}")
     Call<List<CartItem>> getCart(@Path("userId") String userId);
@@ -89,7 +89,7 @@ public interface ApiService {
     @DELETE("api/carts/{id}")
     Call<Void> deleteCartItem(@Path("id") String id);
 
-    // ---------------------------------------------------------------- Địa chỉ (cần đăng nhập)
+
 
     @GET("api/addresses/my-addresses")
     Call<List<Address>> getMyAddresses();
@@ -103,7 +103,7 @@ public interface ApiService {
     @DELETE("api/addresses/{id}")
     Call<Void> deleteAddress(@Path("id") String id);
 
-    // ---------------------------------------------------------------- Đơn hàng (cần đăng nhập)
+
 
     @POST("api/orders")
     Call<Order> createOrder(@Body Order.Request body);
@@ -114,7 +114,10 @@ public interface ApiService {
     @GET("api/orders/{id}")
     Call<Order> getOrder(@Path("id") String id);
 
-    // ---------------------------------------------------------------- Đánh giá
+    @PATCH("api/orders/{id}/cancel")
+    Call<Void> cancelMyOrder(@Path("id") String id);
+
+
 
     @GET("api/reviews/product/{productId}")
     Call<List<Review>> getProductReviews(@Path("productId") String productId);
@@ -128,7 +131,7 @@ public interface ApiService {
     @DELETE("api/reviews/{id}")
     Call<Void> deleteReview(@Path("id") String id);
 
-    // ---------------------------------------------------------------- Quản trị danh mục (ADMIN)
+
 
     @GET("api/category/{id}")
     Call<Category> getCategory(@Path("id") String id);
@@ -150,11 +153,11 @@ public interface ApiService {
 
     @PUT("api/category-types/{id}")
     Call<Category.CategoryType> updateCategoryType(@Path("id") String id,
-                                                  @Body AdminModels.CategoryTypeRequest body);
+                                                   @Body AdminModels.CategoryTypeRequest body);
 
     @DELETE("api/category-types/{id}")
     Call<Void> deleteCategoryType(@Path("id") String id);
-    // ---------------------------------------------------------------- Quản trị người dùng (ADMIN)
+
 
     @GET("api/admin/users")
     Call<List<User>> getAdminUsers();
@@ -171,7 +174,7 @@ public interface ApiService {
     @DELETE("api/admin/users/{id}")
     Call<Void> disableAdminUser(@Path("id") String id);
 
-    // ---------------------------------------------------------------- Quản trị sản phẩm (ADMIN)
+
 
     @POST("api/products")
     Call<Product> createProduct(@Body AdminModels.ProductRequest body);
@@ -202,9 +205,9 @@ public interface ApiService {
     @DELETE("api/product-variants/{id}")
     Call<Void> deleteVariant(@Path("id") String id);
 
-    // ---------------------------------------------------------------- Quản lý đơn hàng (Admin)
+
     @GET("api/orders")
-    Call<List<Order>> getAllOrders();
+    Call<List<Order>> getAllOrders(@Query("page") Integer page, @Query("size") Integer size);
 
     @PATCH("api/orders/{id}/status")
     Call<Void> updateOrderStatus(@Path("id") String id, @Body AdminModels.StatusRequest body);
@@ -215,9 +218,9 @@ public interface ApiService {
     @DELETE("api/orders/{id}")
     Call<Void> deleteOrder(@Path("id") String id);
 
-    // ---------------------------------------------------------------- Phiếu nhập kho (Admin)
+
     @GET("api/inventory-receipts")
-    Call<List<Receipt>> getReceipts();
+    Call<List<Receipt>> getReceipts(@Query("page") Integer page, @Query("size") Integer size);
 
     @GET("api/inventory-receipts/{id}")
     Call<Receipt> getReceipt(@Path("id") String id);
@@ -231,28 +234,28 @@ public interface ApiService {
     @DELETE("api/inventory-receipts/{id}")
     Call<Void> deleteReceipt(@Path("id") String id);
 
-    // B2 Dashboard (Admin)
+
     @GET("api/dashboard/kpi")
     Call<DashboardKpi> getDashboardKpi();
 
-    // ---------------------------------------------------------------- Shipper (chỉ tài khoản SHIPPER)
 
-    // Kho đơn chờ lấy: đơn SHIPPING chưa có shipper, đơn cũ lên trước
+
+
     @GET("api/shipper/orders/available")
     Call<List<ShipperOrder>> getShipperAvailable(@Query("page") int page, @Query("size") int size);
 
-    // Đơn của tôi: group = "delivering" (đang giao) hoặc "done" (đã xong)
+
     @GET("api/shipper/orders/mine")
     Call<List<ShipperOrder>> getShipperMine(@Query("group") String group);
 
     @GET("api/shipper/orders/{id}")
     Call<ShipperOrder> getShipperOrder(@Path("id") String id);
 
-    // Nhận đơn: 409 nếu shipper khác đã nhận trước
+
     @POST("api/shipper/orders/{id}/claim")
     Call<ShipperOrder> claimOrder(@Path("id") String id);
 
-    // Báo kết quả giao: success = true (PAID) / false + note (REFUND)
+
     @POST("api/shipper/orders/{id}/deliver")
     Call<ShipperOrder> deliverOrder(@Path("id") String id, @Body ShipperOrder.DeliveryResult body);
 }

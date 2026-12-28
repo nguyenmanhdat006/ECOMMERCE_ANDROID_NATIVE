@@ -15,7 +15,7 @@ import com.example.ecommerce.databinding.ItemAdminCategoryBinding;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Hiển thị thông tin danh mục và các thao tác cho từng dòng. */
+
 final class AdminCategoryAdapter extends RecyclerView.Adapter<AdminCategoryAdapter.Holder> {
 
     interface OnRowClick {
