@@ -91,6 +91,12 @@ public final class SessionManager {
         return user != null && user.isAdmin();
     }
 
+    /** Đã đăng nhập bằng tài khoản shipper chưa. */
+    public static boolean isShipper() {
+        User user = getUser();
+        return user != null && user.isShipper();
+    }
+
     public static void logout() {
         temporaryToken = null;
         temporaryUser = null;

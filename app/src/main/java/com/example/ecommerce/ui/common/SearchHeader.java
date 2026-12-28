@@ -1,8 +1,6 @@
 package com.example.ecommerce.ui.common;
 
 import android.content.Context;
-import android.os.Handler;
-import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.AttributeSet;
@@ -18,8 +16,8 @@ import androidx.annotation.Nullable;
 import com.example.ecommerce.R;
 
 /**
- * C3 - Thanh tìm kiếm + nút bộ lọc. Gõ xong khoảng 400 ms thì báo từ khóa mới (debounce),
- * bấm phím tìm kiếm trên bàn phím thì báo ngay.
+ * C3 - Thanh tìm kiếm + nút bộ lọc. Chỉ báo từ khóa mới khi bấm phím tìm kiếm trên bàn phím
+ * hoặc khi bấm nút xóa chữ (để danh sách hiện lại tất cả).
  */
 public class SearchHeader extends LinearLayout {
 
@@ -27,13 +25,9 @@ public class SearchHeader extends LinearLayout {
         void onQueryChanged(String query);
     }
 
-    private static final long DEBOUNCE_MS = 400L;
-
     private final EditText input;
     private final ImageButton clearButton;
     private final ImageButton filterButton;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Runnable notifyRunnable = this::notifyQuery;
     private OnQueryChangeListener listener;
 
     public SearchHeader(Context context) {
@@ -59,20 +53,21 @@ public class SearchHeader extends LinearLayout {
 
             @Override
             public void afterTextChanged(Editable s) {
+                // Chỉ ẩn/hiện nút xóa, chưa tìm kiếm
                 clearButton.setVisibility(s.length() > 0 ? VISIBLE : GONE);
-                handler.removeCallbacks(notifyRunnable);
-                handler.postDelayed(notifyRunnable, DEBOUNCE_MS);
             }
         });
         input.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
-                handler.removeCallbacks(notifyRunnable);
                 notifyQuery();
                 return true;
             }
             return false;
         });
-        clearButton.setOnClickListener(v -> input.setText(""));
+        clearButton.setOnClickListener(v -> {
+            input.setText("");
+            notifyQuery(); // xóa chữ thì tìm lại với từ khóa rỗng = hiện tất cả
+        });
     }
 
     public String getQuery() {
@@ -112,11 +107,5 @@ public class SearchHeader extends LinearLayout {
         if (listener != null) {
             listener.onQueryChanged(getQuery());
         }
-    }
-
-    @Override
-    protected void onDetachedFromWindow() {
-        handler.removeCallbacks(notifyRunnable);
-        super.onDetachedFromWindow();
     }
 }

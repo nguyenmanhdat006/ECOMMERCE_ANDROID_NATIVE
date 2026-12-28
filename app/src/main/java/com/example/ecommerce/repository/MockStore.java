@@ -670,6 +670,15 @@ final class MockStore {
         admin.user.role = "ADMIN";
         USERS.add(admin);
 
+        // Tài khoản shipper để thử màn giao hàng khi dùng dữ liệu giả
+        MockUser shipper = new MockUser();
+        shipper.password = DEMO_PASSWORD;
+        shipper.enabled = true;
+        shipper.user = newUser(MockShipperStore.SHIPPER_EMAIL, "Hải", "Trần Văn", "0900000004");
+        shipper.user.id = "mock-user-shipper";
+        shipper.user.role = "SHIPPER";
+        USERS.add(shipper);
+
         ADDRESSES.add(newAddress("Nhà riêng", "12 Nguyễn Trãi", "Quận 1", "Hồ Chí Minh", "700000", "0911222333"));
         ADDRESSES.add(newAddress("Công ty", "45 Lê Lợi", "Quận 3", "Hồ Chí Minh", "700000", "0988000111"));
 

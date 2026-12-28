@@ -7,6 +7,7 @@ import com.example.ecommerce.model.CartItem;
 import com.example.ecommerce.model.Category;
 import com.example.ecommerce.model.DashboardKpi;
 import com.example.ecommerce.model.Order;
+import com.example.ecommerce.model.ShipperOrder;
 import com.example.ecommerce.model.Product;
 import com.example.ecommerce.model.ProductPage;
 import com.example.ecommerce.model.Receipt;
@@ -233,4 +234,25 @@ public interface ApiService {
     // B2 Dashboard (Admin)
     @GET("api/dashboard/kpi")
     Call<DashboardKpi> getDashboardKpi();
+
+    // ---------------------------------------------------------------- Shipper (chỉ tài khoản SHIPPER)
+
+    // Kho đơn chờ lấy: đơn SHIPPING chưa có shipper, đơn cũ lên trước
+    @GET("api/shipper/orders/available")
+    Call<List<ShipperOrder>> getShipperAvailable(@Query("page") int page, @Query("size") int size);
+
+    // Đơn của tôi: group = "delivering" (đang giao) hoặc "done" (đã xong)
+    @GET("api/shipper/orders/mine")
+    Call<List<ShipperOrder>> getShipperMine(@Query("group") String group);
+
+    @GET("api/shipper/orders/{id}")
+    Call<ShipperOrder> getShipperOrder(@Path("id") String id);
+
+    // Nhận đơn: 409 nếu shipper khác đã nhận trước
+    @POST("api/shipper/orders/{id}/claim")
+    Call<ShipperOrder> claimOrder(@Path("id") String id);
+
+    // Báo kết quả giao: success = true (PAID) / false + note (REFUND)
+    @POST("api/shipper/orders/{id}/deliver")
+    Call<ShipperOrder> deliverOrder(@Path("id") String id, @Body ShipperOrder.DeliveryResult body);
 }

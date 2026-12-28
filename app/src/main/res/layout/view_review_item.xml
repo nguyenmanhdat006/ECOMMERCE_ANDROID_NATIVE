@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Một đánh giá: chữ cái đầu → tên + ngày → sao bên phải, nội dung ở dưới -->
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
     <LinearLayout
@@ -31,18 +32,19 @@
                 android:layout_height="wrap_content"
                 android:maxLines="1" />
 
-            <com.example.ecommerce.ui.common.StarRatingView
-                android:id="@+id/review_stars"
+            <TextView
+                android:id="@+id/review_date"
+                style="@style/TextAppearance.App.Caption"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/review_date"
-            style="@style/TextAppearance.App.Caption"
+        <com.example.ecommerce.ui.common.StarRatingView
+            android:id="@+id/review_stars"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp" />
     </LinearLayout>
 
     <TextView
@@ -50,5 +52,5 @@
         style="@style/TextAppearance.App.Body"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" />
+        android:layout_marginTop="10dp" />
 </merge>

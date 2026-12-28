@@ -13,7 +13,10 @@ import com.example.ecommerce.databinding.SheetFilterBinding;
 import com.example.ecommerce.model.ProductFilter;
 import com.example.ecommerce.R;
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
+import com.google.android.material.chip.Chip;
 import com.google.gson.Gson;
+
+import java.util.List;
 
 /**
  * Bảng "Lọc sản phẩm" trượt từ dưới lên: khoảng giá, thương hiệu, đánh giá tối thiểu, chỉ hàng mới.
@@ -57,6 +60,78 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
 
         binding.clearButton.setOnClickListener(v -> fillFields(new ProductFilter()));
         binding.applyButton.setOnClickListener(v -> apply());
+        binding.closeButton.setOnClickListener(v -> dismiss());
+        setupPriceSlider();
+        setupBrandChips();
+    }
+
+    private static final float SLIDER_MAX = 2000000f;
+
+    // Kéo thanh giá thì điền số vào 2 ô Từ / Đến
+    private void setupPriceSlider() {
+        binding.priceSlider.addOnChangeListener((slider, value, fromUser) -> {
+            if (!fromUser) {
+                return;
+            }
+            List<Float> values = slider.getValues();
+            float min = values.get(0);
+            float max = values.get(1);
+            if (min <= 0) {
+                binding.minPriceInput.setText("");
+            } else {
+                binding.minPriceInput.setText(String.valueOf((long) min));
+            }
+            if (max >= SLIDER_MAX) {
+                binding.maxPriceInput.setText("");
+            } else {
+                binding.maxPriceInput.setText(String.valueOf((long) max));
+            }
+        });
+    }
+
+    // Đặt 2 đầu thanh kéo theo bộ lọc (số ngoài khoảng thì kẹp lại cho vừa)
+    private void showPriceOnSlider(ProductFilter filter) {
+        float min = 0;
+        float max = SLIDER_MAX;
+        if (filter.minPrice != null) {
+            min = Math.min(SLIDER_MAX, filter.minPrice.floatValue());
+        }
+        if (filter.maxPrice != null) {
+            max = Math.min(SLIDER_MAX, filter.maxPrice.floatValue());
+        }
+        if (max < min) {
+            max = min;
+        }
+        float step = 50000f;
+        min = Math.round(min / step) * step;
+        max = Math.round(max / step) * step;
+        binding.priceSlider.setValues(min, max);
+    }
+
+    // Bấm chip thương hiệu thì điền tên vào ô; bấm lại để bỏ
+    private void setupBrandChips() {
+        binding.brandGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
+            if (checkedIds.isEmpty()) {
+                binding.brandInput.setText("");
+                return;
+            }
+            Chip chip = group.findViewById(checkedIds.get(0));
+            binding.brandInput.setText(chip.getText());
+        });
+    }
+
+    // Ô thương hiệu trùng tên chip nào thì sáng chip đó
+    private void showBrandChip(String brand) {
+        binding.brandGroup.clearCheck(); // bỏ chọn chip cũ (việc này làm trống ô, nên điền lại ở dưới)
+        if (brand != null) {
+            for (int i = 0; i < binding.brandGroup.getChildCount(); i++) {
+                Chip chip = (Chip) binding.brandGroup.getChildAt(i);
+                if (chip.getText().toString().equalsIgnoreCase(brand)) {
+                    chip.setChecked(true);
+                }
+            }
+        }
+        binding.brandInput.setText(brand == null ? "" : brand);
     }
 
     /** Điền các ô theo một bộ lọc. */
@@ -66,8 +141,13 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         binding.brandInput.setText(filter.brand == null ? "" : filter.brand);
         binding.onlyNewSwitch.setChecked(filter.onlyNew);
 
+        showPriceOnSlider(filter);
+        showBrandChip(filter.brand);
+
         if (filter.minRating == null) {
             binding.ratingGroup.check(R.id.rating_any);
+        } else if (filter.minRating >= 5) {
+            binding.ratingGroup.check(R.id.rating_5);
         } else if (filter.minRating >= 4) {
             binding.ratingGroup.check(R.id.rating_4);
         } else {
@@ -85,7 +165,9 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         result.onlyNew = binding.onlyNewSwitch.isChecked();
 
         int checkedId = binding.ratingGroup.getCheckedChipId();
-        if (checkedId == R.id.rating_4) {
+        if (checkedId == R.id.rating_5) {
+            result.minRating = 5.0;
+        } else if (checkedId == R.id.rating_4) {
             result.minRating = 4.0;
         } else if (checkedId == R.id.rating_3) {
             result.minRating = 3.0;

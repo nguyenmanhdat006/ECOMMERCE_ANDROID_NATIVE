@@ -118,7 +118,7 @@ public class HomeFragment extends Fragment {
         binding.seeAllCategories.setOnClickListener(v -> openScreen(R.id.categoryFragment));
         binding.banner.bannerButton.setOnClickListener(v -> scrollToProducts());
     }
-
+    // Kéo để tải lại, cuộn để tải thêm
     private void setupRefreshAndLoadMore() {
         binding.swipeRefresh.setOnRefreshListener(() -> productViewModel.refresh());
 
@@ -217,11 +217,24 @@ public class HomeFragment extends Fragment {
 
     private void showUserName() {
         User user = SessionManager.getUser();
+        String name;
         if (user == null) {
-            binding.userName.setText(R.string.guest_name);
+            name = getString(R.string.guest_name);
         } else {
-            binding.userName.setText(user.getFullName());
+            name = user.getFullName();
         }
+        binding.userName.setText(name);
+        binding.avatar.setText(firstLetterOfLastWord(name));
+    }
+
+    // "Nguyễn Lan" → "L"
+    private String firstLetterOfLastWord(String name) {
+        if (name == null || name.trim().isEmpty()) {
+            return "?";
+        }
+        String[] words = name.trim().split(" ");
+        String lastWord = words[words.length - 1];
+        return lastWord.substring(0, 1).toUpperCase();
     }
 
     private void scrollToProducts() {

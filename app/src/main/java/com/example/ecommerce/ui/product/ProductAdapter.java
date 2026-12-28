@@ -81,11 +81,11 @@ public class ProductAdapter extends ListAdapter<Product, ProductAdapter.ViewHold
 
             int stock = product.getTotalStock();
             if (stock > 0) {
-                binding.productStock.setText(context.getString(R.string.stock_left, stock));
-                binding.productStock.setTextColor(color(R.color.danger));
+                binding.productStock.setText(" · " + context.getString(R.string.stock_short, stock));
+                binding.productStock.setTextColor(color(R.color.text_secondary));
             } else {
-                binding.productStock.setText(R.string.out_of_stock);
-                binding.productStock.setTextColor(color(R.color.text_hint));
+                binding.productStock.setText(" · " + context.getString(R.string.out_of_stock));
+                binding.productStock.setTextColor(color(R.color.danger));
             }
         }
 

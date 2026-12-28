@@ -18,6 +18,16 @@
     <color name="warning_bg">#FFF4DB</color>
     <color name="star">#F5B301</color>
     <color name="banner_yellow">#FFD43B</color>
+    <color name="sale_red">#C62828</color>
+    <color name="tile_blue">#E8EEFF</color>
+    <color name="tile_pink">#FDE7EF</color>
+    <color name="tile_yellow">#FFF4DB</color>
+    <color name="tile_green">#E6F6ED</color>
+    <color name="tile_red">#FDECEC</color>
+    <color name="tile_purple">#F1E8FD</color>
+    <color name="tile_teal">#E3F4F6</color>
+    <color name="purple">#7C3AED</color>
+    <color name="teal">#0E7C86</color>
     <color name="white">#FFFFFF</color>
     <color name="black">#000000</color>
 </resources>

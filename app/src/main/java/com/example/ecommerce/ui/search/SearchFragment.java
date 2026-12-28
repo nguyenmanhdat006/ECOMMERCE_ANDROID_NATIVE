@@ -26,10 +26,6 @@ import com.example.ecommerce.viewmodel.ReviewChangesViewModel;
 
 import java.util.List;
 
-/**
- * Màn hình Tìm kiếm: gõ từ khóa, sắp xếp, lọc nâng cao, hoặc xem sản phẩm của một danh mục.
- * Nhận (không bắt buộc) từ khóa và danh mục qua arguments.
- */
 public class SearchFragment extends Fragment implements FilterBottomSheet.Listener {
 
     private FragmentSearchBinding binding;
@@ -77,9 +73,11 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         binding.searchHeader.setOnQueryChangeListener(query -> viewModel.setKeyword(query));
         binding.searchHeader.setOnFilterClickListener(v ->
                 FilterBottomSheet.show(getChildFragmentManager(), viewModel.getFilter()));
+        binding.filterSummary.setOnClickListener(v ->
+                FilterBottomSheet.show(getChildFragmentManager(), viewModel.getFilter()));
 
         // Nút sắp xếp
-        binding.sortButton.setText(sortLabel() + " ▾");
+        binding.sortButton.setText(sortLabel());
         binding.sortButton.setOnClickListener(v -> showSortMenu());
 
         // Chip danh mục đang lọc: bấm vào để bỏ lọc danh mục
@@ -120,11 +118,13 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
             case SUCCESS:
                 if (result.data == null || result.data.isEmpty()) {
                     binding.productList.setVisibility(View.GONE);
+                    binding.resultCount.setText("0 kết quả");
                     binding.stateView.showEmpty("Không tìm thấy sản phẩm phù hợp. Thử từ khóa khác hoặc bỏ bớt bộ lọc.");
                 } else {
                     binding.stateView.hide();
                     binding.productList.setVisibility(View.VISIBLE);
                     adapter.submitList(result.data);
+                    showResultCount(result.data.size());
                 }
                 break;
             case ERROR:
@@ -141,9 +141,29 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         showFilterSummary();
     }
 
+    // "Lọc" hoặc "Lọc · 3"; đang có bộ lọc thì nút màu xanh
     private void showFilterSummary() {
         int count = viewModel.getFilter().countActive();
-        binding.filterSummary.setText(count == 0 ? "" : "Đang lọc: " + count);
+        if (count == 0) {
+            binding.filterSummary.setText("Lọc");
+        } else {
+            binding.filterSummary.setText("Lọc · " + count);
+        }
+        binding.filterSummary.setSelected(count > 0);
+    }
+
+    // "16 kết quả cho “áo”"
+    private void showResultCount(int loadedCount) {
+        int total = viewModel.getTotalItems();
+        if (total < loadedCount) {
+            total = loadedCount;
+        }
+        String keyword = viewModel.getFilter().keyword;
+        if (keyword == null || keyword.trim().isEmpty()) {
+            binding.resultCount.setText(total + " kết quả");
+        } else {
+            binding.resultCount.setText(total + " kết quả cho “" + keyword.trim() + "”");
+        }
     }
 
     private void showSortMenu() {
@@ -160,7 +180,7 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
             } else if (id == R.id.sort_rating) {
                 viewModel.setSort("rating", "desc");
             }
-            binding.sortButton.setText(sortLabel() + " ▾");
+            binding.sortButton.setText(sortLabel());
             return true;
         });
         popup.show();
@@ -170,10 +190,13 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
     private String sortLabel() {
         ProductFilter filter = viewModel.getFilter();
         if ("price".equals(filter.sortBy)) {
-            return "asc".equals(filter.sortDirection) ? "Giá tăng dần" : "Giá giảm dần";
+            if ("asc".equals(filter.sortDirection)) {
+                return "Giá ↑";
+            }
+            return "Giá ↓";
         }
         if ("rating".equals(filter.sortBy)) {
-            return "Đánh giá cao nhất";
+            return "Đánh giá";
         }
         return "Tên A–Z";
     }

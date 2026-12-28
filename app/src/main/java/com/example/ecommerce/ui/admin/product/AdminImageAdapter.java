@@ -62,14 +62,15 @@ public class AdminImageAdapter extends RecyclerView.Adapter<AdminImageAdapter.Vi
                 .error(R.drawable.ic_image)
                 .into(b.image);
 
+        b.getRoot().setSelected(image.isPrimary()); // ảnh bìa có viền xanh
         if (image.isPrimary()) {
             b.primaryTag.setVisibility(View.VISIBLE);
-            b.setPrimaryButton.setText("Đang là ảnh chính");
+            b.setPrimaryButton.setText("Đang là ảnh bìa");
             b.setPrimaryButton.setTextColor(ContextCompat.getColor(b.getRoot().getContext(), R.color.text_hint));
             b.setPrimaryButton.setOnClickListener(null);
         } else {
             b.primaryTag.setVisibility(View.GONE);
-            b.setPrimaryButton.setText("Đặt làm chính");
+            b.setPrimaryButton.setText("Đặt làm ảnh bìa");
             b.setPrimaryButton.setTextColor(ContextCompat.getColor(b.getRoot().getContext(), R.color.primary));
             b.setPrimaryButton.setOnClickListener(v -> listener.onSetPrimary(image));
         }
