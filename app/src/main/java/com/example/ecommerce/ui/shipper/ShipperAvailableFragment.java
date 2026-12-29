@@ -183,11 +183,6 @@ public class ShipperAvailableFragment extends Fragment implements ShipperAvailab
     }
 
     @Override
-    public boolean isTaken(ShipperOrder order) {
-        return viewModel.isTaken(order);
-    }
-
-    @Override
     public boolean isClaiming(ShipperOrder order) {
         return viewModel.isClaiming(order);
     }

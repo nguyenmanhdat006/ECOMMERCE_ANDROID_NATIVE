@@ -9,29 +9,26 @@ import com.example.ecommerce.repository.RepositoryCallback;
 import com.example.ecommerce.repository.ShipperRepository;
 import com.example.ecommerce.util.Resource;
 
-import java.util.ArrayList;
 import java.util.List;
 
 
-
-
-
+// Dùng chung cho 4 tab Shipper
 public class ShipperViewModel extends ViewModel {
 
     private static final int PAGE_SIZE = 50;
 
     private final ShipperRepository repository = new ShipperRepository();
 
+    // ===== Nhóm 1: dữ liệu danh sách =====
+
+    // Đơn chờ nhận
     private final MutableLiveData<Resource<List<ShipperOrder>>> available = new MutableLiveData<>();
+
+    // Đơn đang giao
     private final MutableLiveData<List<ShipperOrder>> delivering = new MutableLiveData<>();
+
+    // Đơn đã xong
     private final MutableLiveData<List<ShipperOrder>> done = new MutableLiveData<>();
-    private final MutableLiveData<Resource<String>> claimResult = new MutableLiveData<>();
-    private final MutableLiveData<Resource<String>> deliverResult = new MutableLiveData<>();
-
-
-    private final List<String> takenIds = new ArrayList<>();
-
-    private String claimingId = null;
 
     public LiveData<Resource<List<ShipperOrder>>> getAvailable() {
         return available;
@@ -45,6 +42,14 @@ public class ShipperViewModel extends ViewModel {
         return done;
     }
 
+    // ===== Nhóm 2: kết quả thao tác =====
+
+    // Kết quả nhận đơn
+    private final MutableLiveData<Resource<String>> claimResult = new MutableLiveData<>();
+
+    // Kết quả báo giao hàng
+    private final MutableLiveData<Resource<String>> deliverResult = new MutableLiveData<>();
+
     public LiveData<Resource<String>> getClaimResult() {
         return claimResult;
     }
@@ -53,26 +58,26 @@ public class ShipperViewModel extends ViewModel {
         return deliverResult;
     }
 
+    public void clearClaimResult() {
+        claimResult.setValue(null);
+    }
+
     public void clearDeliverResult() {
         deliverResult.setValue(null);
     }
 
-    public boolean isTaken(ShipperOrder order) {
-        return takenIds.contains(order.id);
-    }
+    // ===== Trạng thái phụ =====
+
+    // Đơn đang gửi yêu cầu nhận
+    private String claimingId = null;
 
     public boolean isClaiming(ShipperOrder order) {
         return order.id.equals(claimingId);
     }
 
-    public void clearClaimResult() {
-        claimResult.setValue(null);
-    }
-
-
+    // ===== Tải dữ liệu =====
 
     public void loadAll() {
-        takenIds.clear();
         loadAvailable();
         loadDelivering();
         loadDone();
@@ -123,6 +128,8 @@ public class ShipperViewModel extends ViewModel {
 
 
 
+    // ===== Thao tác =====
+
     public void claim(ShipperOrder order) {
         if (claimingId != null) {
             return;
@@ -147,9 +154,9 @@ public class ShipperViewModel extends ViewModel {
             @Override
             public void onHttpError(int statusCode, String message) {
                 if (statusCode == 409) {
-
-                    takenIds.add(order.id);
+                    // Đơn đã có người khác nhận: báo lỗi rồi tải lại để đơn đó biến khỏi danh sách
                     onError("Đơn " + order.orderNumber + " đã có shipper khác nhận trước.");
+                    loadAll();
                 } else {
                     onError(message);
                 }

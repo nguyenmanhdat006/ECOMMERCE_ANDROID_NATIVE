@@ -125,7 +125,11 @@ final class MockShipperStore {
 
     static ShipperOrder claim(String id) {
         ShipperOrder order = find(id);
-        if (order == null || id.equals(TAKEN_ORDER_ID) || !"SHIPPING".equals(order.status)) {
+        if (order != null && id.equals(TAKEN_ORDER_ID)) {
+            ORDERS.remove(order); // giả lập shipper khác đã nhận: đơn rời kho chờ lấy
+            return null;
+        }
+        if (order == null || !"SHIPPING".equals(order.status)) {
             return null;
         }
         order.status = "WAIT_DELIVER";
