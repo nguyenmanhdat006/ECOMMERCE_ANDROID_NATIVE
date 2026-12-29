@@ -60,6 +60,7 @@ final class ShipperText {
         return "Xác nhận " + days + " ngày trước";
     }
 
+    // Kiểm tra ngày giờ có thuộc hôm nay hay không.
     static boolean isToday(String dateText) {
         Date time = parseDate(dateText);
         if (time == null) {
@@ -73,6 +74,7 @@ final class ShipperText {
     }
 
 
+    // Kiểm tra ngày giờ có nằm trong số ngày gần nhất (tính cả hôm nay) hay không.
     static boolean isWithinDays(String dateText, int days) {
         Date time = parseDate(dateText);
         if (time == null) {
@@ -87,6 +89,7 @@ final class ShipperText {
         return !time.before(start.getTime());
     }
 
+    // Kiểm tra ngày giờ có thuộc tháng hiện tại hay không.
     static boolean isThisMonth(String dateText) {
         Date time = parseDate(dateText);
         if (time == null) {

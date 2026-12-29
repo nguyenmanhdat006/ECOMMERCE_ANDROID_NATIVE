@@ -152,6 +152,8 @@ final class MockShipperStore {
             order.deliveryNote = result.note;
         }
         order.updatedAt = timeAgo(0);
+        ORDERS.remove(order);
+        ORDERS.add(0, order); // đưa lên đầu, giống backend trả mới cập nhật trước
         return order;
     }
 
