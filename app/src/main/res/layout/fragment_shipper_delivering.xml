@@ -7,6 +7,7 @@
     android:orientation="vertical">
 
 
+    <!-- Thanh tiêu đề: "Đang giao (n)" + nút chọn đơn -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -33,6 +34,7 @@
             android:textColor="@color/text_hint"
             android:textSize="20sp" />
 
+        <!-- Nút chọn đơn khi có từ 2 đơn (mở hộp thoại chọn đơn) -->
         <TextView
             android:id="@+id/order_switch"
             android:layout_width="wrap_content"
@@ -48,12 +50,14 @@
             android:visibility="gone" />
     </LinearLayout>
 
+    <!-- Vùng giữa: nội dung đơn hoặc state_view -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
 
+        <!-- Kéo xuống để tải lại -->
         <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
             android:id="@+id/swipe_refresh"
             android:layout_width="match_parent"
@@ -73,6 +77,7 @@
                     android:paddingBottom="16dp">
 
 
+                    <!-- Ô bản đồ (ảnh tĩnh) + nhãn quận -->
                     <FrameLayout
                         android:layout_width="match_parent"
                         android:layout_height="150dp">
@@ -103,6 +108,7 @@
                     </FrameLayout>
 
 
+                    <!-- Thẻ khách: tên, SĐT, địa chỉ, ghi chú -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -165,6 +171,7 @@
                             android:layout_marginTop="6dp"
                             android:visibility="gone" />
 
+                        <!-- Nút Gọi khách / Chỉ đường -->
                         <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
@@ -202,6 +209,7 @@
                     </LinearLayout>
 
 
+                    <!-- Thẻ hàng cần giao -->
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -217,6 +225,7 @@
                             android:layout_height="wrap_content" />
 
 
+                        <!-- Danh sách món, code tự addView từng dòng -->
                         <LinearLayout
                             android:id="@+id/goods_list"
                             android:layout_width="match_parent"
@@ -224,6 +233,7 @@
                             android:layout_marginTop="6dp"
                             android:orientation="vertical" />
 
+                        <!-- Số tiền cần thu (COD) hoặc đã thanh toán -->
                         <LinearLayout
                             android:id="@+id/collect_box"
                             android:layout_width="match_parent"
@@ -270,6 +280,7 @@
             </androidx.core.widget.NestedScrollView>
         </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
 
+        <!-- Vòng xoay / danh sách rỗng -->
         <com.example.ecommerce.ui.common.StateView
             android:id="@+id/state_view"
             android:layout_width="match_parent"
@@ -277,6 +288,7 @@
     </FrameLayout>
 
 
+    <!-- Thanh nút cố định dưới cùng, không cuộn -->
     <LinearLayout
         android:id="@+id/action_bar"
         android:layout_width="match_parent"
@@ -286,6 +298,7 @@
         android:padding="@dimen/screen_padding"
         android:visibility="gone">
 
+        <!-- Nút Khách không nhận -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/fail_button"
             style="@style/Widget.App.Button.Outlined"
@@ -299,6 +312,7 @@
             android:textColor="@color/danger"
             app:strokeColor="@color/danger_border" />
 
+        <!-- Nút Giao thành công -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/success_button"
             style="@style/Widget.App.Button.Primary"

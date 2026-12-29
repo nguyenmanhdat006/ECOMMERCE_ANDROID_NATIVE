@@ -7,7 +7,6 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.PopupMenu;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -105,7 +104,7 @@ public class ShipperDeliveringFragment extends Fragment {
         showOrder(findSelected());
     }
 
-
+    // Tab Đang giao hiện các đơn shipper đang giữ -> findSelected() sẽ tìm đơn đang chọn, nếu không tìm thấy thì chọn đơn đầu tiên trong danh sách
     private ShipperOrder findSelected() {
         for (ShipperOrder order : orders) {
             if (order.id.equals(selectedId)) {
@@ -193,19 +192,19 @@ public class ShipperDeliveringFragment extends Fragment {
         if (orders == null || orders.size() < 2) {
             return;
         }
-        PopupMenu menu = new PopupMenu(requireContext(), binding.orderSwitch);
+        String[] names = new String[orders.size()];
         for (int i = 0; i < orders.size(); i++) {
-            ShipperOrder order = orders.get(i);
-            menu.getMenu().add(0, i, i, order.orderNumber + " · " + ShipperText.district(order));
+            names[i] = orders.get(i).orderNumber + " · " + ShipperText.district(orders.get(i));
         }
-        menu.setOnMenuItemClickListener(item -> {
-            ShipperOrder chosen = orders.get(item.getItemId());
-            selectedId = chosen.id;
-            showOrder(chosen);
-            binding.content.scrollTo(0, 0);
-            return true;
-        });
-        menu.show();
+
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Chọn đơn để giao")
+                .setItems(names, (dialog, which) -> { // which = vị trí đơn vừa bấm
+                    selectedId = orders.get(which).id;
+                    showOrder(orders.get(which));
+                    binding.content.scrollTo(0, 0);
+                })
+                .show();
     }
 
 
