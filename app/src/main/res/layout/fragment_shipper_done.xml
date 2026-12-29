@@ -28,41 +28,36 @@
                 android:textStyle="bold" />
 
 
-            <com.google.android.material.chip.ChipGroup
-                android:id="@+id/period_group"
+            <!-- 3 nút lọc theo ngày -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                app:chipSpacingHorizontal="8dp"
-                app:selectionRequired="true"
-                app:singleLine="true"
-                app:singleSelection="true">
+                android:orientation="horizontal">
 
-                <com.google.android.material.chip.Chip
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/period_today"
-                    style="@style/Widget.App.Chip"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checkable="true"
-                    android:checked="true"
                     android:text="Hôm nay" />
 
-                <com.google.android.material.chip.Chip
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/period_week"
-                    style="@style/Widget.App.Chip"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checkable="true"
+                    android:layout_marginStart="8dp"
                     android:text="7 ngày" />
 
-                <com.google.android.material.chip.Chip
+                <com.google.android.material.button.MaterialButton
                     android:id="@+id/period_month"
-                    style="@style/Widget.App.Chip"
+                    style="@style/Widget.Material3.Button.OutlinedButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checkable="true"
+                    android:layout_marginStart="8dp"
                     android:text="Tháng này" />
-            </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
 
 
             <LinearLayout
