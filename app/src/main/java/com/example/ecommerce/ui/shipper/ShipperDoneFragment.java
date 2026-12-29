@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -16,25 +17,22 @@ import com.example.ecommerce.databinding.FragmentShipperDoneBinding;
 import com.example.ecommerce.model.ShipperOrder;
 import com.example.ecommerce.util.Formatters;
 import com.example.ecommerce.viewmodel.ShipperViewModel;
+import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 
 
 public class ShipperDoneFragment extends Fragment {
 
-    private static final int PERIOD_TODAY = 0;
-    private static final int PERIOD_WEEK = 1;
-    private static final int PERIOD_MONTH = 2;
     private static final int FIRST_ROWS = 4;
 
     private FragmentShipperDoneBinding binding;
     private ShipperViewModel viewModel;
     private ShipperDoneAdapter adapter;
 
-    private int period = PERIOD_TODAY;
+    private int selectedButton = R.id.period_today; // nút lọc ngày đang chọn
     private boolean showAll = false;
 
     @Nullable
@@ -54,7 +52,9 @@ public class ShipperDoneFragment extends Fragment {
         binding.orderList.setAdapter(adapter);
 
         binding.swipeRefresh.setOnRefreshListener(() -> viewModel.loadAll());
-        binding.periodGroup.setOnCheckedStateChangeListener((group, checkedIds) -> onPeriodChanged(checkedIds));
+        binding.periodToday.setOnClickListener(v -> selectPeriod(R.id.period_today));
+        binding.periodWeek.setOnClickListener(v -> selectPeriod(R.id.period_week));
+        binding.periodMonth.setOnClickListener(v -> selectPeriod(R.id.period_month));
         binding.showMore.setOnClickListener(v -> {
             showAll = true;
             render();
@@ -72,27 +72,34 @@ public class ShipperDoneFragment extends Fragment {
         binding = null;
     }
 
-    private void onPeriodChanged(List<Integer> checkedIds) {
-        if (checkedIds.isEmpty()) {
-            return;
-        }
-        int id = checkedIds.get(0);
-        if (id == R.id.period_week) {
-            period = PERIOD_WEEK;
-        } else if (id == R.id.period_month) {
-            period = PERIOD_MONTH;
-        } else {
-            period = PERIOD_TODAY;
-        }
+    // Bấm nút lọc: nhớ nút đang chọn rồi vẽ lại
+    private void selectPeriod(int buttonId) {
+        selectedButton = buttonId;
         showAll = false;
         render();
     }
 
-
+    // Hàm render() vẽ cả màn hình theo nút lọc đang chọn
     private void render() {
+        // 1. Tô màu 3 nút: nút đang chọn nền xanh chữ trắng, còn lại nền trắng chữ đen
+        MaterialButton[] buttons = {binding.periodToday, binding.periodWeek, binding.periodMonth};
+        for (MaterialButton button : buttons) {
+            if (button.getId() == selectedButton) {
+                button.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.primary));
+                button.setTextColor(ContextCompat.getColor(requireContext(), R.color.white));
+            } else {
+                button.setBackgroundTintList(ContextCompat.getColorStateList(requireContext(), R.color.surface));
+                button.setTextColor(ContextCompat.getColor(requireContext(), R.color.text_primary));
+            }
+        }
+
+        // 2. Lọc các đơn trong khoảng đang chọn, hàm trả về order đã xong (PAID hoặc FAIL) theo thứ tự mới nhất lên trên
         List<ShipperOrder> orders = ordersInPeriod();
+
+        // 3. Phần tổng kết: tiền COD, số đơn thành công / không nhận
         showSummary(orders);
 
+        // 4. Danh sách đơn
         if (orders.isEmpty()) {
             binding.listCard.setVisibility(View.GONE);
             binding.stateView.setVisibility(View.VISIBLE);
@@ -103,68 +110,66 @@ public class ShipperDoneFragment extends Fragment {
         binding.listCard.setVisibility(View.VISIBLE);
 
         if (showAll || orders.size() <= FIRST_ROWS) {
+            // Hiện hết
             adapter.submit(orders);
             binding.showMore.setVisibility(View.GONE);
         } else {
+            // Chỉ hiện 4 đơn đầu + nút "Xem thêm"
             adapter.submit(orders.subList(0, FIRST_ROWS));
-            binding.showMore.setText("Xem thêm " + (orders.size() - FIRST_ROWS) + " đơn");
+            int hidden = orders.size() - FIRST_ROWS;
+            binding.showMore.setText("Xem thêm " + hidden + " đơn");
             binding.showMore.setVisibility(View.VISIBLE);
         }
     }
 
-
+    // Lấy các đơn đã xong nằm trong khoảng đang chọn (backend đã xếp mới nhất lên trên)
     private List<ShipperOrder> ordersInPeriod() {
         List<ShipperOrder> result = new ArrayList<>();
         List<ShipperOrder> done = viewModel.getDone().getValue();
         if (done == null) {
             return result;
         }
+
         for (ShipperOrder order : done) {
-            if (isInPeriod(order)) {
+            boolean inPeriod;
+            if (selectedButton == R.id.period_week) {
+                // Kiểm tra ngày giờ cập nhật đơn có nằm trong 7 ngày gần nhất.
+                inPeriod = ShipperText.isWithinDays(order.updatedAt, 7);
+            } else if (selectedButton == R.id.period_month) {
+                // Kiểm tra ngày giờ cập nhật đơn có thuộc tháng hiện tại.
+                inPeriod = ShipperText.isThisMonth(order.updatedAt);
+            } else {
+                // Kiểm tra ngày giờ cập nhật đơn có thuộc hôm nay.
+                inPeriod = ShipperText.isToday(order.updatedAt);
+            }
+
+            if (inPeriod) {
                 result.add(order);
             }
         }
-        result.sort((a, b) -> Long.compare(timeOf(b), timeOf(a)));
         return result;
     }
 
-    private boolean isInPeriod(ShipperOrder order) {
-        if (period == PERIOD_WEEK) {
-            return ShipperText.isWithinDays(order.updatedAt, 7);
-        }
-        if (period == PERIOD_MONTH) {
-            return ShipperText.isThisMonth(order.updatedAt);
-        }
-        return ShipperText.isToday(order.updatedAt);
-    }
-
-    private long timeOf(ShipperOrder order) {
-        Date time = ShipperText.parseDate(order.updatedAt);
-        if (time == null) {
-            return 0;
-        }
-        return time.getTime();
-    }
-
-
+    // Tính phần tổng kết màu xanh
     private void showSummary(List<ShipperOrder> orders) {
         int successCount = 0;
         int failCount = 0;
         double codTotal = 0;
+
         for (ShipperOrder order : orders) {
             if ("PAID".equals(order.status)) {
-                successCount++;
+                successCount++; // cộng số đơn thành công
                 if ("COD".equals(order.paymentMethod)) {
-                    codTotal = codTotal + order.totalAmount;
+                    codTotal = codTotal + order.totalAmount; //  cộng tiền mặt shipper đã thu
                 }
             } else {
-                failCount++;
+                failCount++; // cộng số đơn khách không nhận
             }
         }
 
-        if (period == PERIOD_WEEK) {
+        if (selectedButton == R.id.period_week) {
             binding.codLabel.setText("Tiền COD đã thu 7 ngày qua");
-        } else if (period == PERIOD_MONTH) {
+        } else if (selectedButton == R.id.period_month) {
             binding.codLabel.setText("Tiền COD đã thu tháng này");
         } else {
             binding.codLabel.setText("Tiền COD đã thu hôm nay");
