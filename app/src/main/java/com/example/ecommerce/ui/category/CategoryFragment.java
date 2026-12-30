@@ -110,7 +110,7 @@ public class CategoryFragment extends Fragment {
     }
 
 
-    private void openType(Category.CategoryType type) {
+    private void    openType(Category.CategoryType type) {
         Category category = categories.get(selectedPosition);
         Bundle args = new Bundle();
         args.putString(Constants.ARG_CATEGORY_ID, category.getId());

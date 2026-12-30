@@ -12,13 +12,7 @@ import com.example.ecommerce.repository.RepositoryCallback;
 import com.example.ecommerce.util.Resource;
 
 import retrofit2.Call;
-
-
-
-
 public class ProductDetailViewModel extends ViewModel {
-
-
     public static class Selection {
         @Nullable public final String size;
         @Nullable public final String color;
@@ -38,7 +32,10 @@ public class ProductDetailViewModel extends ViewModel {
     }
 
     private final ProductRepository repository = new ProductRepository();
+    //Sản phẩm, bọc trong Resource (LOADING / SUCCESS / ERROR)
     private final MutableLiveData<Resource<Product>> product = new MutableLiveData<>();
+
+    //Lựa chọn hiện tại của người mua: màu, size, số lượng, và biến thể tìm được
     private final MutableLiveData<Selection> selection = new MutableLiveData<>(new Selection(null, null, 1, null));
 
     private Call<Product> currentCall;

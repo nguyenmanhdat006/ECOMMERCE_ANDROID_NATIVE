@@ -18,15 +18,10 @@ import com.google.gson.Gson;
 
 import java.util.List;
 
-
-
-
-
-
-
 public class FilterBottomSheet extends BottomSheetDialogFragment {
 
 
+    // Màn nào muốn nhận bộ lọc thì implements cái này
     public interface Listener {
         void onFilterApplied(ProductFilter filter);
     }
@@ -37,6 +32,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
     private SheetFilterBinding binding;
 
 
+    // Mở bảng lọc, mang theo bộ lọc đang dùng
     public static void show(FragmentManager fragmentManager, ProductFilter current) {
         FilterBottomSheet sheet = new FilterBottomSheet();
         Bundle args = new Bundle();
@@ -45,6 +41,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         sheet.show(fragmentManager, "filter");
     }
 
+    // Tạo giao diện từ sheet_filter.xml
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container,
@@ -53,12 +50,14 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         return binding.getRoot();
     }
 
+    // Điền lựa chọn cũ, gắn sự kiện cho các nút
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         ProductFilter current = GSON.fromJson(requireArguments().getString(ARG_FILTER_JSON), ProductFilter.class);
         fillFields(current);
 
         binding.clearButton.setOnClickListener(v -> fillFields(new ProductFilter()));
+        // Bấm nút Áp dụng thì lấy dữ liệu từ các trường nhập liệu và gọi lại phương thức onFilterApplied của Listener
         binding.applyButton.setOnClickListener(v -> apply());
         binding.closeButton.setOnClickListener(v -> dismiss());
         setupPriceSlider();
@@ -68,6 +67,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
     private static final float SLIDER_MAX = 2000000f;
 
 
+    // Kéo thanh trượt thì điền số vào 2 ô giá
     private void setupPriceSlider() {
         binding.priceSlider.addOnChangeListener((slider, value, fromUser) -> {
             if (!fromUser) {
@@ -90,6 +90,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
     }
 
 
+    // Đặt thanh trượt theo giá đã lọc trước đó
     private void showPriceOnSlider(ProductFilter filter) {
         float min = 0;
         float max = SLIDER_MAX;
@@ -109,6 +110,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
     }
 
 
+    // Bấm nút thương hiệu thì điền tên vào ô nhập
     private void setupBrandChips() {
         binding.brandGroup.setOnCheckedStateChangeListener((group, checkedIds) -> {
             if (checkedIds.isEmpty()) {
@@ -121,6 +123,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
     }
 
 
+    // Tô sáng nút thương hiệu đã chọn trước đó
     private void showBrandChip(String brand) {
         binding.brandGroup.clearCheck();
         if (brand != null) {
@@ -135,6 +138,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
     }
 
 
+    // Điền bộ lọc lên các ô (nút Đặt lại cũng dùng hàm này)
     private void fillFields(ProductFilter filter) {
         binding.minPriceInput.setText(filter.minPrice == null ? "" : String.valueOf(filter.minPrice.longValue()));
         binding.maxPriceInput.setText(filter.maxPrice == null ? "" : String.valueOf(filter.maxPrice.longValue()));
@@ -156,6 +160,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
     }
 
 
+    // Lấy dữ liệu từ các trường nhập liệu và gọi lại phương thức onFilterApplied của Listener
     private void apply() {
         ProductFilter result = new ProductFilter();
         result.minPrice = parseNumber(binding.minPriceInput.getText().toString());
@@ -173,6 +178,8 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
             result.minRating = 3.0;
         }
 
+
+        // Gọi lại phương thức onFilterApplied của search fragment: 139
         if (getParentFragment() instanceof Listener) {
             ((Listener) getParentFragment()).onFilterApplied(result);
         }
@@ -180,6 +187,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
     }
 
 
+    // Đổi chữ thành số, ô trống thì trả null
     private Double parseNumber(String text) {
         try {
             return Double.parseDouble(text.trim());
@@ -188,6 +196,7 @@ public class FilterBottomSheet extends BottomSheetDialogFragment {
         }
     }
 
+    // Đóng bảng thì bỏ binding
     @Override
     public void onDestroyView() {
         super.onDestroyView();
