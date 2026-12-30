@@ -46,7 +46,7 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
 
 
         Bundle args = getArguments();
-        String keyword = (args == null) ? null : args.getString(Constants.ARG_KEYWORD);
+        String keyword = (args == null) ? null : args.getString(Constants.ARG_KEYWORD); // từ khóa tìm kiếm
         String categoryId = (args == null) ? null : args.getString(Constants.ARG_CATEGORY_ID);
         String categoryName = (args == null) ? null : args.getString(Constants.ARG_CATEGORY_NAME);
         viewModel.start(keyword, categoryId);
@@ -70,7 +70,11 @@ public class SearchFragment extends Fragment implements FilterBottomSheet.Listen
         } else if (categoryId == null) {
             binding.searchHeader.focusInput();
         }
+
+        // lấy keyword mới khi người dùng nhập vào ô tìm kiếm -> gọi refresh() để tải lại danh sách sản phẩm
         binding.searchHeader.setOnQueryChangeListener(query -> viewModel.setKeyword(query));
+
+        // mở bộ lọc khi nhấn nút "Lọc" hoặc nhấn vào tóm tắt bộ lọc
         binding.searchHeader.setOnFilterClickListener(v ->
                 FilterBottomSheet.show(getChildFragmentManager(), viewModel.getFilter()));
         binding.filterSummary.setOnClickListener(v ->

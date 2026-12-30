@@ -72,6 +72,8 @@ public class AdminProductListFragment extends Fragment {
 
     private void setupToolbar() {
         binding.toolbar.hideAction(1);
+
+        // Thêm nút "Thêm sản phẩm" vào thanh công cụ
         binding.addProductButton.setOnClickListener(v -> openForm(null));
     }
 
@@ -82,7 +84,7 @@ public class AdminProductListFragment extends Fragment {
     }
 
     private void setupList() {
-        adapter = new AdminProductAdapter(product -> openForm(product.getId()));
+        adapter = new AdminProductAdapter(product -> openForm(product.getId())); // mở form chỉnh sửa sản phẩm khi bấm vào sản phẩm
         LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
         binding.productList.setLayoutManager(layoutManager);
         binding.productList.setAdapter(adapter);
@@ -159,6 +161,8 @@ public class AdminProductListFragment extends Fragment {
         }
         binding.stateView.hide();
         binding.productList.setVisibility(View.VISIBLE);
+
+        // đưa danh sách sản phẩm hiển thị vào adapter
         adapter.submitList(visibleProducts);
     }
 
