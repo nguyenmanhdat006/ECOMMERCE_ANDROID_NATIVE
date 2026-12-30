@@ -33,7 +33,6 @@
             android:layout_weight="1" />
     </LinearLayout>
 
-
     <TextView
         android:id="@+id/category_chip"
         style="@style/TextAppearance.App.Body"
